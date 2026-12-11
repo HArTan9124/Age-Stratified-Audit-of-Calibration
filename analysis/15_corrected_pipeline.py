@@ -1,0 +1,777 @@
+"""Corrected downstream pipeline, and the before/after against the submitted run.
+
+Addresses the three defects an external code review found in the released
+code, and isolates what each one contributes, so the correction notice can
+attribute the change in the headline rather than just assert it.
+
+    A  as submitted     weights on CALIBRATION, clipped conformal quantile
+    B  quantile fixed   weights on CALIBRATION, valid conformal quantile
+    C  fully corrected  weights on VALIDATION,  valid conformal quantile
+
+A is reproduced here only as the baseline to diff against; `analysis/lib/conformal.py`
+is never used for it.
+
+Exact-match is scored at a single decision rule (0.5) everywhere, which is what
+Section IV says the age audit uses. The released code used three different rules
+under that one name: 0.5 in Table II's column and Table VI, NB03's
+validation-tuned per-class thresholds in Table II's footnote, and the global
+conformal threshold in analysis/13:280 and analysis/14.
+
+Runs from the cached probabilities in outputs/cached_probabilities/, so it needs
+no checkpoints and no GPU, and finishes in seconds. Those arrays were exported by
+the script recorded in outputs/cached_probabilities/PROVENANCE.json and carry
+reproduction receipts proving they reproduce the submitted numbers bit-exactly.
+
+    .venv/bin/python -I analysis/15_corrected_pipeline.py
+"""
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+import numpy as np
+from scipy.optimize import minimize_scalar
+from scipy.stats import spearmanr
+from sklearn.metrics import roc_auc_score
+
+sys.path.insert(0, str(Path(__file__).resolve().parent / 'lib'))
+import calibration as CAL  # noqa: E402
+import conformal as C  # noqa: E402
+import decisions as D  # noqa: E402
+
+ROOT = Path(__file__).resolve().parent.parent
+CACHE = ROOT / 'outputs' / 'cached_probabilities'
+OUT_VAL = ROOT / 'outputs' / 'dataset_validation'
+OUT_VAL.mkdir(parents=True, exist_ok=True)
+
+SUPER = ['NORM', 'MI', 'STTC', 'CD', 'HYP']
+ORDER = ['DualBranchECGNet', 'InceptionTime1D', 'ResNet1D101']
+NC, ALPHA, EPS = 5, 0.10, 1e-6
+BAND_NAMES = ['<40', '40-65', '65-80', '80+']
+BAND_MID = np.array([32.5, 52.5, 72.5, 85.0])
+SEEDS = [42, 1, 7, 13]
+
+
+# ----------------------------------------------------------------------- data
+ix = np.load(CACHE / 'split_index.npz')
+y = {k: ix[f'y_{k}'].astype(np.float64) for k in ('val', 'cal', 'test')}
+age = {k: ix[f'age_{k}'].astype(np.float64) for k in ('val', 'cal', 'test')}
+pid = {k: ix[f'patient_id_{k}'] for k in ('val', 'cal', 'test')}
+
+# PTB-XL codes every age above 89 as the sentinel 300. A per-record regression
+# that keeps them puts 34 TEST records 210 years from the next highest age, which
+# drags the fit flat; dropping them is what the manuscript says it does. Both are
+# reported below, never mixed across a before/after comparison.
+TOPCODE_AGE = 300.0
+N_BOOT = 2000
+BOOT_SEED = 20261211
+
+
+def bands(a: np.ndarray) -> dict[str, np.ndarray]:
+    return {'<40': a < 40, '40-65': (a >= 40) & (a < 65),
+            '65-80': (a >= 65) & (a < 80), '80+': a >= 80}
+
+
+bands_cal, bands_test = bands(age['cal']), bands(age['test'])
+
+
+def load_seed(seed: int) -> dict:
+    d = np.load(CACHE / f'probs_seed{seed:02d}.npz')
+    return {m: {k: d[f'p_{k}_{m}'] for k in ('val', 'cal', 'test')} for m in ORDER}
+
+
+def nb13_members(seed: int, store: dict) -> dict:
+    """NB13 reseeded only the anchor; the other two stay at seed 42."""
+    return {m: (store[seed][m] if m == 'InceptionTime1D' else store[42][m]) for m in ORDER}
+
+
+# ------------------------------------------------------------------ pipeline
+def macro_auc(Y, P):
+    return float(np.mean([roc_auc_score(Y[:, k], P[:, k]) for k in range(NC)]))
+
+
+def logit(p):
+    return np.log(np.clip(p, EPS, 1 - EPS) / np.clip(1 - p, EPS, 1 - EPS))
+
+
+def fit_temperature(z, yk):
+    def nll(T):
+        p = np.clip(1.0 / (1.0 + np.exp(-z / T)), 1e-7, 1 - 1e-7)
+        return -np.mean(yk * np.log(p) + (1 - yk) * np.log(1 - p))
+
+    return float(minimize_scalar(nll, bounds=(0.25, 5.0), method='bounded').x)
+
+
+def thresholds_as_submitted(p_cal, y_cal):
+    """VERBATIM the released rule, clipping defect included. Baseline A only."""
+    thr = np.zeros(NC)
+    for k in range(NC):
+        s = 1.0 - p_cal[y_cal[:, k] == 1, k]
+        n = len(s)
+        if n == 0:
+            thr[k] = 0.0
+            continue
+        thr[k] = 1.0 - np.quantile(s, min(1.0, np.ceil((n + 1) * (1 - ALPHA)) / n),
+                                   method='higher')
+    return thr
+
+
+# ------------------------------------------------------------------- gradients
+def _ols_per_decade(a: np.ndarray, v: np.ndarray) -> float:
+    """OLS slope of v on age, expressed per decade."""
+    return float(np.polyfit(a, v, 1)[0] * 10.0)
+
+
+def _cluster_bootstrap(a: np.ndarray, v: np.ndarray, patients: np.ndarray,
+                       n_boot: int = N_BOOT, seed: int = BOOT_SEED) -> dict:
+    """Percentile CI for the OLS slope, resampling PATIENTS not records.
+
+    PTB-XL gives some patients several ECGs (228 of the 1904 TEST patients), so
+    records are not independent and a record-level bootstrap understates the
+    interval. Resampling whole patients is the correct unit and is what
+    B. Mathunjwa's `cluster_ci` does, so the two runs are comparable.
+    """
+    uniq, inv = np.unique(patients, return_inverse=True)
+    by_pat = [np.flatnonzero(inv == i) for i in range(len(uniq))]
+    rng = np.random.default_rng(seed)
+    draws = np.empty(n_boot)
+    for i in range(n_boot):
+        pick = rng.integers(0, len(uniq), len(uniq))
+        idx = np.concatenate([by_pat[j] for j in pick])
+        draws[i] = _ols_per_decade(a[idx], v[idx])
+    lo, hi = np.percentile(draws, [2.5, 97.5])
+    return dict(ci95=[float(lo), float(hi)], n_boot=n_boot,
+                n_patients=int(len(uniq)), n_records=int(len(a)),
+                n_patients_multi=int(sum(len(g) > 1 for g in by_pat)))
+
+
+def bootstrap_mc_spread(a, v, patients, n_boot=1000, n_seeds=25) -> dict:
+    """How much the bootstrap INTERVAL itself moves with the random seed.
+
+    A percentile interval from 1000 draws is a noisy estimate of an interval, and
+    comparing one computed at 1000 draws against one computed at 20,000 will show
+    a difference that is pure Monte Carlo. That mistake was made here once: the
+    independent re-run's upper bound was reported as lying outside our spread and
+    therefore evidence of a method difference, when the spread it was compared
+    against was the narrower one. Re-running at the SAME n_boot settled it.
+
+    Any cross-implementation comparison of an interval has to quote this.
+    """
+    los, his = [], []
+    for seed in range(n_seeds):
+        r = _cluster_bootstrap(a, v, patients, n_boot=n_boot, seed=seed)
+        los.append(r['ci95'][0])
+        his.append(r['ci95'][1])
+    return dict(n_boot=n_boot, n_seeds=n_seeds,
+                lower_range=[float(min(los)), float(max(los))],
+                upper_range=[float(min(his)), float(max(his))])
+
+
+def slopes(v: np.ndarray, *, bootstrap: bool = False) -> dict:
+    """The age gradient of a per-record quantity, under every convention in play.
+
+    Three different estimators have been called "the slope" across the
+    manuscript, the released code and the independent re-run, and they do not
+    agree:
+
+      midpoint              OLS on the four band means against the band
+                            midpoints (32.5/52.5/72.5/85). Four points, equally
+                            weighted regardless of band size. This is what
+                            analysis/13 and analysis/14 computed.
+      per_record_all        OLS on every TEST record, age=300 sentinels included.
+                            This is the re-run's `ols_slope`.
+      per_record_drop_top   OLS on every TEST record except the 34 top-coded
+                            ones. This is what the manuscript's Table V footnote
+                            and Section IV describe.
+
+    `per_record_all` is roughly 2.4x smaller than `per_record_drop_top` because
+    the sentinel pulls the fit flat, so quoting one as the "after" of the other
+    manufactures a collapse that is pure convention. Every number carries its n
+    and its label here for exactly that reason.
+    """
+    a = age['test']
+    keep = a != TOPCODE_AGE
+    out = {
+        'midpoint': float(np.polyfit(BAND_MID,
+                                     [v[bands_test[b]].mean() for b in BAND_NAMES],
+                                     1)[0] * 10.0),
+        'midpoint_n_points': len(BAND_NAMES),
+        'per_record_all': _ols_per_decade(a, v),
+        'per_record_all_n': int(a.size),
+        'per_record_drop_top': _ols_per_decade(a[keep], v[keep]),
+        'per_record_drop_top_n': int(keep.sum()),
+        'n_topcoded_dropped': int((~keep).sum()),
+        'units': 'per decade of age',
+        'manuscript_convention': 'per_record_drop_top',
+        'rerun_convention': 'per_record_all',
+    }
+    if bootstrap:
+        out['per_record_all_boot'] = _cluster_bootstrap(a, v, pid['test'])
+        out['per_record_drop_top_boot'] = _cluster_bootstrap(a[keep], v[keep],
+                                                             pid['test'][keep])
+        # the interval's own Monte-Carlo spread, at the re-run's n_boot
+        out['mc_check'] = bootstrap_mc_spread(a, v, pid['test'], n_boot=1000)
+    return out
+
+
+def run_variant(members: dict, weight_split: str, corrected: bool) -> dict:
+    """One end-to-end downstream run.
+
+    weight_split: 'cal' reproduces the released choice, 'val' is the fix for
+    defect 3 -- the weights must not be fitted on the split that also fits the
+    temperatures and the conformal quantiles.
+    """
+    aucs = np.array([macro_auc(y[weight_split], members[m][weight_split]) for m in ORDER])
+    w = aucs / aucs.sum()
+
+    def ens(split):
+        return sum(w[i] * members[m][split] for i, m in enumerate(ORDER))
+
+    p_cal, p_test = ens('cal'), ens('test')
+    p_test_uncal = p_test
+    z_cal, z_test = logit(p_cal), logit(p_test)
+    T = np.array([fit_temperature(z_cal[:, k], y['cal'][:, k]) for k in range(NC)])
+    pc = 1.0 / (1.0 + np.exp(-z_cal / T))
+    pt = 1.0 / (1.0 + np.exp(-z_test / T))
+
+    if corrected:
+        g = C.per_class_thresholds(pc, y['cal'], ALPHA, class_names=SUPER, group='global')
+        g_thr, g_cells = g.thresholds, g
+        m_sets = {b: C.per_class_thresholds(pc[bands_cal[b]], y['cal'][bands_cal[b]],
+                                            ALPHA, class_names=SUPER, group=b)
+                  for b in BAND_NAMES}
+        m_thr = {b: m_sets[b].thresholds for b in BAND_NAMES}
+    else:
+        g_thr, g_cells, m_sets = thresholds_as_submitted(pc, y['cal']), None, None
+        m_thr = {b: thresholds_as_submitted(pc[bands_cal[b]], y['cal'][bands_cal[b]])
+                 for b in BAND_NAMES}
+
+    ss_g = (pt >= g_thr).sum(1).astype(float)
+    ss_m = np.zeros(len(pt))
+    for b, mask in bands_test.items():
+        ss_m[mask] = (pt[mask] >= m_thr[b]).sum(1)
+
+    # ONE decision rule for exact-match, everywhere, and it says which one.
+    exact = D.exact_match(pt, y['test'], D.FIXED_HALF).astype(float)
+
+    def by_band(v):
+        return {b: float(v[m].mean()) for b, m in bands_test.items()}
+
+
+    return dict(
+        weight_split=weight_split, corrected=corrected,
+        weights={m: float(w[i]) for i, m in enumerate(ORDER)},
+        temperature={c: float(T[k]) for k, c in enumerate(SUPER)},
+        macro_auc_test=macro_auc(y['test'], p_test),
+        set_size_global=by_band(ss_g), set_size_global_slope=slopes(ss_g),
+        set_size_mondrian=by_band(ss_m), set_size_mondrian_slope=slopes(ss_m),
+        set_report_global={b: C.evaluate_sets((pt[bands_test[b]] >= g_thr).astype(int),
+                                              y['test'][bands_test[b]],
+                                              class_names=SUPER, group=b).__dict__
+                           for b in BAND_NAMES},
+        set_report_mondrian={b: C.evaluate_sets((pt[bands_test[b]] >= m_thr[b]).astype(int),
+                                                y['test'][bands_test[b]],
+                                                class_names=SUPER, group=b).__dict__
+                             for b in BAND_NAMES},
+        ece_n_bins=CAL.DEFAULT_N_BINS,
+        ece_uncal={b: CAL.macro_ece(y['test'][bands_test[b]], p_test_uncal[bands_test[b]],
+                                    group=b).value for b in BAND_NAMES},
+        ece_cal={b: CAL.macro_ece(y['test'][bands_test[b]], pt[bands_test[b]],
+                                  group=b).value for b in BAND_NAMES},
+        exact_match=by_band(exact), exact_match_slope=slopes(exact),
+        exact_match_overall=float(exact.mean()),
+        exact_match_rho=float(spearmanr(age['test'], exact)[0]),
+        mondrian_degenerate={b: (m_sets[b].degenerate_classes if m_sets else [])
+                             for b in BAND_NAMES},
+        mondrian_min_set_size={b: (m_sets[b].min_set_size if m_sets else 0)
+                               for b in BAND_NAMES},
+        global_degenerate=(g_cells.degenerate_classes if g_cells else []),
+        # per-record vectors, for the clustered bootstrap; popped before the JSON dump
+        vectors=dict(global_=ss_g, mondrian=ss_m, exact=exact))
+
+
+# ------------------------------------------------- isolating the small-cell rule
+def small_cell_table(members: dict) -> dict:
+    """What the `<40` small-cell rule alone is worth, with everything else fixed.
+
+    The audit note first argued this from NB10's 1.65 -> 2.31 figures, which was
+    confounded: that comparison also swapped the ensemble for a single
+    uncalibrated InceptionTime1D and used linear-interpolated `np.quantile`, so
+    three things moved at once and most of the gap was the model. B. Mathunjwa
+    pointed this out on 11 Dec 2026 and supplied the controlled design used here.
+
+    The ensemble, temperatures and weights are held fixed, the correct order
+    statistic is used in every feasible cell, and the ONLY thing that varies is
+    what the three degenerate `<40` cells do:
+
+        clip    substitute max(scores), i.e. the released defect
+        global  fall back to that class's global threshold (NB10's stated rule)
+        valid   +inf, i.e. always include the class -- the honest answer
+
+    Clip and global fallback land in nearly the same place; only the valid rule
+    reverses the direction of the reported gradient. That is the cleaner
+    statement of the methodological point, and it is the one to publish.
+    """
+    aucs = np.array([macro_auc(y['val'], members[m]['val']) for m in ORDER])
+    w = aucs / aucs.sum()
+    ens = lambda sp: sum(w[i] * members[m][sp] for i, m in enumerate(ORDER))
+    z_cal, z_test = logit(ens('cal')), logit(ens('test'))
+    T = np.array([fit_temperature(z_cal[:, k], y['cal'][:, k]) for k in range(NC)])
+    pc = 1.0 / (1.0 + np.exp(-z_cal / T))
+    pt = 1.0 / (1.0 + np.exp(-z_test / T))
+
+    g_thr = C.per_class_thresholds(pc, y['cal'], ALPHA, class_names=SUPER).thresholds
+
+    def band_thr(mask, mode):
+        ts = C.per_class_thresholds(pc[mask], y['cal'][mask], ALPHA, class_names=SUPER)
+        thr = ts.thresholds.copy()
+        for k, cell in enumerate(ts.cells):
+            if not cell.degenerate:
+                continue
+            if mode == 'clip':
+                sc = 1.0 - pc[mask][y['cal'][mask][:, k] == 1, k]
+                thr[k] = 1.0 - sc.max() if sc.size else 0.0
+            elif mode == 'global':
+                thr[k] = g_thr[k]
+            # mode == 'valid' keeps -inf
+        return thr
+
+    out = {}
+    for mode in ('clip', 'global', 'valid'):
+        sizes = {b: float((pt[bands_test[b]] >= band_thr(bands_cal[b], mode)).sum(1).mean())
+                 for b in BAND_NAMES}
+        out[mode] = dict(set_size=sizes,
+                         pct_80plus_vs_under40=round(100 * (sizes['80+'] / sizes['<40'] - 1), 1))
+    out['_note'] = ('ensemble, weights and temperatures identical across rows; correct '
+                    'order statistic in every feasible cell; only the three degenerate '
+                    '<40 cells (MI, STTC, HYP) differ')
+    return out
+
+
+def resample_clip_rates(n_boot: int = 20000) -> dict:
+    """How often the released stability check actually hit the clip.
+
+    The abstract claimed the age gradient "persists across 300 calibration
+    resamples". The audit note said every resample must clip, since a bootstrap
+    of 8 positives still draws 8. That was wrong: the loop at analysis/11:450
+    resamples each band's RECORDS, so the number of positives in a cell varies
+    from draw to draw and a cell is degenerate only when it happens to draw
+    fewer than 9.
+
+    So the check is not uniformly invalid -- it is invalid in about 59% of draws
+    per cell, with at least one of the three degenerate in ~90%. The conclusion
+    is unchanged, because the check reused the defective quantile function and
+    therefore could not have detected the problem in any draw; but the claim to
+    retract is "the stability check reused the defective quantile and cannot
+    support this", not "every resample clipped".
+    """
+    yb = y['cal'][bands_cal['<40']]
+    n = len(yb)
+    rng = np.random.default_rng(BOOT_SEED)
+    cls = ['MI', 'STTC', 'HYP']
+    hits = {c: 0 for c in cls}
+    at_least_one = all_three = 0
+    for _ in range(n_boot):
+        ys = yb[rng.integers(0, n, n)]
+        bad = [c for c in cls
+               if C.conformal_quantile(np.zeros(int(ys[:, SUPER.index(c)].sum())),
+                                       ALPHA).degenerate]
+        for c in bad:
+            hits[c] += 1
+        at_least_one += bool(bad)
+        all_three += len(bad) == 3
+    return dict(n_boot=n_boot, band='<40', n_records_resampled=n,
+                degenerate_rate={c: round(hits[c] / n_boot, 4) for c in cls},
+                at_least_one_degenerate=round(at_least_one / n_boot, 4),
+                all_three_degenerate=round(all_three / n_boot, 4),
+                resampling_unit='records within the band (as analysis/11:450 does)')
+
+
+def _leaves(o, prefix=''):
+    """Every scalar in a nested structure, keyed by its path."""
+    if isinstance(o, dict):
+        for k, v in o.items():
+            yield from _leaves(v, f'{prefix}/{k}')
+    elif isinstance(o, (list, tuple)):
+        for i, v in enumerate(o):
+            yield from _leaves(v, f'{prefix}[{i}]')
+    elif isinstance(o, (int, float)) and not isinstance(o, bool):
+        yield prefix, float(o)
+
+
+def decompose_gradient(members: dict) -> dict:
+    """Split the surviving global |S| gradient into comorbidity and model error.
+
+    |S| = |Y| + |S \\ Y| - |Y \\ S| exactly, so the age gradient of |S| splits the
+    same way. It matters here because mean |Y| is itself strongly age-dependent
+    -- 1.09 labels per record in the `<40` band against 1.50 in `80+` -- so a set
+    that is larger for an older patient is partly just covering more diagnoses.
+    About 31% of the global |S| gradient is that comorbidity term and carries no
+    information about the model at all.
+
+    The claim survives on the false-positive term, which rises on its own. But it
+    has to be STATED on that term: "prediction sets grow with age" invites the
+    reading "the model is less certain about older patients", and a third of the
+    effect is that older patients have more wrong with them.
+    """
+    aucs = np.array([macro_auc(y['val'], members[m]['val']) for m in ORDER])
+    w = aucs / aucs.sum()
+    ens = lambda sp: sum(w[i] * members[m][sp] for i, m in enumerate(ORDER))
+    z_cal, z_test = logit(ens('cal')), logit(ens('test'))
+    T = np.array([fit_temperature(z_cal[:, k], y['cal'][:, k]) for k in range(NC)])
+    pc = 1.0 / (1.0 + np.exp(-z_cal / T))
+    pt = 1.0 / (1.0 + np.exp(-z_test / T))
+    thr = C.per_class_thresholds(pc, y['cal'], ALPHA, class_names=SUPER).thresholds
+
+    terms = {k: [] for k in ('set_size', 'n_labels', 'false_positives', 'missed')}
+    for b in BAND_NAMES:
+        r = C.evaluate_sets((pt[bands_test[b]] >= thr).astype(int),
+                            y['test'][bands_test[b]], class_names=SUPER, group=b)
+        terms['set_size'].append(r.set_size)
+        terms['n_labels'].append(r.n_labels)
+        terms['false_positives'].append(r.excess_set_size)
+        terms['missed'].append(r.missed_set_size)
+
+    mid = lambda v: float(np.polyfit(BAND_MID, v, 1)[0] * 10.0)
+    out = {k: dict(by_band=dict(zip(BAND_NAMES, map(float, v))), midpoint_slope=mid(v))
+           for k, v in terms.items()}
+    out['comorbidity_share_of_gradient'] = round(
+        out['n_labels']['midpoint_slope'] / out['set_size']['midpoint_slope'], 4)
+    out['_note'] = ('|S| = |Y| + |S\\Y| - |Y\\S|; the |Y| term is age-dependent and '
+                    'is not model uncertainty. State the age claim on |S\\Y|.')
+    return out
+
+
+def temperature_invariance(members: dict) -> dict:
+    """Does fitting the temperature on the calibration split invalidate anything?
+
+    The third defect was that the ensemble weights were fitted on the
+    conformal calibration split. The per-class temperatures are fitted there too,
+    which looks like the same defect again -- and it is the same double use of
+    one split -- but it cannot move a conformal prediction set. Temperature
+    scaling is strictly monotone within a class, so it preserves the ranking of
+    calibration scores and applies the same map to the test probabilities; the
+    order statistic and the inclusion decisions are unchanged.
+
+    Verified rather than argued: the thresholds move, the sets do not.
+    """
+    aucs = np.array([macro_auc(y['val'], members[m]['val']) for m in ORDER])
+    w = aucs / aucs.sum()
+    ens = lambda sp: sum(w[i] * members[m][sp] for i, m in enumerate(ORDER))
+    z = {sp: logit(ens(sp)) for sp in ('val', 'cal', 'test')}
+    fits = {sp: np.array([fit_temperature(z[sp][:, k], y[sp][:, k]) for k in range(NC)])
+            for sp in ('cal', 'val')}
+
+    sets, thr_sets = {}, {}
+    for sp, T in fits.items():
+        pc = 1.0 / (1.0 + np.exp(-z['cal'] / T))
+        pt = 1.0 / (1.0 + np.exp(-z['test'] / T))
+        t = C.per_class_thresholds(pc, y['cal'], ALPHA, class_names=SUPER).thresholds
+        thr_sets[sp] = t
+        sets[sp] = (pt >= t)
+
+    changed = int((sets['cal'] != sets['val']).sum())
+    return dict(
+        temperature_fitted_on_cal={c: float(fits['cal'][k]) for k, c in enumerate(SUPER)},
+        temperature_fitted_on_val={c: float(fits['val'][k]) for k, c in enumerate(SUPER)},
+        threshold_fitted_on_cal={c: float(thr_sets['cal'][k]) for k, c in enumerate(SUPER)},
+        threshold_fitted_on_val={c: float(thr_sets['val'][k]) for k, c in enumerate(SUPER)},
+        n_decisions=int(sets['cal'].size),
+        n_decisions_changed=changed,
+        conformal_sets_identical=changed == 0,
+        _note=('per-class temperature scaling is monotone, so it cannot change a '
+               'conformal prediction set or a fixed-threshold decision at 0.5; '
+               'it does change ECE, so the double use of the calibration split '
+               'still bears on the calibration numbers, not the conformal ones'))
+
+
+def agreement(mine: dict) -> dict:
+    """Diff this run against the independent re-run -- exhaustively.
+
+    analysis/external/bheki_rerun/corrected_results.json is B. Mathunjwa's run
+    from the same exported arrays through independently written code. Agreement
+    there is the only evidence that the corrected numbers are not an artefact of
+    one implementation.
+
+    This walks EVERY scalar in his JSON and requires each one to be either
+    compared or explicitly excused. An earlier version compared a hand-picked
+    list of 51 quantities and reported max |diff| = 0, while silently never
+    looking at `excess` and `full_cov_lab` -- both of which disagreed, because
+    the two runs defined them differently. A comparator that chooses what to
+    compare will always report agreement on what it chose, so it must not
+    choose: anything unmapped is surfaced under `not_compared`.
+    """
+    src = ROOT / 'analysis' / 'external' / 'bheki_rerun' / 'corrected_results.json'
+    if not src.exists():
+        return {'status': 'absent', 'expected_at': str(src.relative_to(ROOT))}
+    his_all = json.loads(src.read_text())
+    runs = [('seed42_submitted', 'A_as_submitted'),
+            ('seed42_validrule_calweights', 'B_quantile_fixed'),
+            ('seed42_corrected', 'C_fully_corrected')]
+
+    # Paths in his JSON that cannot be compared, each with the reason.
+    EXCUSED = {
+        'T': 'per-class temperature; monotone, so it cannot move a conformal set '
+             '(verified: identical |S| with T fitted on CAL or on VAL)',
+        'weights': 'compared via macro_auc; element order is his, not ours',
+        'cluster_ci': 'bootstrap interval, not a point estimate; CONSISTENT with '
+                      'ours -- at his n_boot=1000 the upper bound varies over '
+                      '[0.1166, 0.1193] across seeds and his 0.1189 lies inside '
+                      'it (an earlier note here claimed a method difference, '
+                      'which came from comparing his 1000-draw interval against '
+                      'our 20k-draw one; see clustered_bootstrap.mc_check)',
+        'absdiff_slope': 'his own derived diagnostic',
+        'exact_slope_ols': 'compared as exact_match_slope/per_record_all',
+        'monotone': 'boolean',
+    }
+
+    rows, uncompared, worst = [], [], 0.0
+    for hkey, mkey in runs:
+        if hkey not in his_all or mkey not in mine:
+            continue
+        h, m = his_all[hkey], mine[mkey]
+
+        # path in his JSON -> value in ours
+        want = {'/auc': m['macro_auc_test'],
+                '/exact_overall': m['exact_match_overall']}
+        for rule in ('global', 'mondrian'):
+            r = m[f'set_report_{rule}']
+            want[f'/{rule}/midpoint_slope'] = m[f'set_size_{rule}_slope']['midpoint']
+            want[f'/{rule}/ols_slope'] = m[f'set_size_{rule}_slope']['per_record_all']
+            for b in BAND_NAMES:
+                want[f'/{rule}/bands/{b}/size'] = m[f'set_size_{rule}'][b]
+                want[f'/{rule}/bands/{b}/n'] = r[b]['n_records']
+                want[f'/{rule}/bands/{b}/excess'] = r[b]['net_excess']
+                want[f'/{rule}/bands/{b}/full_cov_lab'] = r[b]['full_cov_labelled']
+                for c in SUPER:
+                    want[f'/{rule}/bands/{b}/cov/{c}'] = r[b]['per_class_coverage'][c]
+        for b in BAND_NAMES:
+            want[f'/exact/{b}'] = m['exact_match'][b]
+            want[f'/ece_uncal/{b}'] = m['ece_uncal'][b]
+            want[f'/ece_cal/{b}'] = m['ece_cal'][b]
+        want['/exact_slope_ols'] = m['exact_match_slope']['per_record_all']
+
+        for path, hv in _leaves(h):
+            top = path.lstrip('/').split('/')[0].split('[')[0]
+            if path in want and want[path] is not None:
+                d = abs(hv - float(want[path]))
+                worst = max(worst, d)
+                rows.append(dict(run=hkey, quantity=path, theirs=hv,
+                                 mine=float(want[path]), absdiff=d))
+            elif top in EXCUSED or path in EXCUSED:
+                continue
+            else:
+                uncompared.append(dict(run=hkey, quantity=path, theirs=hv))
+
+    return dict(status='compared',
+                source='analysis/external/bheki_rerun/corrected_results.json',
+                n_quantities=len(rows), max_absdiff=worst,
+                agree_to_1e_12=bool(worst < 1e-12),
+                n_not_compared=len(uncompared),
+                not_compared=uncompared,
+                excused={k: v for k, v in EXCUSED.items()},
+                rows=rows)
+
+
+# ---------------------------------------------------------------------- main
+def band_row(label, d, key):
+    return f'  {label:<22s}' + ''.join(f'{d[key][b]:>9.2f}' for b in BAND_NAMES)
+
+
+def slope_cols(sl: dict) -> str:
+    """All three slope conventions side by side; never one standing in for another."""
+    return (f'{sl["midpoint"]:>10.4f}{sl["per_record_all"]:>10.4f}'
+            f'{sl["per_record_drop_top"]:>10.4f}')
+
+
+def main() -> None:
+    store = {s: load_seed(s) for s in SEEDS}
+
+    print('=' * 86)
+    print('CALIBRATION CELL FEASIBILITY  (alpha = 0.10)')
+    print('=' * 86)
+    print(f'A finite conformal quantile needs n >= {C.min_n_for_finite_quantile(ALPHA)}.\n')
+    print(f'  {"band":<8s}{"n":>6s}' + ''.join(f'{c:>8s}' for c in SUPER) + '   degenerate')
+    for b in BAND_NAMES:
+        npos = y['cal'][bands_cal[b]].sum(0).astype(int)
+        bad = [SUPER[k] for k in range(NC)
+               if np.ceil((npos[k] + 1) * (1 - ALPHA)) > npos[k]]
+        print(f'  {b:<8s}{int(bands_cal[b].sum()):>6d}' +
+              ''.join(f'{n:>8d}' for n in npos) +
+              ('   ' + ', '.join(bad) if bad else '   --'))
+    gpos = y['cal'].sum(0).astype(int)
+    print(f'  {"GLOBAL":<8s}{len(y["cal"]):>6d}' + ''.join(f'{n:>8d}' for n in gpos) +
+          '   --   <- global never clips, min n = ' + str(int(gpos.min())))
+
+    results = {}
+    for tag, wsplit, corr in [('A_as_submitted', 'cal', False),
+                              ('B_quantile_fixed', 'cal', True),
+                              ('C_fully_corrected', 'val', True)]:
+        results[tag] = run_variant(store[42], wsplit, corr)
+
+    print('\n' + '=' * 86)
+    print('SEED 42 -- WHAT EACH FIX CHANGES')
+    print('=' * 86)
+    print(f'  {"":<22s}' + ''.join(f'{b:>9s}' for b in BAND_NAMES) +
+          f'{"mid":>10s}{"rec-all":>10s}{"rec-drop":>10s}   <- slope/decade')
+    for tag, d in results.items():
+        print(f'\n{tag}   weights on {d["weight_split"].upper()}, '
+              f'quantile {"valid" if d["corrected"] else "CLIPPED"}, '
+              f'macro-AUC {d["macro_auc_test"]:.4f}')
+        print(band_row('mondrian |S|', d, 'set_size_mondrian') + slope_cols(d['set_size_mondrian_slope']))
+        print(band_row('global |S|', d, 'set_size_global') + slope_cols(d['set_size_global_slope']))
+        print(band_row('exact-match @0.5', d, 'exact_match') + slope_cols(d['exact_match_slope'])
+              + f'   rho {d["exact_match_rho"]:+.4f}')
+        deg = {b: v for b, v in d['mondrian_degenerate'].items() if v}
+        if deg:
+            print(f'  {"degenerate cells":<22s} ' +
+                  '; '.join(f'{b}: {", ".join(v)}' for b, v in deg.items()))
+
+    a, c = results['A_as_submitted'], results['C_fully_corrected']
+    print('\n' + '=' * 86)
+    print('HEADLINE')
+    print('=' * 86)
+    print(f'  Mondrian, as submitted : {a["set_size_mondrian"]["<40"]:.2f} (<40) -> '
+          f'{a["set_size_mondrian"]["80+"]:.2f} (80+)   '
+          f'{100 * (a["set_size_mondrian"]["80+"] / a["set_size_mondrian"]["<40"] - 1):+.0f}%')
+    print(f'  Mondrian, corrected    : {c["set_size_mondrian"]["<40"]:.2f} (<40) -> '
+          f'{c["set_size_mondrian"]["80+"]:.2f} (80+)   '
+          f'{100 * (c["set_size_mondrian"]["80+"] / c["set_size_mondrian"]["<40"] - 1):+.0f}%')
+    print(f'  Global,   as submitted : {a["set_size_global"]["<40"]:.2f} -> '
+          f'{a["set_size_global"]["80+"]:.2f}')
+    print(f'  Global,   corrected    : {c["set_size_global"]["<40"]:.2f} -> '
+          f'{c["set_size_global"]["80+"]:.2f}   <- the surviving claim')
+    print('    (the global numbers DID move, 1.32->1.30 and 2.73->2.68, because the')
+    print('     off-by-one touched every cell. What is unaffected is the DIRECTION and')
+    print('     rough magnitude -- the degenerate-cell defect is Mondrian-only.)')
+    print(f'\n  weights  CAL-fitted {list(a["weights"].values())}')
+    print(f'           VAL-fitted {list(c["weights"].values())}')
+
+    print('\n' + '=' * 86)
+    print('ALL FOUR SEEDS, FULLY CORRECTED')
+    print('=' * 86)
+    multiseed = {}
+    print(f'  {"seed":<6s}{"run":<8s}' + ''.join(f'{b:>9s}' for b in BAND_NAMES) +
+          f'{"mond.slope":>13s}{"glob.slope":>12s}   (per-record, top-coded dropped)')
+    for s in SEEDS:
+        for run, mem in (('NB14', store[s]), ('NB13', nb13_members(s, store))):
+            if s == 42 and run == 'NB13':
+                continue
+            r = run_variant(mem, 'val', True)
+            multiseed[f'seed{s}_{run}'] = r
+            print(f'  {s:<6d}{run:<8s}' +
+                  ''.join(f'{r["set_size_mondrian"][b]:>9.2f}' for b in BAND_NAMES) +
+                  f'{r["set_size_mondrian_slope"]["per_record_drop_top"]:>13.4f}'
+                  f'{r["set_size_global_slope"]["per_record_drop_top"]:>12.4f}')
+
+    print('\n' + '=' * 86)
+    print("ISOLATING THE <40 SMALL-CELL RULE  (ensemble fixed, correct rank elsewhere)")
+    print('=' * 86)
+    sct = small_cell_table(store[42])
+    print(f'  {"<40 handling":<22s}' + ''.join(f'{b:>9s}' for b in BAND_NAMES) + '   80+ vs <40')
+    for mode, label in (('clip', 'clip (as submitted)'), ('global', 'global fallback'),
+                        ('valid', 'valid (+inf)')):
+        r = sct[mode]
+        print(f'  {label:<22s}' + ''.join(f'{r["set_size"][b]:>9.2f}' for b in BAND_NAMES) +
+              f'{r["pct_80plus_vs_under40"]:>+12.0f}%')
+    print('  -> clip and global fallback agree; only the valid rule reverses the sign.')
+
+    print('\n' + '=' * 86)
+    print('DID THE 300-RESAMPLE STABILITY CHECK CLIP?  (analysis/11:450)')
+    print('=' * 86)
+    rcr = resample_clip_rates()
+    for c, v in rcr['degenerate_rate'].items():
+        print(f'  <40 {c:<5s} degenerate in {100 * v:5.1f}% of resamples')
+    print(f'  at least one of the three : {100 * rcr["at_least_one_degenerate"]:5.1f}%')
+    print(f'  all three                 : {100 * rcr["all_three_degenerate"]:5.1f}%')
+    print('  -> NOT every resample. The check is unusable because it reused the')
+    print('     defective quantile, not because every draw hit the clip.')
+
+    print('\n' + '=' * 86)
+    print('PATIENT-CLUSTERED BOOTSTRAP, FULLY CORRECTED  (95% percentile CI)')
+    print('=' * 86)
+    boot = {}
+    vec = results['C_fully_corrected']['vectors']
+    for name, v in (('global |S|', vec['global_']),
+                    ('mondrian |S|', vec['mondrian']),
+                    ('exact-match @0.5', vec['exact'])):
+        sl = slopes(v, bootstrap=True)
+        boot[name] = sl
+        for conv in ('per_record_all', 'per_record_drop_top'):
+            b = sl[f'{conv}_boot']
+            print(f'  {name:<18s}{conv:<22s}{sl[conv]:>9.4f}  '
+                  f'[{b["ci95"][0]:+.4f}, {b["ci95"][1]:+.4f}]  '
+                  f'n={b["n_records"]} records / {b["n_patients"]} patients')
+    print(f'  ({boot["global |S|"]["per_record_all_boot"]["n_patients_multi"]} patients '
+          f'contribute more than one TEST record, so records are not independent.)')
+    mc = boot['global |S|']['mc_check']
+    print(f'  interval\'s own MC spread at n_boot={mc["n_boot"]} over {mc["n_seeds"]} seeds: '
+          f'lower [{mc["lower_range"][0]:.4f}, {mc["lower_range"][1]:.4f}], '
+          f'upper [{mc["upper_range"][0]:.4f}, {mc["upper_range"][1]:.4f}]')
+    print('  -> the re-run\'s [0.0834, 0.1189] lies inside that; the two bootstraps agree.')
+
+    print('\n' + '=' * 86)
+    print('AGREEMENT WITH THE INDEPENDENT RE-RUN')
+    print('=' * 86)
+    agr = agreement(results)
+    if agr['status'] != 'compared':
+        print(f'  corrected_results.json not found at {agr["expected_at"]}')
+    else:
+        print(f'  {agr["n_quantities"]} quantities compared, max |diff| = {agr["max_absdiff"]:.3e}')
+        for r in sorted(agr['rows'], key=lambda r: -r['absdiff'])[:5]:
+            print(f'    {r["run"]:<30s}{r["quantity"]:<34s}'
+                  f'{r["theirs"]:>12.6f}{r["mine"]:>12.6f}{r["absdiff"]:>12.2e}')
+        if agr['n_not_compared']:
+            print(f'  !! {agr["n_not_compared"]} scalars in his JSON were NOT compared '
+                  'and are not excused:')
+            for r in agr['not_compared'][:12]:
+                print(f'    {r["run"]:<30s}{r["quantity"]:<34s}{r["theirs"]:>12.6f}')
+        else:
+            print('  every scalar in his JSON is either compared or excused with a reason')
+
+    print('\n' + '=' * 86)
+    print('DECOMPOSING THE SURVIVING GLOBAL GRADIENT')
+    print('=' * 86)
+    dec = decompose_gradient(store[42])
+    print(f'  {"term":<24s}' + ''.join(f'{b:>9s}' for b in BAND_NAMES) + '   slope/decade')
+    for k, lbl in (('set_size', 'mean |S|'), ('n_labels', 'mean |Y| (comorbidity)'),
+                   ('false_positives', 'mean |S\\Y| (the model)'),
+                   ('missed', 'mean |Y\\S| (missed)')):
+        d = dec[k]
+        print(f'  {lbl:<24s}' + ''.join(f'{d["by_band"][b]:>9.3f}' for b in BAND_NAMES) +
+              f'{d["midpoint_slope"]:>13.4f}')
+    print(f'  -> {100 * dec["comorbidity_share_of_gradient"]:.0f}% of the |S| gradient is '
+          'older patients carrying more diagnoses,')
+    print('     not the model being less certain. State the claim on |S\\Y|.')
+
+    print('\n' + '=' * 86)
+    print('IS THE TEMPERATURE A FOURTH INSTANCE OF DEFECT 3?')
+    print('=' * 86)
+    ti = temperature_invariance(store[42])
+    print(f'  T on CAL   {[round(v, 4) for v in ti["temperature_fitted_on_cal"].values()]}')
+    print(f'  T on VAL   {[round(v, 4) for v in ti["temperature_fitted_on_val"].values()]}')
+    print(f'  thresholds move: CAL {[round(v, 4) for v in ti["threshold_fitted_on_cal"].values()]}')
+    print(f'                   VAL {[round(v, 4) for v in ti["threshold_fitted_on_val"].values()]}')
+    print(f'  conformal decisions changed: {ti["n_decisions_changed"]} of {ti["n_decisions"]}')
+    print('  -> monotone, so NOT a defect for the conformal sets. It does still bear')
+    print('     on the ECE numbers, which are fitted and reported on the same split.')
+
+    payload = dict(
+        meta=dict(alpha=ALPHA, min_n_for_finite_quantile=C.min_n_for_finite_quantile(ALPHA),
+                  exact_match_rule='fixed 0.5 everywhere',
+                  source='outputs/cached_probabilities/ (see PROVENANCE.json there)'),
+        seed42_variants=results, multiseed_corrected=multiseed,
+        small_cell_rule_isolated=sct, resample_clip_rates=rcr,
+        clustered_bootstrap={k: v for k, v in boot.items()},
+        gradient_decomposition=dec, temperature_invariance=ti,
+        agreement_with_independent_rerun=agr)
+    for d in list(results.values()) + list(multiseed.values()):
+        d.pop('vectors', None)
+    out = OUT_VAL / '15_corrected_pipeline.json'
+    out.write_text(json.dumps(payload, indent=2))
+    print(f'\nwrote {out.relative_to(ROOT)}')
+
+
+if __name__ == '__main__':
+    main()

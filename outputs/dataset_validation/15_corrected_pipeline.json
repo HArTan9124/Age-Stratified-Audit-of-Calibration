@@ -1,0 +1,5339 @@
+{
+  "meta": {
+    "alpha": 0.1,
+    "min_n_for_finite_quantile": 9,
+    "exact_match_rule": "fixed 0.5 everywhere",
+    "source": "outputs/cached_probabilities/ (see PROVENANCE.json there)"
+  },
+  "seed42_variants": {
+    "A_as_submitted": {
+      "weight_split": "cal",
+      "corrected": false,
+      "weights": {
+        "DualBranchECGNet": 0.3273078434243983,
+        "InceptionTime1D": 0.3372112548899102,
+        "ResNet1D101": 0.3354809016856915
+      },
+      "temperature": {
+        "NORM": 1.2868995573340065,
+        "MI": 0.935225450484653,
+        "STTC": 1.0967762344186922,
+        "CD": 0.8522534391785668,
+        "HYP": 0.7897206897241501
+      },
+      "macro_auc_test": 0.9244914506994929,
+      "set_size_global": {
+        "<40": 1.3204225352112675,
+        "40-65": 1.6905311778290992,
+        "65-80": 2.1737288135593222,
+        "80+": 2.7294117647058824
+      },
+      "set_size_global_slope": {
+        "midpoint": 0.2604592223154905,
+        "midpoint_n_points": 4,
+        "per_record_all": 0.09961349504008385,
+        "per_record_all_n": 2198,
+        "per_record_drop_top": 0.241282277263512,
+        "per_record_drop_top_n": 2164,
+        "n_topcoded_dropped": 34,
+        "units": "per decade of age",
+        "manuscript_convention": "per_record_drop_top",
+        "rerun_convention": "per_record_all"
+      },
+      "set_size_mondrian": {
+        "<40": 1.4225352112676057,
+        "40-65": 2.443418013856813,
+        "65-80": 2.2711864406779663,
+        "80+": 2.976470588235294
+      },
+      "set_size_mondrian_slope": {
+        "midpoint": 0.2490927443645809,
+        "midpoint_n_points": 4,
+        "per_record_all": 0.07889229148532281,
+        "per_record_all_n": 2198,
+        "per_record_drop_top": 0.21060529630083596,
+        "per_record_drop_top_n": 2164,
+        "n_topcoded_dropped": 34,
+        "units": "per decade of age",
+        "manuscript_convention": "per_record_drop_top",
+        "rerun_convention": "per_record_all"
+      },
+      "set_report_global": {
+        "<40": {
+          "n_records": 284,
+          "set_size": 1.3204225352112675,
+          "excess_set_size": 0.3380281690140845,
+          "missed_set_size": 0.10915492957746478,
+          "net_excess": 0.22887323943661952,
+          "n_labels": 1.091549295774648,
+          "full_cov_labelled": 0.8908450704225352,
+          "full_cov_all": 0.8908450704225352,
+          "n_labelled": 284,
+          "per_class_coverage": {
+            "NORM": 0.9533898305084746,
+            "MI": 0.8571428571428571,
+            "STTC": 0.7,
+            "CD": 0.6486486486486487,
+            "HYP": 1.0
+          },
+          "per_class_n_pos": {
+            "NORM": 236,
+            "MI": 7,
+            "STTC": 20,
+            "CD": 37,
+            "HYP": 10
+          },
+          "group": "<40"
+        },
+        "40-65": {
+          "n_records": 866,
+          "set_size": 1.6905311778290992,
+          "excess_set_size": 0.6662817551963048,
+          "missed_set_size": 0.14318706697459585,
+          "net_excess": 0.5230946882217089,
+          "n_labels": 1.1674364896073903,
+          "full_cov_labelled": 0.8593023255813953,
+          "full_cov_all": 0.8602771362586605,
+          "n_labelled": 860,
+          "per_class_coverage": {
+            "NORM": 0.9159836065573771,
+            "MI": 0.8414634146341463,
+            "STTC": 0.8807947019867549,
+            "CD": 0.7928571428571428,
+            "HYP": 0.8529411764705882
+          },
+          "per_class_n_pos": {
+            "NORM": 488,
+            "MI": 164,
+            "STTC": 151,
+            "CD": 140,
+            "HYP": 68
+          },
+          "group": "40-65"
+        },
+        "65-80": {
+          "n_records": 708,
+          "set_size": 2.1737288135593222,
+          "excess_set_size": 0.9533898305084746,
+          "missed_set_size": 0.1370056497175141,
+          "net_excess": 0.8163841807909606,
+          "n_labels": 1.3573446327683616,
+          "full_cov_labelled": 0.8658008658008658,
+          "full_cov_all": 0.8686440677966102,
+          "n_labelled": 693,
+          "per_class_coverage": {
+            "NORM": 0.8853211009174312,
+            "MI": 0.9298245614035088,
+            "STTC": 0.8985507246376812,
+            "CD": 0.8695652173913043,
+            "HYP": 0.9112903225806451
+          },
+          "per_class_n_pos": {
+            "NORM": 218,
+            "MI": 228,
+            "STTC": 207,
+            "CD": 184,
+            "HYP": 124
+          },
+          "group": "65-80"
+        },
+        "80+": {
+          "n_records": 340,
+          "set_size": 2.7294117647058824,
+          "excess_set_size": 1.3558823529411765,
+          "missed_set_size": 0.1264705882352941,
+          "net_excess": 1.2294117647058824,
+          "n_labels": 1.5,
+          "full_cov_labelled": 0.8785046728971962,
+          "full_cov_all": 0.8852941176470588,
+          "n_labelled": 321,
+          "per_class_coverage": {
+            "NORM": 0.6666666666666666,
+            "MI": 0.9470198675496688,
+            "STTC": 0.9090909090909091,
+            "CD": 0.9481481481481482,
+            "HYP": 0.8666666666666667
+          },
+          "per_class_n_pos": {
+            "NORM": 21,
+            "MI": 151,
+            "STTC": 143,
+            "CD": 135,
+            "HYP": 60
+          },
+          "group": "80+"
+        }
+      },
+      "set_report_mondrian": {
+        "<40": {
+          "n_records": 284,
+          "set_size": 1.4225352112676057,
+          "excess_set_size": 0.44014084507042256,
+          "missed_set_size": 0.10915492957746478,
+          "net_excess": 0.33098591549295775,
+          "n_labels": 1.091549295774648,
+          "full_cov_labelled": 0.8908450704225352,
+          "full_cov_all": 0.8908450704225352,
+          "n_labelled": 284,
+          "per_class_coverage": {
+            "NORM": 0.9491525423728814,
+            "MI": 1.0,
+            "STTC": 0.6,
+            "CD": 0.7027027027027027,
+            "HYP": 1.0
+          },
+          "per_class_n_pos": {
+            "NORM": 236,
+            "MI": 7,
+            "STTC": 20,
+            "CD": 37,
+            "HYP": 10
+          },
+          "group": "<40"
+        },
+        "40-65": {
+          "n_records": 866,
+          "set_size": 2.443418013856813,
+          "excess_set_size": 1.3764434180138567,
+          "missed_set_size": 0.10046189376443418,
+          "net_excess": 1.2759815242494226,
+          "n_labels": 1.1674364896073903,
+          "full_cov_labelled": 0.9,
+          "full_cov_all": 0.9006928406466512,
+          "n_labelled": 860,
+          "per_class_coverage": {
+            "NORM": 0.8995901639344263,
+            "MI": 0.8841463414634146,
+            "STTC": 0.9470198675496688,
+            "CD": 0.9428571428571428,
+            "HYP": 0.9558823529411765
+          },
+          "per_class_n_pos": {
+            "NORM": 488,
+            "MI": 164,
+            "STTC": 151,
+            "CD": 140,
+            "HYP": 68
+          },
+          "group": "40-65"
+        },
+        "65-80": {
+          "n_records": 708,
+          "set_size": 2.2711864406779663,
+          "excess_set_size": 1.0282485875706215,
+          "missed_set_size": 0.11440677966101695,
+          "net_excess": 0.9138418079096047,
+          "n_labels": 1.3573446327683616,
+          "full_cov_labelled": 0.8888888888888888,
+          "full_cov_all": 0.8912429378531074,
+          "n_labelled": 693,
+          "per_class_coverage": {
+            "NORM": 0.9403669724770642,
+            "MI": 0.9166666666666666,
+            "STTC": 0.9178743961352657,
+            "CD": 0.8858695652173914,
+            "HYP": 0.9112903225806451
+          },
+          "per_class_n_pos": {
+            "NORM": 218,
+            "MI": 228,
+            "STTC": 207,
+            "CD": 184,
+            "HYP": 124
+          },
+          "group": "65-80"
+        },
+        "80+": {
+          "n_records": 340,
+          "set_size": 2.976470588235294,
+          "excess_set_size": 1.6147058823529412,
+          "missed_set_size": 0.13823529411764707,
+          "net_excess": 1.4764705882352942,
+          "n_labels": 1.5,
+          "full_cov_labelled": 0.8753894080996885,
+          "full_cov_all": 0.8823529411764706,
+          "n_labelled": 321,
+          "per_class_coverage": {
+            "NORM": 1.0,
+            "MI": 0.9139072847682119,
+            "STTC": 0.8531468531468531,
+            "CD": 0.9111111111111111,
+            "HYP": 0.9833333333333333
+          },
+          "per_class_n_pos": {
+            "NORM": 21,
+            "MI": 151,
+            "STTC": 143,
+            "CD": 135,
+            "HYP": 60
+          },
+          "group": "80+"
+        }
+      },
+      "ece_n_bins": 15,
+      "ece_uncal": {
+        "<40": 0.0550504994649611,
+        "40-65": 0.06988854426220414,
+        "65-80": 0.09414552722622242,
+        "80+": 0.1350677837413562
+      },
+      "ece_cal": {
+        "<40": 0.044953806833287195,
+        "40-65": 0.05991161569099697,
+        "65-80": 0.08794766939096595,
+        "80+": 0.13326757917079207
+      },
+      "exact_match": {
+        "<40": 0.7640845070422535,
+        "40-65": 0.6154734411085451,
+        "65-80": 0.501412429378531,
+        "80+": 0.3411764705882353
+      },
+      "exact_match_slope": {
+        "midpoint": -0.07675069299383401,
+        "midpoint_n_points": 4,
+        "per_record_all": -0.025468889072365317,
+        "per_record_all_n": 2198,
+        "per_record_drop_top": -0.07163366967143137,
+        "per_record_drop_top_n": 2164,
+        "n_topcoded_dropped": 34,
+        "units": "per decade of age",
+        "manuscript_convention": "per_record_drop_top",
+        "rerun_convention": "per_record_all"
+      },
+      "exact_match_overall": 0.5555050045495905,
+      "exact_match_rho": -0.25814497771116107,
+      "mondrian_degenerate": {
+        "<40": [],
+        "40-65": [],
+        "65-80": [],
+        "80+": []
+      },
+      "mondrian_min_set_size": {
+        "<40": 0,
+        "40-65": 0,
+        "65-80": 0,
+        "80+": 0
+      },
+      "global_degenerate": []
+    },
+    "B_quantile_fixed": {
+      "weight_split": "cal",
+      "corrected": true,
+      "weights": {
+        "DualBranchECGNet": 0.3273078434243983,
+        "InceptionTime1D": 0.3372112548899102,
+        "ResNet1D101": 0.3354809016856915
+      },
+      "temperature": {
+        "NORM": 1.2868995573340065,
+        "MI": 0.935225450484653,
+        "STTC": 1.0967762344186922,
+        "CD": 0.8522534391785668,
+        "HYP": 0.7897206897241501
+      },
+      "macro_auc_test": 0.9244914506994929,
+      "set_size_global": {
+        "<40": 1.295774647887324,
+        "40-65": 1.6628175519630486,
+        "65-80": 2.128531073446328,
+        "80+": 2.6735294117647057
+      },
+      "set_size_global_slope": {
+        "midpoint": 0.25430127624673027,
+        "midpoint_n_points": 4,
+        "per_record_all": 0.09839376221473954,
+        "per_record_all_n": 2198,
+        "per_record_drop_top": 0.2354684223004291,
+        "per_record_drop_top_n": 2164,
+        "n_topcoded_dropped": 34,
+        "units": "per decade of age",
+        "manuscript_convention": "per_record_drop_top",
+        "rerun_convention": "per_record_all"
+      },
+      "set_size_mondrian": {
+        "<40": 4.066901408450704,
+        "40-65": 2.1570438799076213,
+        "65-80": 2.0847457627118646,
+        "80+": 2.6470588235294117
+      },
+      "set_size_mondrian_slope": {
+        "midpoint": -0.26773962790935474,
+        "midpoint_n_points": 4,
+        "per_record_all": -0.03483937742264436,
+        "per_record_all_n": 2198,
+        "per_record_drop_top": -0.19858550218093296,
+        "per_record_drop_top_n": 2164,
+        "n_topcoded_dropped": 34,
+        "units": "per decade of age",
+        "manuscript_convention": "per_record_drop_top",
+        "rerun_convention": "per_record_all"
+      },
+      "set_report_global": {
+        "<40": {
+          "n_records": 284,
+          "set_size": 1.295774647887324,
+          "excess_set_size": 0.31690140845070425,
+          "missed_set_size": 0.11267605633802817,
+          "net_excess": 0.204225352112676,
+          "n_labels": 1.091549295774648,
+          "full_cov_labelled": 0.8873239436619719,
+          "full_cov_all": 0.8873239436619719,
+          "n_labelled": 284,
+          "per_class_coverage": {
+            "NORM": 0.9533898305084746,
+            "MI": 0.8571428571428571,
+            "STTC": 0.7,
+            "CD": 0.6216216216216216,
+            "HYP": 1.0
+          },
+          "per_class_n_pos": {
+            "NORM": 236,
+            "MI": 7,
+            "STTC": 20,
+            "CD": 37,
+            "HYP": 10
+          },
+          "group": "<40"
+        },
+        "40-65": {
+          "n_records": 866,
+          "set_size": 1.6628175519630486,
+          "excess_set_size": 0.6431870669745958,
+          "missed_set_size": 0.14780600461893764,
+          "net_excess": 0.49538106235565826,
+          "n_labels": 1.1674364896073903,
+          "full_cov_labelled": 0.8546511627906976,
+          "full_cov_all": 0.8556581986143187,
+          "n_labelled": 860,
+          "per_class_coverage": {
+            "NORM": 0.9159836065573771,
+            "MI": 0.8414634146341463,
+            "STTC": 0.8741721854304636,
+            "CD": 0.7714285714285715,
+            "HYP": 0.8529411764705882
+          },
+          "per_class_n_pos": {
+            "NORM": 488,
+            "MI": 164,
+            "STTC": 151,
+            "CD": 140,
+            "HYP": 68
+          },
+          "group": "40-65"
+        },
+        "65-80": {
+          "n_records": 708,
+          "set_size": 2.128531073446328,
+          "excess_set_size": 0.9124293785310734,
+          "missed_set_size": 0.14124293785310735,
+          "net_excess": 0.7711864406779663,
+          "n_labels": 1.3573446327683616,
+          "full_cov_labelled": 0.8614718614718615,
+          "full_cov_all": 0.864406779661017,
+          "n_labelled": 693,
+          "per_class_coverage": {
+            "NORM": 0.8853211009174312,
+            "MI": 0.9298245614035088,
+            "STTC": 0.8985507246376812,
+            "CD": 0.8586956521739131,
+            "HYP": 0.9032258064516129
+          },
+          "per_class_n_pos": {
+            "NORM": 218,
+            "MI": 228,
+            "STTC": 207,
+            "CD": 184,
+            "HYP": 124
+          },
+          "group": "65-80"
+        },
+        "80+": {
+          "n_records": 340,
+          "set_size": 2.6735294117647057,
+          "excess_set_size": 1.3058823529411765,
+          "missed_set_size": 0.1323529411764706,
+          "net_excess": 1.1735294117647057,
+          "n_labels": 1.5,
+          "full_cov_labelled": 0.8722741433021807,
+          "full_cov_all": 0.8794117647058823,
+          "n_labelled": 321,
+          "per_class_coverage": {
+            "NORM": 0.6190476190476191,
+            "MI": 0.9470198675496688,
+            "STTC": 0.9090909090909091,
+            "CD": 0.9407407407407408,
+            "HYP": 0.8666666666666667
+          },
+          "per_class_n_pos": {
+            "NORM": 21,
+            "MI": 151,
+            "STTC": 143,
+            "CD": 135,
+            "HYP": 60
+          },
+          "group": "80+"
+        }
+      },
+      "set_report_mondrian": {
+        "<40": {
+          "n_records": 284,
+          "set_size": 4.066901408450704,
+          "excess_set_size": 3.0598591549295775,
+          "missed_set_size": 0.08450704225352113,
+          "net_excess": 2.975352112676056,
+          "n_labels": 1.091549295774648,
+          "full_cov_labelled": 0.9154929577464789,
+          "full_cov_all": 0.9154929577464789,
+          "n_labelled": 284,
+          "per_class_coverage": {
+            "NORM": 0.9449152542372882,
+            "MI": 1.0,
+            "STTC": 1.0,
+            "CD": 0.7027027027027027,
+            "HYP": 1.0
+          },
+          "per_class_n_pos": {
+            "NORM": 236,
+            "MI": 7,
+            "STTC": 20,
+            "CD": 37,
+            "HYP": 10
+          },
+          "group": "<40"
+        },
+        "40-65": {
+          "n_records": 866,
+          "set_size": 2.1570438799076213,
+          "excess_set_size": 1.0981524249422632,
+          "missed_set_size": 0.10854503464203233,
+          "net_excess": 0.9896073903002309,
+          "n_labels": 1.1674364896073903,
+          "full_cov_labelled": 0.891860465116279,
+          "full_cov_all": 0.8926096997690531,
+          "n_labelled": 860,
+          "per_class_coverage": {
+            "NORM": 0.8954918032786885,
+            "MI": 0.8719512195121951,
+            "STTC": 0.9470198675496688,
+            "CD": 0.9357142857142857,
+            "HYP": 0.9264705882352942
+          },
+          "per_class_n_pos": {
+            "NORM": 488,
+            "MI": 164,
+            "STTC": 151,
+            "CD": 140,
+            "HYP": 68
+          },
+          "group": "40-65"
+        },
+        "65-80": {
+          "n_records": 708,
+          "set_size": 2.0847457627118646,
+          "excess_set_size": 0.8615819209039548,
+          "missed_set_size": 0.134180790960452,
+          "net_excess": 0.727401129943503,
+          "n_labels": 1.3573446327683616,
+          "full_cov_labelled": 0.8686868686868687,
+          "full_cov_all": 0.8714689265536724,
+          "n_labelled": 693,
+          "per_class_coverage": {
+            "NORM": 0.9403669724770642,
+            "MI": 0.9078947368421053,
+            "STTC": 0.9082125603864735,
+            "CD": 0.8695652173913043,
+            "HYP": 0.8548387096774194
+          },
+          "per_class_n_pos": {
+            "NORM": 218,
+            "MI": 228,
+            "STTC": 207,
+            "CD": 184,
+            "HYP": 124
+          },
+          "group": "65-80"
+        },
+        "80+": {
+          "n_records": 340,
+          "set_size": 2.6470588235294117,
+          "excess_set_size": 1.338235294117647,
+          "missed_set_size": 0.19117647058823528,
+          "net_excess": 1.1470588235294117,
+          "n_labels": 1.5,
+          "full_cov_labelled": 0.8193146417445483,
+          "full_cov_all": 0.8294117647058824,
+          "n_labelled": 321,
+          "per_class_coverage": {
+            "NORM": 1.0,
+            "MI": 0.9072847682119205,
+            "STTC": 0.7832167832167832,
+            "CD": 0.9111111111111111,
+            "HYP": 0.8666666666666667
+          },
+          "per_class_n_pos": {
+            "NORM": 21,
+            "MI": 151,
+            "STTC": 143,
+            "CD": 135,
+            "HYP": 60
+          },
+          "group": "80+"
+        }
+      },
+      "ece_n_bins": 15,
+      "ece_uncal": {
+        "<40": 0.0550504994649611,
+        "40-65": 0.06988854426220414,
+        "65-80": 0.09414552722622242,
+        "80+": 0.1350677837413562
+      },
+      "ece_cal": {
+        "<40": 0.044953806833287195,
+        "40-65": 0.05991161569099697,
+        "65-80": 0.08794766939096595,
+        "80+": 0.13326757917079207
+      },
+      "exact_match": {
+        "<40": 0.7640845070422535,
+        "40-65": 0.6154734411085451,
+        "65-80": 0.501412429378531,
+        "80+": 0.3411764705882353
+      },
+      "exact_match_slope": {
+        "midpoint": -0.07675069299383401,
+        "midpoint_n_points": 4,
+        "per_record_all": -0.025468889072365317,
+        "per_record_all_n": 2198,
+        "per_record_drop_top": -0.07163366967143137,
+        "per_record_drop_top_n": 2164,
+        "n_topcoded_dropped": 34,
+        "units": "per decade of age",
+        "manuscript_convention": "per_record_drop_top",
+        "rerun_convention": "per_record_all"
+      },
+      "exact_match_overall": 0.5555050045495905,
+      "exact_match_rho": -0.25814497771116107,
+      "mondrian_degenerate": {
+        "<40": [
+          "MI",
+          "STTC",
+          "HYP"
+        ],
+        "40-65": [],
+        "65-80": [],
+        "80+": []
+      },
+      "mondrian_min_set_size": {
+        "<40": 3,
+        "40-65": 0,
+        "65-80": 0,
+        "80+": 0
+      },
+      "global_degenerate": []
+    },
+    "C_fully_corrected": {
+      "weight_split": "val",
+      "corrected": true,
+      "weights": {
+        "DualBranchECGNet": 0.32872927798799195,
+        "InceptionTime1D": 0.336938214548222,
+        "ResNet1D101": 0.334332507463786
+      },
+      "temperature": {
+        "NORM": 1.287288367534436,
+        "MI": 0.9354794980158387,
+        "STTC": 1.096724005579043,
+        "CD": 0.8521214818567046,
+        "HYP": 0.7893700171588957
+      },
+      "macro_auc_test": 0.9244784539804842,
+      "set_size_global": {
+        "<40": 1.295774647887324,
+        "40-65": 1.663972286374134,
+        "65-80": 2.128531073446328,
+        "80+": 2.676470588235294
+      },
+      "set_size_global_slope": {
+        "midpoint": 0.25469261809171095,
+        "midpoint_n_points": 4,
+        "per_record_all": 0.09839081558050303,
+        "per_record_all_n": 2198,
+        "per_record_drop_top": 0.23557087667633492,
+        "per_record_drop_top_n": 2164,
+        "n_topcoded_dropped": 34,
+        "units": "per decade of age",
+        "manuscript_convention": "per_record_drop_top",
+        "rerun_convention": "per_record_all"
+      },
+      "set_size_mondrian": {
+        "<40": 4.066901408450704,
+        "40-65": 2.1570438799076213,
+        "65-80": 2.0861581920903953,
+        "80+": 2.6470588235294117
+      },
+      "set_size_mondrian_slope": {
+        "midpoint": -0.2676342847957452,
+        "midpoint_n_points": 4,
+        "per_record_all": -0.034797984480693996,
+        "per_record_all_n": 2198,
+        "per_record_drop_top": -0.1983647473992024,
+        "per_record_drop_top_n": 2164,
+        "n_topcoded_dropped": 34,
+        "units": "per decade of age",
+        "manuscript_convention": "per_record_drop_top",
+        "rerun_convention": "per_record_all"
+      },
+      "set_report_global": {
+        "<40": {
+          "n_records": 284,
+          "set_size": 1.295774647887324,
+          "excess_set_size": 0.31690140845070425,
+          "missed_set_size": 0.11267605633802817,
+          "net_excess": 0.204225352112676,
+          "n_labels": 1.091549295774648,
+          "full_cov_labelled": 0.8873239436619719,
+          "full_cov_all": 0.8873239436619719,
+          "n_labelled": 284,
+          "per_class_coverage": {
+            "NORM": 0.9533898305084746,
+            "MI": 0.8571428571428571,
+            "STTC": 0.7,
+            "CD": 0.6216216216216216,
+            "HYP": 1.0
+          },
+          "per_class_n_pos": {
+            "NORM": 236,
+            "MI": 7,
+            "STTC": 20,
+            "CD": 37,
+            "HYP": 10
+          },
+          "group": "<40"
+        },
+        "40-65": {
+          "n_records": 866,
+          "set_size": 1.663972286374134,
+          "excess_set_size": 0.6431870669745958,
+          "missed_set_size": 0.14665127020785218,
+          "net_excess": 0.49653579676674364,
+          "n_labels": 1.1674364896073903,
+          "full_cov_labelled": 0.8558139534883721,
+          "full_cov_all": 0.8568129330254042,
+          "n_labelled": 860,
+          "per_class_coverage": {
+            "NORM": 0.9159836065573771,
+            "MI": 0.8414634146341463,
+            "STTC": 0.8807947019867549,
+            "CD": 0.7714285714285715,
+            "HYP": 0.8529411764705882
+          },
+          "per_class_n_pos": {
+            "NORM": 488,
+            "MI": 164,
+            "STTC": 151,
+            "CD": 140,
+            "HYP": 68
+          },
+          "group": "40-65"
+        },
+        "65-80": {
+          "n_records": 708,
+          "set_size": 2.128531073446328,
+          "excess_set_size": 0.9124293785310734,
+          "missed_set_size": 0.14124293785310735,
+          "net_excess": 0.7711864406779663,
+          "n_labels": 1.3573446327683616,
+          "full_cov_labelled": 0.8614718614718615,
+          "full_cov_all": 0.864406779661017,
+          "n_labelled": 693,
+          "per_class_coverage": {
+            "NORM": 0.8853211009174312,
+            "MI": 0.9298245614035088,
+            "STTC": 0.8985507246376812,
+            "CD": 0.8586956521739131,
+            "HYP": 0.9032258064516129
+          },
+          "per_class_n_pos": {
+            "NORM": 218,
+            "MI": 228,
+            "STTC": 207,
+            "CD": 184,
+            "HYP": 124
+          },
+          "group": "65-80"
+        },
+        "80+": {
+          "n_records": 340,
+          "set_size": 2.676470588235294,
+          "excess_set_size": 1.3088235294117647,
+          "missed_set_size": 0.1323529411764706,
+          "net_excess": 1.176470588235294,
+          "n_labels": 1.5,
+          "full_cov_labelled": 0.8722741433021807,
+          "full_cov_all": 0.8794117647058823,
+          "n_labelled": 321,
+          "per_class_coverage": {
+            "NORM": 0.6190476190476191,
+            "MI": 0.9470198675496688,
+            "STTC": 0.9090909090909091,
+            "CD": 0.9407407407407408,
+            "HYP": 0.8666666666666667
+          },
+          "per_class_n_pos": {
+            "NORM": 21,
+            "MI": 151,
+            "STTC": 143,
+            "CD": 135,
+            "HYP": 60
+          },
+          "group": "80+"
+        }
+      },
+      "set_report_mondrian": {
+        "<40": {
+          "n_records": 284,
+          "set_size": 4.066901408450704,
+          "excess_set_size": 3.0598591549295775,
+          "missed_set_size": 0.08450704225352113,
+          "net_excess": 2.975352112676056,
+          "n_labels": 1.091549295774648,
+          "full_cov_labelled": 0.9154929577464789,
+          "full_cov_all": 0.9154929577464789,
+          "n_labelled": 284,
+          "per_class_coverage": {
+            "NORM": 0.9449152542372882,
+            "MI": 1.0,
+            "STTC": 1.0,
+            "CD": 0.7027027027027027,
+            "HYP": 1.0
+          },
+          "per_class_n_pos": {
+            "NORM": 236,
+            "MI": 7,
+            "STTC": 20,
+            "CD": 37,
+            "HYP": 10
+          },
+          "group": "<40"
+        },
+        "40-65": {
+          "n_records": 866,
+          "set_size": 2.1570438799076213,
+          "excess_set_size": 1.0981524249422632,
+          "missed_set_size": 0.10854503464203233,
+          "net_excess": 0.9896073903002309,
+          "n_labels": 1.1674364896073903,
+          "full_cov_labelled": 0.891860465116279,
+          "full_cov_all": 0.8926096997690531,
+          "n_labelled": 860,
+          "per_class_coverage": {
+            "NORM": 0.8954918032786885,
+            "MI": 0.8719512195121951,
+            "STTC": 0.9470198675496688,
+            "CD": 0.9357142857142857,
+            "HYP": 0.9264705882352942
+          },
+          "per_class_n_pos": {
+            "NORM": 488,
+            "MI": 164,
+            "STTC": 151,
+            "CD": 140,
+            "HYP": 68
+          },
+          "group": "40-65"
+        },
+        "65-80": {
+          "n_records": 708,
+          "set_size": 2.0861581920903953,
+          "excess_set_size": 0.8629943502824858,
+          "missed_set_size": 0.134180790960452,
+          "net_excess": 0.7288135593220337,
+          "n_labels": 1.3573446327683616,
+          "full_cov_labelled": 0.8686868686868687,
+          "full_cov_all": 0.8714689265536724,
+          "n_labelled": 693,
+          "per_class_coverage": {
+            "NORM": 0.9403669724770642,
+            "MI": 0.9078947368421053,
+            "STTC": 0.9082125603864735,
+            "CD": 0.8695652173913043,
+            "HYP": 0.8548387096774194
+          },
+          "per_class_n_pos": {
+            "NORM": 218,
+            "MI": 228,
+            "STTC": 207,
+            "CD": 184,
+            "HYP": 124
+          },
+          "group": "65-80"
+        },
+        "80+": {
+          "n_records": 340,
+          "set_size": 2.6470588235294117,
+          "excess_set_size": 1.338235294117647,
+          "missed_set_size": 0.19117647058823528,
+          "net_excess": 1.1470588235294117,
+          "n_labels": 1.5,
+          "full_cov_labelled": 0.8193146417445483,
+          "full_cov_all": 0.8294117647058824,
+          "n_labelled": 321,
+          "per_class_coverage": {
+            "NORM": 1.0,
+            "MI": 0.9072847682119205,
+            "STTC": 0.7832167832167832,
+            "CD": 0.9111111111111111,
+            "HYP": 0.8666666666666667
+          },
+          "per_class_n_pos": {
+            "NORM": 21,
+            "MI": 151,
+            "STTC": 143,
+            "CD": 135,
+            "HYP": 60
+          },
+          "group": "80+"
+        }
+      },
+      "ece_n_bins": 15,
+      "ece_uncal": {
+        "<40": 0.0550391436151248,
+        "40-65": 0.06986420613980206,
+        "65-80": 0.09412009806054807,
+        "80+": 0.13505320884589528
+      },
+      "ece_cal": {
+        "<40": 0.044473125954280546,
+        "40-65": 0.05965209001106002,
+        "65-80": 0.0879146514071924,
+        "80+": 0.13325009441104457
+      },
+      "exact_match": {
+        "<40": 0.7640845070422535,
+        "40-65": 0.6154734411085451,
+        "65-80": 0.501412429378531,
+        "80+": 0.3411764705882353
+      },
+      "exact_match_slope": {
+        "midpoint": -0.07675069299383401,
+        "midpoint_n_points": 4,
+        "per_record_all": -0.025468889072365317,
+        "per_record_all_n": 2198,
+        "per_record_drop_top": -0.07163366967143137,
+        "per_record_drop_top_n": 2164,
+        "n_topcoded_dropped": 34,
+        "units": "per decade of age",
+        "manuscript_convention": "per_record_drop_top",
+        "rerun_convention": "per_record_all"
+      },
+      "exact_match_overall": 0.5555050045495905,
+      "exact_match_rho": -0.25814497771116107,
+      "mondrian_degenerate": {
+        "<40": [
+          "MI",
+          "STTC",
+          "HYP"
+        ],
+        "40-65": [],
+        "65-80": [],
+        "80+": []
+      },
+      "mondrian_min_set_size": {
+        "<40": 3,
+        "40-65": 0,
+        "65-80": 0,
+        "80+": 0
+      },
+      "global_degenerate": []
+    }
+  },
+  "multiseed_corrected": {
+    "seed42_NB14": {
+      "weight_split": "val",
+      "corrected": true,
+      "weights": {
+        "DualBranchECGNet": 0.32872927798799195,
+        "InceptionTime1D": 0.336938214548222,
+        "ResNet1D101": 0.334332507463786
+      },
+      "temperature": {
+        "NORM": 1.287288367534436,
+        "MI": 0.9354794980158387,
+        "STTC": 1.096724005579043,
+        "CD": 0.8521214818567046,
+        "HYP": 0.7893700171588957
+      },
+      "macro_auc_test": 0.9244784539804842,
+      "set_size_global": {
+        "<40": 1.295774647887324,
+        "40-65": 1.663972286374134,
+        "65-80": 2.128531073446328,
+        "80+": 2.676470588235294
+      },
+      "set_size_global_slope": {
+        "midpoint": 0.25469261809171095,
+        "midpoint_n_points": 4,
+        "per_record_all": 0.09839081558050303,
+        "per_record_all_n": 2198,
+        "per_record_drop_top": 0.23557087667633492,
+        "per_record_drop_top_n": 2164,
+        "n_topcoded_dropped": 34,
+        "units": "per decade of age",
+        "manuscript_convention": "per_record_drop_top",
+        "rerun_convention": "per_record_all"
+      },
+      "set_size_mondrian": {
+        "<40": 4.066901408450704,
+        "40-65": 2.1570438799076213,
+        "65-80": 2.0861581920903953,
+        "80+": 2.6470588235294117
+      },
+      "set_size_mondrian_slope": {
+        "midpoint": -0.2676342847957452,
+        "midpoint_n_points": 4,
+        "per_record_all": -0.034797984480693996,
+        "per_record_all_n": 2198,
+        "per_record_drop_top": -0.1983647473992024,
+        "per_record_drop_top_n": 2164,
+        "n_topcoded_dropped": 34,
+        "units": "per decade of age",
+        "manuscript_convention": "per_record_drop_top",
+        "rerun_convention": "per_record_all"
+      },
+      "set_report_global": {
+        "<40": {
+          "n_records": 284,
+          "set_size": 1.295774647887324,
+          "excess_set_size": 0.31690140845070425,
+          "missed_set_size": 0.11267605633802817,
+          "net_excess": 0.204225352112676,
+          "n_labels": 1.091549295774648,
+          "full_cov_labelled": 0.8873239436619719,
+          "full_cov_all": 0.8873239436619719,
+          "n_labelled": 284,
+          "per_class_coverage": {
+            "NORM": 0.9533898305084746,
+            "MI": 0.8571428571428571,
+            "STTC": 0.7,
+            "CD": 0.6216216216216216,
+            "HYP": 1.0
+          },
+          "per_class_n_pos": {
+            "NORM": 236,
+            "MI": 7,
+            "STTC": 20,
+            "CD": 37,
+            "HYP": 10
+          },
+          "group": "<40"
+        },
+        "40-65": {
+          "n_records": 866,
+          "set_size": 1.663972286374134,
+          "excess_set_size": 0.6431870669745958,
+          "missed_set_size": 0.14665127020785218,
+          "net_excess": 0.49653579676674364,
+          "n_labels": 1.1674364896073903,
+          "full_cov_labelled": 0.8558139534883721,
+          "full_cov_all": 0.8568129330254042,
+          "n_labelled": 860,
+          "per_class_coverage": {
+            "NORM": 0.9159836065573771,
+            "MI": 0.8414634146341463,
+            "STTC": 0.8807947019867549,
+            "CD": 0.7714285714285715,
+            "HYP": 0.8529411764705882
+          },
+          "per_class_n_pos": {
+            "NORM": 488,
+            "MI": 164,
+            "STTC": 151,
+            "CD": 140,
+            "HYP": 68
+          },
+          "group": "40-65"
+        },
+        "65-80": {
+          "n_records": 708,
+          "set_size": 2.128531073446328,
+          "excess_set_size": 0.9124293785310734,
+          "missed_set_size": 0.14124293785310735,
+          "net_excess": 0.7711864406779663,
+          "n_labels": 1.3573446327683616,
+          "full_cov_labelled": 0.8614718614718615,
+          "full_cov_all": 0.864406779661017,
+          "n_labelled": 693,
+          "per_class_coverage": {
+            "NORM": 0.8853211009174312,
+            "MI": 0.9298245614035088,
+            "STTC": 0.8985507246376812,
+            "CD": 0.8586956521739131,
+            "HYP": 0.9032258064516129
+          },
+          "per_class_n_pos": {
+            "NORM": 218,
+            "MI": 228,
+            "STTC": 207,
+            "CD": 184,
+            "HYP": 124
+          },
+          "group": "65-80"
+        },
+        "80+": {
+          "n_records": 340,
+          "set_size": 2.676470588235294,
+          "excess_set_size": 1.3088235294117647,
+          "missed_set_size": 0.1323529411764706,
+          "net_excess": 1.176470588235294,
+          "n_labels": 1.5,
+          "full_cov_labelled": 0.8722741433021807,
+          "full_cov_all": 0.8794117647058823,
+          "n_labelled": 321,
+          "per_class_coverage": {
+            "NORM": 0.6190476190476191,
+            "MI": 0.9470198675496688,
+            "STTC": 0.9090909090909091,
+            "CD": 0.9407407407407408,
+            "HYP": 0.8666666666666667
+          },
+          "per_class_n_pos": {
+            "NORM": 21,
+            "MI": 151,
+            "STTC": 143,
+            "CD": 135,
+            "HYP": 60
+          },
+          "group": "80+"
+        }
+      },
+      "set_report_mondrian": {
+        "<40": {
+          "n_records": 284,
+          "set_size": 4.066901408450704,
+          "excess_set_size": 3.0598591549295775,
+          "missed_set_size": 0.08450704225352113,
+          "net_excess": 2.975352112676056,
+          "n_labels": 1.091549295774648,
+          "full_cov_labelled": 0.9154929577464789,
+          "full_cov_all": 0.9154929577464789,
+          "n_labelled": 284,
+          "per_class_coverage": {
+            "NORM": 0.9449152542372882,
+            "MI": 1.0,
+            "STTC": 1.0,
+            "CD": 0.7027027027027027,
+            "HYP": 1.0
+          },
+          "per_class_n_pos": {
+            "NORM": 236,
+            "MI": 7,
+            "STTC": 20,
+            "CD": 37,
+            "HYP": 10
+          },
+          "group": "<40"
+        },
+        "40-65": {
+          "n_records": 866,
+          "set_size": 2.1570438799076213,
+          "excess_set_size": 1.0981524249422632,
+          "missed_set_size": 0.10854503464203233,
+          "net_excess": 0.9896073903002309,
+          "n_labels": 1.1674364896073903,
+          "full_cov_labelled": 0.891860465116279,
+          "full_cov_all": 0.8926096997690531,
+          "n_labelled": 860,
+          "per_class_coverage": {
+            "NORM": 0.8954918032786885,
+            "MI": 0.8719512195121951,
+            "STTC": 0.9470198675496688,
+            "CD": 0.9357142857142857,
+            "HYP": 0.9264705882352942
+          },
+          "per_class_n_pos": {
+            "NORM": 488,
+            "MI": 164,
+            "STTC": 151,
+            "CD": 140,
+            "HYP": 68
+          },
+          "group": "40-65"
+        },
+        "65-80": {
+          "n_records": 708,
+          "set_size": 2.0861581920903953,
+          "excess_set_size": 0.8629943502824858,
+          "missed_set_size": 0.134180790960452,
+          "net_excess": 0.7288135593220337,
+          "n_labels": 1.3573446327683616,
+          "full_cov_labelled": 0.8686868686868687,
+          "full_cov_all": 0.8714689265536724,
+          "n_labelled": 693,
+          "per_class_coverage": {
+            "NORM": 0.9403669724770642,
+            "MI": 0.9078947368421053,
+            "STTC": 0.9082125603864735,
+            "CD": 0.8695652173913043,
+            "HYP": 0.8548387096774194
+          },
+          "per_class_n_pos": {
+            "NORM": 218,
+            "MI": 228,
+            "STTC": 207,
+            "CD": 184,
+            "HYP": 124
+          },
+          "group": "65-80"
+        },
+        "80+": {
+          "n_records": 340,
+          "set_size": 2.6470588235294117,
+          "excess_set_size": 1.338235294117647,
+          "missed_set_size": 0.19117647058823528,
+          "net_excess": 1.1470588235294117,
+          "n_labels": 1.5,
+          "full_cov_labelled": 0.8193146417445483,
+          "full_cov_all": 0.8294117647058824,
+          "n_labelled": 321,
+          "per_class_coverage": {
+            "NORM": 1.0,
+            "MI": 0.9072847682119205,
+            "STTC": 0.7832167832167832,
+            "CD": 0.9111111111111111,
+            "HYP": 0.8666666666666667
+          },
+          "per_class_n_pos": {
+            "NORM": 21,
+            "MI": 151,
+            "STTC": 143,
+            "CD": 135,
+            "HYP": 60
+          },
+          "group": "80+"
+        }
+      },
+      "ece_n_bins": 15,
+      "ece_uncal": {
+        "<40": 0.0550391436151248,
+        "40-65": 0.06986420613980206,
+        "65-80": 0.09412009806054807,
+        "80+": 0.13505320884589528
+      },
+      "ece_cal": {
+        "<40": 0.044473125954280546,
+        "40-65": 0.05965209001106002,
+        "65-80": 0.0879146514071924,
+        "80+": 0.13325009441104457
+      },
+      "exact_match": {
+        "<40": 0.7640845070422535,
+        "40-65": 0.6154734411085451,
+        "65-80": 0.501412429378531,
+        "80+": 0.3411764705882353
+      },
+      "exact_match_slope": {
+        "midpoint": -0.07675069299383401,
+        "midpoint_n_points": 4,
+        "per_record_all": -0.025468889072365317,
+        "per_record_all_n": 2198,
+        "per_record_drop_top": -0.07163366967143137,
+        "per_record_drop_top_n": 2164,
+        "n_topcoded_dropped": 34,
+        "units": "per decade of age",
+        "manuscript_convention": "per_record_drop_top",
+        "rerun_convention": "per_record_all"
+      },
+      "exact_match_overall": 0.5555050045495905,
+      "exact_match_rho": -0.25814497771116107,
+      "mondrian_degenerate": {
+        "<40": [
+          "MI",
+          "STTC",
+          "HYP"
+        ],
+        "40-65": [],
+        "65-80": [],
+        "80+": []
+      },
+      "mondrian_min_set_size": {
+        "<40": 3,
+        "40-65": 0,
+        "65-80": 0,
+        "80+": 0
+      },
+      "global_degenerate": []
+    },
+    "seed1_NB14": {
+      "weight_split": "val",
+      "corrected": true,
+      "weights": {
+        "DualBranchECGNet": 0.32790100982066894,
+        "InceptionTime1D": 0.3372680697136602,
+        "ResNet1D101": 0.3348309204656709
+      },
+      "temperature": {
+        "NORM": 1.223175735641169,
+        "MI": 0.8858046475088434,
+        "STTC": 0.9860534040478249,
+        "CD": 0.8445460136650029,
+        "HYP": 0.7970718508693823
+      },
+      "macro_auc_test": 0.9240102810553779,
+      "set_size_global": {
+        "<40": 1.323943661971831,
+        "40-65": 1.6916859122401848,
+        "65-80": 2.189265536723164,
+        "80+": 2.738235294117647
+      },
+      "set_size_global_slope": {
+        "midpoint": 0.2622878901686891,
+        "midpoint_n_points": 4,
+        "per_record_all": 0.09767652803869128,
+        "per_record_all_n": 2198,
+        "per_record_drop_top": 0.24191154625741548,
+        "per_record_drop_top_n": 2164,
+        "n_topcoded_dropped": 34,
+        "units": "per decade of age",
+        "manuscript_convention": "per_record_drop_top",
+        "rerun_convention": "per_record_all"
+      },
+      "set_size_mondrian": {
+        "<40": 4.098591549295775,
+        "40-65": 2.259815242494226,
+        "65-80": 2.1299435028248586,
+        "80+": 2.7823529411764705
+      },
+      "set_size_mondrian_slope": {
+        "midpoint": -0.2544986324285774,
+        "midpoint_n_points": 4,
+        "per_record_all": -0.03638856594015022,
+        "per_record_all_n": 2198,
+        "per_record_drop_top": -0.19098239185950858,
+        "per_record_drop_top_n": 2164,
+        "n_topcoded_dropped": 34,
+        "units": "per decade of age",
+        "manuscript_convention": "per_record_drop_top",
+        "rerun_convention": "per_record_all"
+      },
+      "set_report_global": {
+        "<40": {
+          "n_records": 284,
+          "set_size": 1.323943661971831,
+          "excess_set_size": 0.3345070422535211,
+          "missed_set_size": 0.10211267605633803,
+          "net_excess": 0.232394366197183,
+          "n_labels": 1.091549295774648,
+          "full_cov_labelled": 0.897887323943662,
+          "full_cov_all": 0.897887323943662,
+          "n_labelled": 284,
+          "per_class_coverage": {
+            "NORM": 0.9576271186440678,
+            "MI": 0.8571428571428571,
+            "STTC": 0.65,
+            "CD": 0.7027027027027027,
+            "HYP": 1.0
+          },
+          "per_class_n_pos": {
+            "NORM": 236,
+            "MI": 7,
+            "STTC": 20,
+            "CD": 37,
+            "HYP": 10
+          },
+          "group": "<40"
+        },
+        "40-65": {
+          "n_records": 866,
+          "set_size": 1.6916859122401848,
+          "excess_set_size": 0.6593533487297921,
+          "missed_set_size": 0.1351039260969977,
+          "net_excess": 0.5242494226327945,
+          "n_labels": 1.1674364896073903,
+          "full_cov_labelled": 0.8651162790697674,
+          "full_cov_all": 0.8660508083140878,
+          "n_labelled": 860,
+          "per_class_coverage": {
+            "NORM": 0.9139344262295082,
+            "MI": 0.8353658536585366,
+            "STTC": 0.9072847682119205,
+            "CD": 0.8214285714285714,
+            "HYP": 0.8676470588235294
+          },
+          "per_class_n_pos": {
+            "NORM": 488,
+            "MI": 164,
+            "STTC": 151,
+            "CD": 140,
+            "HYP": 68
+          },
+          "group": "40-65"
+        },
+        "65-80": {
+          "n_records": 708,
+          "set_size": 2.189265536723164,
+          "excess_set_size": 0.9646892655367232,
+          "missed_set_size": 0.1327683615819209,
+          "net_excess": 0.8319209039548023,
+          "n_labels": 1.3573446327683616,
+          "full_cov_labelled": 0.873015873015873,
+          "full_cov_all": 0.8757062146892656,
+          "n_labelled": 693,
+          "per_class_coverage": {
+            "NORM": 0.8899082568807339,
+            "MI": 0.9122807017543859,
+            "STTC": 0.8985507246376812,
+            "CD": 0.8967391304347826,
+            "HYP": 0.9193548387096774
+          },
+          "per_class_n_pos": {
+            "NORM": 218,
+            "MI": 228,
+            "STTC": 207,
+            "CD": 184,
+            "HYP": 124
+          },
+          "group": "65-80"
+        },
+        "80+": {
+          "n_records": 340,
+          "set_size": 2.738235294117647,
+          "excess_set_size": 1.3647058823529412,
+          "missed_set_size": 0.1264705882352941,
+          "net_excess": 1.238235294117647,
+          "n_labels": 1.5,
+          "full_cov_labelled": 0.8722741433021807,
+          "full_cov_all": 0.8794117647058823,
+          "n_labelled": 321,
+          "per_class_coverage": {
+            "NORM": 0.6190476190476191,
+            "MI": 0.9337748344370861,
+            "STTC": 0.9090909090909091,
+            "CD": 0.9703703703703703,
+            "HYP": 0.8666666666666667
+          },
+          "per_class_n_pos": {
+            "NORM": 21,
+            "MI": 151,
+            "STTC": 143,
+            "CD": 135,
+            "HYP": 60
+          },
+          "group": "80+"
+        }
+      },
+      "set_report_mondrian": {
+        "<40": {
+          "n_records": 284,
+          "set_size": 4.098591549295775,
+          "excess_set_size": 3.0809859154929575,
+          "missed_set_size": 0.07394366197183098,
+          "net_excess": 3.007042253521127,
+          "n_labels": 1.091549295774648,
+          "full_cov_labelled": 0.926056338028169,
+          "full_cov_all": 0.926056338028169,
+          "n_labelled": 284,
+          "per_class_coverage": {
+            "NORM": 0.9533898305084746,
+            "MI": 1.0,
+            "STTC": 1.0,
+            "CD": 0.7297297297297297,
+            "HYP": 1.0
+          },
+          "per_class_n_pos": {
+            "NORM": 236,
+            "MI": 7,
+            "STTC": 20,
+            "CD": 37,
+            "HYP": 10
+          },
+          "group": "<40"
+        },
+        "40-65": {
+          "n_records": 866,
+          "set_size": 2.259815242494226,
+          "excess_set_size": 1.1939953810623556,
+          "missed_set_size": 0.10161662817551963,
+          "net_excess": 1.0923787528868358,
+          "n_labels": 1.1674364896073903,
+          "full_cov_labelled": 0.8988372093023256,
+          "full_cov_all": 0.8995381062355658,
+          "n_labelled": 860,
+          "per_class_coverage": {
+            "NORM": 0.8954918032786885,
+            "MI": 0.8963414634146342,
+            "STTC": 0.9536423841059603,
+            "CD": 0.9428571428571428,
+            "HYP": 0.9264705882352942
+          },
+          "per_class_n_pos": {
+            "NORM": 488,
+            "MI": 164,
+            "STTC": 151,
+            "CD": 140,
+            "HYP": 68
+          },
+          "group": "40-65"
+        },
+        "65-80": {
+          "n_records": 708,
+          "set_size": 2.1299435028248586,
+          "excess_set_size": 0.902542372881356,
+          "missed_set_size": 0.12994350282485875,
+          "net_excess": 0.772598870056497,
+          "n_labels": 1.3573446327683616,
+          "full_cov_labelled": 0.8744588744588745,
+          "full_cov_all": 0.8771186440677966,
+          "n_labelled": 693,
+          "per_class_coverage": {
+            "NORM": 0.9311926605504587,
+            "MI": 0.8947368421052632,
+            "STTC": 0.8985507246376812,
+            "CD": 0.8967391304347826,
+            "HYP": 0.8951612903225806
+          },
+          "per_class_n_pos": {
+            "NORM": 218,
+            "MI": 228,
+            "STTC": 207,
+            "CD": 184,
+            "HYP": 124
+          },
+          "group": "65-80"
+        },
+        "80+": {
+          "n_records": 340,
+          "set_size": 2.7823529411764705,
+          "excess_set_size": 1.4558823529411764,
+          "missed_set_size": 0.17352941176470588,
+          "net_excess": 1.2823529411764705,
+          "n_labels": 1.5,
+          "full_cov_labelled": 0.8255451713395638,
+          "full_cov_all": 0.8352941176470589,
+          "n_labelled": 321,
+          "per_class_coverage": {
+            "NORM": 1.0,
+            "MI": 0.9072847682119205,
+            "STTC": 0.8111888111888111,
+            "CD": 0.9259259259259259,
+            "HYP": 0.8666666666666667
+          },
+          "per_class_n_pos": {
+            "NORM": 21,
+            "MI": 151,
+            "STTC": 143,
+            "CD": 135,
+            "HYP": 60
+          },
+          "group": "80+"
+        }
+      },
+      "ece_n_bins": 15,
+      "ece_uncal": {
+        "<40": 0.04904814286714683,
+        "40-65": 0.07203206258166359,
+        "65-80": 0.09869887109857116,
+        "80+": 0.1357635833204623
+      },
+      "ece_cal": {
+        "<40": 0.042324252625215594,
+        "40-65": 0.061591880983339696,
+        "65-80": 0.09172860815973889,
+        "80+": 0.14103305045031708
+      },
+      "exact_match": {
+        "<40": 0.778169014084507,
+        "40-65": 0.6177829099307159,
+        "65-80": 0.4788135593220339,
+        "80+": 0.3323529411764706
+      },
+      "exact_match_slope": {
+        "midpoint": -0.0823927816679141,
+        "midpoint_n_points": 4,
+        "per_record_all": -0.026291473400622316,
+        "per_record_all_n": 2198,
+        "per_record_drop_top": -0.0793168932470307,
+        "per_record_drop_top_n": 2164,
+        "n_topcoded_dropped": 34,
+        "units": "per decade of age",
+        "manuscript_convention": "per_record_drop_top",
+        "rerun_convention": "per_record_all"
+      },
+      "exact_match_overall": 0.5495905368516834,
+      "exact_match_rho": -0.2803159062802902,
+      "mondrian_degenerate": {
+        "<40": [
+          "MI",
+          "STTC",
+          "HYP"
+        ],
+        "40-65": [],
+        "65-80": [],
+        "80+": []
+      },
+      "mondrian_min_set_size": {
+        "<40": 3,
+        "40-65": 0,
+        "65-80": 0,
+        "80+": 0
+      },
+      "global_degenerate": []
+    },
+    "seed1_NB13": {
+      "weight_split": "val",
+      "corrected": true,
+      "weights": {
+        "DualBranchECGNet": 0.3285919220257234,
+        "InceptionTime1D": 0.3372152677214035,
+        "ResNet1D101": 0.3341928102528731
+      },
+      "temperature": {
+        "NORM": 1.237352699665889,
+        "MI": 0.9503723769609911,
+        "STTC": 0.9900918479978879,
+        "CD": 0.8100835661905024,
+        "HYP": 0.7964278852315705
+      },
+      "macro_auc_test": 0.9237074069804496,
+      "set_size_global": {
+        "<40": 1.2852112676056338,
+        "40-65": 1.6893764434180139,
+        "65-80": 2.1313559322033897,
+        "80+": 2.6882352941176473
+      },
+      "set_size_global_slope": {
+        "midpoint": 0.2572739484819036,
+        "midpoint_n_points": 4,
+        "per_record_all": 0.09736416176133425,
+        "per_record_all_n": 2198,
+        "per_record_drop_top": 0.2329370101188723,
+        "per_record_drop_top_n": 2164,
+        "n_topcoded_dropped": 34,
+        "units": "per decade of age",
+        "manuscript_convention": "per_record_drop_top",
+        "rerun_convention": "per_record_all"
+      },
+      "set_size_mondrian": {
+        "<40": 4.056338028169014,
+        "40-65": 2.2424942263279446,
+        "65-80": 2.1186440677966103,
+        "80+": 2.585294117647059
+      },
+      "set_size_mondrian_slope": {
+        "midpoint": -0.2771616421334561,
+        "midpoint_n_points": 4,
+        "per_record_all": -0.04236816264084323,
+        "per_record_all_n": 2198,
+        "per_record_drop_top": -0.2093849169774327,
+        "per_record_drop_top_n": 2164,
+        "n_topcoded_dropped": 34,
+        "units": "per decade of age",
+        "manuscript_convention": "per_record_drop_top",
+        "rerun_convention": "per_record_all"
+      },
+      "set_report_global": {
+        "<40": {
+          "n_records": 284,
+          "set_size": 1.2852112676056338,
+          "excess_set_size": 0.3028169014084507,
+          "missed_set_size": 0.10915492957746478,
+          "net_excess": 0.19366197183098577,
+          "n_labels": 1.091549295774648,
+          "full_cov_labelled": 0.8908450704225352,
+          "full_cov_all": 0.8908450704225352,
+          "n_labelled": 284,
+          "per_class_coverage": {
+            "NORM": 0.9491525423728814,
+            "MI": 0.8571428571428571,
+            "STTC": 0.7,
+            "CD": 0.6756756756756757,
+            "HYP": 1.0
+          },
+          "per_class_n_pos": {
+            "NORM": 236,
+            "MI": 7,
+            "STTC": 20,
+            "CD": 37,
+            "HYP": 10
+          },
+          "group": "<40"
+        },
+        "40-65": {
+          "n_records": 866,
+          "set_size": 1.6893764434180139,
+          "excess_set_size": 0.6535796766743649,
+          "missed_set_size": 0.13163972286374134,
+          "net_excess": 0.5219399538106235,
+          "n_labels": 1.1674364896073903,
+          "full_cov_labelled": 0.8709302325581395,
+          "full_cov_all": 0.871824480369515,
+          "n_labelled": 860,
+          "per_class_coverage": {
+            "NORM": 0.9364754098360656,
+            "MI": 0.8292682926829268,
+            "STTC": 0.8807947019867549,
+            "CD": 0.8142857142857143,
+            "HYP": 0.8382352941176471
+          },
+          "per_class_n_pos": {
+            "NORM": 488,
+            "MI": 164,
+            "STTC": 151,
+            "CD": 140,
+            "HYP": 68
+          },
+          "group": "40-65"
+        },
+        "65-80": {
+          "n_records": 708,
+          "set_size": 2.1313559322033897,
+          "excess_set_size": 0.903954802259887,
+          "missed_set_size": 0.12994350282485875,
+          "net_excess": 0.7740112994350281,
+          "n_labels": 1.3573446327683616,
+          "full_cov_labelled": 0.8744588744588745,
+          "full_cov_all": 0.8771186440677966,
+          "n_labelled": 693,
+          "per_class_coverage": {
+            "NORM": 0.8990825688073395,
+            "MI": 0.9122807017543859,
+            "STTC": 0.9033816425120773,
+            "CD": 0.8913043478260869,
+            "HYP": 0.9193548387096774
+          },
+          "per_class_n_pos": {
+            "NORM": 218,
+            "MI": 228,
+            "STTC": 207,
+            "CD": 184,
+            "HYP": 124
+          },
+          "group": "65-80"
+        },
+        "80+": {
+          "n_records": 340,
+          "set_size": 2.6882352941176473,
+          "excess_set_size": 1.3176470588235294,
+          "missed_set_size": 0.12941176470588237,
+          "net_excess": 1.1882352941176473,
+          "n_labels": 1.5,
+          "full_cov_labelled": 0.8722741433021807,
+          "full_cov_all": 0.8794117647058823,
+          "n_labelled": 321,
+          "per_class_coverage": {
+            "NORM": 0.6666666666666666,
+            "MI": 0.9403973509933775,
+            "STTC": 0.9090909090909091,
+            "CD": 0.9555555555555556,
+            "HYP": 0.85
+          },
+          "per_class_n_pos": {
+            "NORM": 21,
+            "MI": 151,
+            "STTC": 143,
+            "CD": 135,
+            "HYP": 60
+          },
+          "group": "80+"
+        }
+      },
+      "set_report_mondrian": {
+        "<40": {
+          "n_records": 284,
+          "set_size": 4.056338028169014,
+          "excess_set_size": 3.056338028169014,
+          "missed_set_size": 0.09154929577464789,
+          "net_excess": 2.964788732394366,
+          "n_labels": 1.091549295774648,
+          "full_cov_labelled": 0.9084507042253521,
+          "full_cov_all": 0.9084507042253521,
+          "n_labelled": 284,
+          "per_class_coverage": {
+            "NORM": 0.9364406779661016,
+            "MI": 1.0,
+            "STTC": 1.0,
+            "CD": 0.7027027027027027,
+            "HYP": 1.0
+          },
+          "per_class_n_pos": {
+            "NORM": 236,
+            "MI": 7,
+            "STTC": 20,
+            "CD": 37,
+            "HYP": 10
+          },
+          "group": "<40"
+        },
+        "40-65": {
+          "n_records": 866,
+          "set_size": 2.2424942263279446,
+          "excess_set_size": 1.1893764434180139,
+          "missed_set_size": 0.11431870669745958,
+          "net_excess": 1.0750577367205543,
+          "n_labels": 1.1674364896073903,
+          "full_cov_labelled": 0.8860465116279069,
+          "full_cov_all": 0.8868360277136259,
+          "n_labelled": 860,
+          "per_class_coverage": {
+            "NORM": 0.875,
+            "MI": 0.9024390243902439,
+            "STTC": 0.9470198675496688,
+            "CD": 0.9428571428571428,
+            "HYP": 0.9117647058823529
+          },
+          "per_class_n_pos": {
+            "NORM": 488,
+            "MI": 164,
+            "STTC": 151,
+            "CD": 140,
+            "HYP": 68
+          },
+          "group": "40-65"
+        },
+        "65-80": {
+          "n_records": 708,
+          "set_size": 2.1186440677966103,
+          "excess_set_size": 0.8884180790960452,
+          "missed_set_size": 0.1271186440677966,
+          "net_excess": 0.7612994350282487,
+          "n_labels": 1.3573446327683616,
+          "full_cov_labelled": 0.8787878787878788,
+          "full_cov_all": 0.8813559322033898,
+          "n_labelled": 693,
+          "per_class_coverage": {
+            "NORM": 0.9357798165137615,
+            "MI": 0.9035087719298246,
+            "STTC": 0.9082125603864735,
+            "CD": 0.8913043478260869,
+            "HYP": 0.8790322580645161
+          },
+          "per_class_n_pos": {
+            "NORM": 218,
+            "MI": 228,
+            "STTC": 207,
+            "CD": 184,
+            "HYP": 124
+          },
+          "group": "65-80"
+        },
+        "80+": {
+          "n_records": 340,
+          "set_size": 2.585294117647059,
+          "excess_set_size": 1.276470588235294,
+          "missed_set_size": 0.19117647058823528,
+          "net_excess": 1.085294117647059,
+          "n_labels": 1.5,
+          "full_cov_labelled": 0.8193146417445483,
+          "full_cov_all": 0.8294117647058824,
+          "n_labelled": 321,
+          "per_class_coverage": {
+            "NORM": 1.0,
+            "MI": 0.9139072847682119,
+            "STTC": 0.7972027972027972,
+            "CD": 0.8962962962962963,
+            "HYP": 0.85
+          },
+          "per_class_n_pos": {
+            "NORM": 21,
+            "MI": 151,
+            "STTC": 143,
+            "CD": 135,
+            "HYP": 60
+          },
+          "group": "80+"
+        }
+      },
+      "ece_n_bins": 15,
+      "ece_uncal": {
+        "<40": 0.05239386493745801,
+        "40-65": 0.07056320736191901,
+        "65-80": 0.09639331271998439,
+        "80+": 0.13744352776276977
+      },
+      "ece_cal": {
+        "<40": 0.04206863543285623,
+        "40-65": 0.059396728564984194,
+        "65-80": 0.08907383690223329,
+        "80+": 0.13933836391476748
+      },
+      "exact_match": {
+        "<40": 0.7816901408450704,
+        "40-65": 0.6327944572748267,
+        "65-80": 0.4943502824858757,
+        "80+": 0.3235294117647059
+      },
+      "exact_match_slope": {
+        "midpoint": -0.0839728434015534,
+        "midpoint_n_points": 4,
+        "per_record_all": -0.028447714667423046,
+        "per_record_all_n": 2198,
+        "per_record_drop_top": -0.0792124874948563,
+        "per_record_drop_top_n": 2164,
+        "n_topcoded_dropped": 34,
+        "units": "per decade of age",
+        "manuscript_convention": "per_record_drop_top",
+        "rerun_convention": "per_record_all"
+      },
+      "exact_match_overall": 0.5595996360327571,
+      "exact_match_rho": -0.2865410654990765,
+      "mondrian_degenerate": {
+        "<40": [
+          "MI",
+          "STTC",
+          "HYP"
+        ],
+        "40-65": [],
+        "65-80": [],
+        "80+": []
+      },
+      "mondrian_min_set_size": {
+        "<40": 3,
+        "40-65": 0,
+        "65-80": 0,
+        "80+": 0
+      },
+      "global_degenerate": []
+    },
+    "seed7_NB14": {
+      "weight_split": "val",
+      "corrected": true,
+      "weights": {
+        "DualBranchECGNet": 0.3294537306927879,
+        "InceptionTime1D": 0.3377394108332575,
+        "ResNet1D101": 0.33280685847395464
+      },
+      "temperature": {
+        "NORM": 1.3068369630456704,
+        "MI": 0.982441445564198,
+        "STTC": 1.021093812474866,
+        "CD": 0.8447777296685629,
+        "HYP": 0.8401589206078531
+      },
+      "macro_auc_test": 0.9185524773668071,
+      "set_size_global": {
+        "<40": 1.323943661971831,
+        "40-65": 1.6870669745958429,
+        "65-80": 2.1652542372881354,
+        "80+": 2.8088235294117645
+      },
+      "set_size_global_slope": {
+        "midpoint": 0.2715392058765654,
+        "midpoint_n_points": 4,
+        "per_record_all": 0.10492429973515258,
+        "per_record_all_n": 2198,
+        "per_record_drop_top": 0.24861602644177505,
+        "per_record_drop_top_n": 2164,
+        "n_topcoded_dropped": 34,
+        "units": "per decade of age",
+        "manuscript_convention": "per_record_drop_top",
+        "rerun_convention": "per_record_all"
+      },
+      "set_size_mondrian": {
+        "<40": 4.03169014084507,
+        "40-65": 2.132794457274827,
+        "65-80": 2.156779661016949,
+        "80+": 2.7970588235294116
+      },
+      "set_size_mondrian_slope": {
+        "midpoint": -0.23194612995341218,
+        "midpoint_n_points": 4,
+        "per_record_all": -0.022415344492190313,
+        "per_record_all_n": 2198,
+        "per_record_drop_top": -0.163841902927442,
+        "per_record_drop_top_n": 2164,
+        "n_topcoded_dropped": 34,
+        "units": "per decade of age",
+        "manuscript_convention": "per_record_drop_top",
+        "rerun_convention": "per_record_all"
+      },
+      "set_report_global": {
+        "<40": {
+          "n_records": 284,
+          "set_size": 1.323943661971831,
+          "excess_set_size": 0.3380281690140845,
+          "missed_set_size": 0.1056338028169014,
+          "net_excess": 0.232394366197183,
+          "n_labels": 1.091549295774648,
+          "full_cov_labelled": 0.8943661971830986,
+          "full_cov_all": 0.8943661971830986,
+          "n_labelled": 284,
+          "per_class_coverage": {
+            "NORM": 0.9533898305084746,
+            "MI": 0.8571428571428571,
+            "STTC": 0.65,
+            "CD": 0.7027027027027027,
+            "HYP": 1.0
+          },
+          "per_class_n_pos": {
+            "NORM": 236,
+            "MI": 7,
+            "STTC": 20,
+            "CD": 37,
+            "HYP": 10
+          },
+          "group": "<40"
+        },
+        "40-65": {
+          "n_records": 866,
+          "set_size": 1.6870669745958429,
+          "excess_set_size": 0.6709006928406467,
+          "missed_set_size": 0.151270207852194,
+          "net_excess": 0.5196304849884525,
+          "n_labels": 1.1674364896073903,
+          "full_cov_labelled": 0.8511627906976744,
+          "full_cov_all": 0.8521939953810623,
+          "n_labelled": 860,
+          "per_class_coverage": {
+            "NORM": 0.9098360655737705,
+            "MI": 0.8048780487804879,
+            "STTC": 0.9006622516556292,
+            "CD": 0.7928571428571428,
+            "HYP": 0.8382352941176471
+          },
+          "per_class_n_pos": {
+            "NORM": 488,
+            "MI": 164,
+            "STTC": 151,
+            "CD": 140,
+            "HYP": 68
+          },
+          "group": "40-65"
+        },
+        "65-80": {
+          "n_records": 708,
+          "set_size": 2.1652542372881354,
+          "excess_set_size": 0.9491525423728814,
+          "missed_set_size": 0.14124293785310735,
+          "net_excess": 0.8079096045197738,
+          "n_labels": 1.3573446327683616,
+          "full_cov_labelled": 0.8672438672438673,
+          "full_cov_all": 0.8700564971751412,
+          "n_labelled": 693,
+          "per_class_coverage": {
+            "NORM": 0.8899082568807339,
+            "MI": 0.9210526315789473,
+            "STTC": 0.8985507246376812,
+            "CD": 0.8532608695652174,
+            "HYP": 0.9193548387096774
+          },
+          "per_class_n_pos": {
+            "NORM": 218,
+            "MI": 228,
+            "STTC": 207,
+            "CD": 184,
+            "HYP": 124
+          },
+          "group": "65-80"
+        },
+        "80+": {
+          "n_records": 340,
+          "set_size": 2.8088235294117645,
+          "excess_set_size": 1.4264705882352942,
+          "missed_set_size": 0.11764705882352941,
+          "net_excess": 1.3088235294117645,
+          "n_labels": 1.5,
+          "full_cov_labelled": 0.8847352024922118,
+          "full_cov_all": 0.8911764705882353,
+          "n_labelled": 321,
+          "per_class_coverage": {
+            "NORM": 0.6666666666666666,
+            "MI": 0.9602649006622517,
+            "STTC": 0.916083916083916,
+            "CD": 0.9407407407407408,
+            "HYP": 0.8833333333333333
+          },
+          "per_class_n_pos": {
+            "NORM": 21,
+            "MI": 151,
+            "STTC": 143,
+            "CD": 135,
+            "HYP": 60
+          },
+          "group": "80+"
+        }
+      },
+      "set_report_mondrian": {
+        "<40": {
+          "n_records": 284,
+          "set_size": 4.03169014084507,
+          "excess_set_size": 3.0211267605633805,
+          "missed_set_size": 0.08098591549295775,
+          "net_excess": 2.940140845070422,
+          "n_labels": 1.091549295774648,
+          "full_cov_labelled": 0.9190140845070423,
+          "full_cov_all": 0.9190140845070423,
+          "n_labelled": 284,
+          "per_class_coverage": {
+            "NORM": 0.9491525423728814,
+            "MI": 1.0,
+            "STTC": 1.0,
+            "CD": 0.7027027027027027,
+            "HYP": 1.0
+          },
+          "per_class_n_pos": {
+            "NORM": 236,
+            "MI": 7,
+            "STTC": 20,
+            "CD": 37,
+            "HYP": 10
+          },
+          "group": "<40"
+        },
+        "40-65": {
+          "n_records": 866,
+          "set_size": 2.132794457274827,
+          "excess_set_size": 1.0912240184757507,
+          "missed_set_size": 0.1258660508083141,
+          "net_excess": 0.9653579676674366,
+          "n_labels": 1.1674364896073903,
+          "full_cov_labelled": 0.8755813953488372,
+          "full_cov_all": 0.8764434180138568,
+          "n_labelled": 860,
+          "per_class_coverage": {
+            "NORM": 0.8709016393442623,
+            "MI": 0.8902439024390244,
+            "STTC": 0.9403973509933775,
+            "CD": 0.9214285714285714,
+            "HYP": 0.8823529411764706
+          },
+          "per_class_n_pos": {
+            "NORM": 488,
+            "MI": 164,
+            "STTC": 151,
+            "CD": 140,
+            "HYP": 68
+          },
+          "group": "40-65"
+        },
+        "65-80": {
+          "n_records": 708,
+          "set_size": 2.156779661016949,
+          "excess_set_size": 0.9322033898305084,
+          "missed_set_size": 0.1327683615819209,
+          "net_excess": 0.7994350282485874,
+          "n_labels": 1.3573446327683616,
+          "full_cov_labelled": 0.873015873015873,
+          "full_cov_all": 0.8757062146892656,
+          "n_labelled": 693,
+          "per_class_coverage": {
+            "NORM": 0.944954128440367,
+            "MI": 0.9122807017543859,
+            "STTC": 0.8985507246376812,
+            "CD": 0.8586956521739131,
+            "HYP": 0.8790322580645161
+          },
+          "per_class_n_pos": {
+            "NORM": 218,
+            "MI": 228,
+            "STTC": 207,
+            "CD": 184,
+            "HYP": 124
+          },
+          "group": "65-80"
+        },
+        "80+": {
+          "n_records": 340,
+          "set_size": 2.7970588235294116,
+          "excess_set_size": 1.4676470588235293,
+          "missed_set_size": 0.17058823529411765,
+          "net_excess": 1.2970588235294116,
+          "n_labels": 1.5,
+          "full_cov_labelled": 0.838006230529595,
+          "full_cov_all": 0.8470588235294118,
+          "n_labelled": 321,
+          "per_class_coverage": {
+            "NORM": 1.0,
+            "MI": 0.9006622516556292,
+            "STTC": 0.8531468531468531,
+            "CD": 0.8888888888888888,
+            "HYP": 0.8833333333333333
+          },
+          "per_class_n_pos": {
+            "NORM": 21,
+            "MI": 151,
+            "STTC": 143,
+            "CD": 135,
+            "HYP": 60
+          },
+          "group": "80+"
+        }
+      },
+      "ece_n_bins": 15,
+      "ece_uncal": {
+        "<40": 0.05482599807207104,
+        "40-65": 0.07875430874340716,
+        "65-80": 0.10888597484875664,
+        "80+": 0.15280025891378396
+      },
+      "ece_cal": {
+        "<40": 0.0496791703561885,
+        "40-65": 0.0711541897505352,
+        "65-80": 0.10455739376143965,
+        "80+": 0.1528100439843682
+      },
+      "exact_match": {
+        "<40": 0.778169014084507,
+        "40-65": 0.5981524249422633,
+        "65-80": 0.4675141242937853,
+        "80+": 0.3029411764705882
+      },
+      "exact_match_slope": {
+        "midpoint": -0.08673645893667264,
+        "midpoint_n_points": 4,
+        "per_record_all": -0.03171899459693106,
+        "per_record_all_n": 2198,
+        "per_record_drop_top": -0.08064836570332423,
+        "per_record_drop_top_n": 2164,
+        "n_topcoded_dropped": 34,
+        "units": "per decade of age",
+        "manuscript_convention": "per_record_drop_top",
+        "rerun_convention": "per_record_all"
+      },
+      "exact_match_overall": 0.5336669699727025,
+      "exact_match_rho": -0.29277797803767913,
+      "mondrian_degenerate": {
+        "<40": [
+          "MI",
+          "STTC",
+          "HYP"
+        ],
+        "40-65": [],
+        "65-80": [],
+        "80+": []
+      },
+      "mondrian_min_set_size": {
+        "<40": 3,
+        "40-65": 0,
+        "65-80": 0,
+        "80+": 0
+      },
+      "global_degenerate": []
+    },
+    "seed7_NB13": {
+      "weight_split": "val",
+      "corrected": true,
+      "weights": {
+        "DualBranchECGNet": 0.32901243317910733,
+        "InceptionTime1D": 0.3363670777522236,
+        "ResNet1D101": 0.33462048906866904
+      },
+      "temperature": {
+        "NORM": 1.38714214313061,
+        "MI": 1.034865825927977,
+        "STTC": 1.0897651511366262,
+        "CD": 0.896756358687337,
+        "HYP": 0.8196646012112065
+      },
+      "macro_auc_test": 0.9232048812618041,
+      "set_size_global": {
+        "<40": 1.2992957746478873,
+        "40-65": 1.697459584295612,
+        "65-80": 2.1454802259887007,
+        "80+": 2.7558823529411764
+      },
+      "set_size_global_slope": {
+        "midpoint": 0.26578312700095513,
+        "midpoint_n_points": 4,
+        "per_record_all": 0.10162493104137899,
+        "per_record_all_n": 2198,
+        "per_record_drop_top": 0.24123278779749166,
+        "per_record_drop_top_n": 2164,
+        "n_topcoded_dropped": 34,
+        "units": "per decade of age",
+        "manuscript_convention": "per_record_drop_top",
+        "rerun_convention": "per_record_all"
+      },
+      "set_size_mondrian": {
+        "<40": 4.01056338028169,
+        "40-65": 2.1374133949191685,
+        "65-80": 2.1680790960451977,
+        "80+": 2.6294117647058823
+      },
+      "set_size_mondrian_slope": {
+        "midpoint": -0.25327248124921287,
+        "midpoint_n_points": 4,
+        "per_record_all": -0.029900254645737222,
+        "per_record_all_n": 2198,
+        "per_record_drop_top": -0.17791116914326893,
+        "per_record_drop_top_n": 2164,
+        "n_topcoded_dropped": 34,
+        "units": "per decade of age",
+        "manuscript_convention": "per_record_drop_top",
+        "rerun_convention": "per_record_all"
+      },
+      "set_report_global": {
+        "<40": {
+          "n_records": 284,
+          "set_size": 1.2992957746478873,
+          "excess_set_size": 0.3274647887323944,
+          "missed_set_size": 0.11971830985915492,
+          "net_excess": 0.20774647887323927,
+          "n_labels": 1.091549295774648,
+          "full_cov_labelled": 0.8802816901408451,
+          "full_cov_all": 0.8802816901408451,
+          "n_labelled": 284,
+          "per_class_coverage": {
+            "NORM": 0.9449152542372882,
+            "MI": 0.8571428571428571,
+            "STTC": 0.65,
+            "CD": 0.6756756756756757,
+            "HYP": 0.9
+          },
+          "per_class_n_pos": {
+            "NORM": 236,
+            "MI": 7,
+            "STTC": 20,
+            "CD": 37,
+            "HYP": 10
+          },
+          "group": "<40"
+        },
+        "40-65": {
+          "n_records": 866,
+          "set_size": 1.697459584295612,
+          "excess_set_size": 0.6766743648960739,
+          "missed_set_size": 0.14665127020785218,
+          "net_excess": 0.5300230946882216,
+          "n_labels": 1.1674364896073903,
+          "full_cov_labelled": 0.8569767441860465,
+          "full_cov_all": 0.8579676674364896,
+          "n_labelled": 860,
+          "per_class_coverage": {
+            "NORM": 0.9200819672131147,
+            "MI": 0.8048780487804879,
+            "STTC": 0.8874172185430463,
+            "CD": 0.8071428571428572,
+            "HYP": 0.8235294117647058
+          },
+          "per_class_n_pos": {
+            "NORM": 488,
+            "MI": 164,
+            "STTC": 151,
+            "CD": 140,
+            "HYP": 68
+          },
+          "group": "40-65"
+        },
+        "65-80": {
+          "n_records": 708,
+          "set_size": 2.1454802259887007,
+          "excess_set_size": 0.922316384180791,
+          "missed_set_size": 0.134180790960452,
+          "net_excess": 0.7881355932203391,
+          "n_labels": 1.3573446327683616,
+          "full_cov_labelled": 0.8701298701298701,
+          "full_cov_all": 0.8728813559322034,
+          "n_labelled": 693,
+          "per_class_coverage": {
+            "NORM": 0.8990825688073395,
+            "MI": 0.9122807017543859,
+            "STTC": 0.8985507246376812,
+            "CD": 0.8804347826086957,
+            "HYP": 0.9193548387096774
+          },
+          "per_class_n_pos": {
+            "NORM": 218,
+            "MI": 228,
+            "STTC": 207,
+            "CD": 184,
+            "HYP": 124
+          },
+          "group": "65-80"
+        },
+        "80+": {
+          "n_records": 340,
+          "set_size": 2.7558823529411764,
+          "excess_set_size": 1.3705882352941177,
+          "missed_set_size": 0.11470588235294117,
+          "net_excess": 1.2558823529411764,
+          "n_labels": 1.5,
+          "full_cov_labelled": 0.8878504672897196,
+          "full_cov_all": 0.8941176470588236,
+          "n_labelled": 321,
+          "per_class_coverage": {
+            "NORM": 0.6666666666666666,
+            "MI": 0.9470198675496688,
+            "STTC": 0.9090909090909091,
+            "CD": 0.9629629629629629,
+            "HYP": 0.9
+          },
+          "per_class_n_pos": {
+            "NORM": 21,
+            "MI": 151,
+            "STTC": 143,
+            "CD": 135,
+            "HYP": 60
+          },
+          "group": "80+"
+        }
+      },
+      "set_report_mondrian": {
+        "<40": {
+          "n_records": 284,
+          "set_size": 4.01056338028169,
+          "excess_set_size": 3.017605633802817,
+          "missed_set_size": 0.09859154929577464,
+          "net_excess": 2.919014084507042,
+          "n_labels": 1.091549295774648,
+          "full_cov_labelled": 0.9014084507042254,
+          "full_cov_all": 0.9014084507042254,
+          "n_labelled": 284,
+          "per_class_coverage": {
+            "NORM": 0.9279661016949152,
+            "MI": 1.0,
+            "STTC": 1.0,
+            "CD": 0.7027027027027027,
+            "HYP": 1.0
+          },
+          "per_class_n_pos": {
+            "NORM": 236,
+            "MI": 7,
+            "STTC": 20,
+            "CD": 37,
+            "HYP": 10
+          },
+          "group": "<40"
+        },
+        "40-65": {
+          "n_records": 866,
+          "set_size": 2.1374133949191685,
+          "excess_set_size": 1.0981524249422632,
+          "missed_set_size": 0.12817551963048499,
+          "net_excess": 0.9699769053117782,
+          "n_labels": 1.1674364896073903,
+          "full_cov_labelled": 0.8744186046511628,
+          "full_cov_all": 0.8752886836027713,
+          "n_labelled": 860,
+          "per_class_coverage": {
+            "NORM": 0.875,
+            "MI": 0.8658536585365854,
+            "STTC": 0.9470198675496688,
+            "CD": 0.9285714285714286,
+            "HYP": 0.8529411764705882
+          },
+          "per_class_n_pos": {
+            "NORM": 488,
+            "MI": 164,
+            "STTC": 151,
+            "CD": 140,
+            "HYP": 68
+          },
+          "group": "40-65"
+        },
+        "65-80": {
+          "n_records": 708,
+          "set_size": 2.1680790960451977,
+          "excess_set_size": 0.9350282485875706,
+          "missed_set_size": 0.12429378531073447,
+          "net_excess": 0.8107344632768361,
+          "n_labels": 1.3573446327683616,
+          "full_cov_labelled": 0.8816738816738817,
+          "full_cov_all": 0.884180790960452,
+          "n_labelled": 693,
+          "per_class_coverage": {
+            "NORM": 0.944954128440367,
+            "MI": 0.8991228070175439,
+            "STTC": 0.9033816425120773,
+            "CD": 0.8858695652173914,
+            "HYP": 0.9032258064516129
+          },
+          "per_class_n_pos": {
+            "NORM": 218,
+            "MI": 228,
+            "STTC": 207,
+            "CD": 184,
+            "HYP": 124
+          },
+          "group": "65-80"
+        },
+        "80+": {
+          "n_records": 340,
+          "set_size": 2.6294117647058823,
+          "excess_set_size": 1.3029411764705883,
+          "missed_set_size": 0.17352941176470588,
+          "net_excess": 1.1294117647058823,
+          "n_labels": 1.5,
+          "full_cov_labelled": 0.838006230529595,
+          "full_cov_all": 0.8470588235294118,
+          "n_labelled": 321,
+          "per_class_coverage": {
+            "NORM": 1.0,
+            "MI": 0.8940397350993378,
+            "STTC": 0.8531468531468531,
+            "CD": 0.8814814814814815,
+            "HYP": 0.9
+          },
+          "per_class_n_pos": {
+            "NORM": 21,
+            "MI": 151,
+            "STTC": 143,
+            "CD": 135,
+            "HYP": 60
+          },
+          "group": "80+"
+        }
+      },
+      "ece_n_bins": 15,
+      "ece_uncal": {
+        "<40": 0.053766151946311,
+        "40-65": 0.07050679315435444,
+        "65-80": 0.09947395954694162,
+        "80+": 0.14005599382375683
+      },
+      "ece_cal": {
+        "<40": 0.048839670258001636,
+        "40-65": 0.06454373415712537,
+        "65-80": 0.09665677596576493,
+        "80+": 0.1445583085818211
+      },
+      "exact_match": {
+        "<40": 0.7711267605633803,
+        "40-65": 0.6224018475750578,
+        "65-80": 0.4858757062146893,
+        "80+": 0.32941176470588235
+      },
+      "exact_match_slope": {
+        "midpoint": -0.08130807066621919,
+        "midpoint_n_points": 4,
+        "per_record_all": -0.029838728142782333,
+        "per_record_all_n": 2198,
+        "per_record_drop_top": -0.07456143913344616,
+        "per_record_drop_top_n": 2164,
+        "n_topcoded_dropped": 34,
+        "units": "per decade of age",
+        "manuscript_convention": "per_record_drop_top",
+        "rerun_convention": "per_record_all"
+      },
+      "exact_match_overall": 0.5523202911737943,
+      "exact_match_rho": -0.27382711538637294,
+      "mondrian_degenerate": {
+        "<40": [
+          "MI",
+          "STTC",
+          "HYP"
+        ],
+        "40-65": [],
+        "65-80": [],
+        "80+": []
+      },
+      "mondrian_min_set_size": {
+        "<40": 3,
+        "40-65": 0,
+        "65-80": 0,
+        "80+": 0
+      },
+      "global_degenerate": []
+    },
+    "seed13_NB14": {
+      "weight_split": "val",
+      "corrected": true,
+      "weights": {
+        "DualBranchECGNet": 0.3277763086161506,
+        "InceptionTime1D": 0.3370457143706804,
+        "ResNet1D101": 0.3351779770131689
+      },
+      "temperature": {
+        "NORM": 1.2312599509743618,
+        "MI": 0.9346009072006908,
+        "STTC": 1.0074162860817788,
+        "CD": 0.7943220153523181,
+        "HYP": 0.7951916479594165
+      },
+      "macro_auc_test": 0.9237016743153861,
+      "set_size_global": {
+        "<40": 1.2992957746478873,
+        "40-65": 1.6951501154734412,
+        "65-80": 2.175141242937853,
+        "80+": 2.7588235294117647
+      },
+      "set_size_global_slope": {
+        "midpoint": 0.2685634539845667,
+        "midpoint_n_points": 4,
+        "per_record_all": 0.10050822049173722,
+        "per_record_all_n": 2198,
+        "per_record_drop_top": 0.24533422462325694,
+        "per_record_drop_top_n": 2164,
+        "n_topcoded_dropped": 34,
+        "units": "per decade of age",
+        "manuscript_convention": "per_record_drop_top",
+        "rerun_convention": "per_record_all"
+      },
+      "set_size_mondrian": {
+        "<40": 4.049295774647887,
+        "40-65": 2.2378752886836026,
+        "65-80": 2.266949152542373,
+        "80+": 2.776470588235294
+      },
+      "set_size_mondrian_slope": {
+        "midpoint": -0.23535349076569223,
+        "midpoint_n_points": 4,
+        "per_record_all": -0.02874060337334647,
+        "per_record_all_n": 2198,
+        "per_record_drop_top": -0.1645755990389534,
+        "per_record_drop_top_n": 2164,
+        "n_topcoded_dropped": 34,
+        "units": "per decade of age",
+        "manuscript_convention": "per_record_drop_top",
+        "rerun_convention": "per_record_all"
+      },
+      "set_report_global": {
+        "<40": {
+          "n_records": 284,
+          "set_size": 1.2992957746478873,
+          "excess_set_size": 0.31338028169014087,
+          "missed_set_size": 0.1056338028169014,
+          "net_excess": 0.20774647887323927,
+          "n_labels": 1.091549295774648,
+          "full_cov_labelled": 0.8943661971830986,
+          "full_cov_all": 0.8943661971830986,
+          "n_labelled": 284,
+          "per_class_coverage": {
+            "NORM": 0.9533898305084746,
+            "MI": 0.8571428571428571,
+            "STTC": 0.65,
+            "CD": 0.7027027027027027,
+            "HYP": 1.0
+          },
+          "per_class_n_pos": {
+            "NORM": 236,
+            "MI": 7,
+            "STTC": 20,
+            "CD": 37,
+            "HYP": 10
+          },
+          "group": "<40"
+        },
+        "40-65": {
+          "n_records": 866,
+          "set_size": 1.6951501154734412,
+          "excess_set_size": 0.6709006928406467,
+          "missed_set_size": 0.14318706697459585,
+          "net_excess": 0.5277136258660509,
+          "n_labels": 1.1674364896073903,
+          "full_cov_labelled": 0.8593023255813953,
+          "full_cov_all": 0.8602771362586605,
+          "n_labelled": 860,
+          "per_class_coverage": {
+            "NORM": 0.9159836065573771,
+            "MI": 0.8292682926829268,
+            "STTC": 0.8940397350993378,
+            "CD": 0.8,
+            "HYP": 0.8382352941176471
+          },
+          "per_class_n_pos": {
+            "NORM": 488,
+            "MI": 164,
+            "STTC": 151,
+            "CD": 140,
+            "HYP": 68
+          },
+          "group": "40-65"
+        },
+        "65-80": {
+          "n_records": 708,
+          "set_size": 2.175141242937853,
+          "excess_set_size": 0.9378531073446328,
+          "missed_set_size": 0.12005649717514125,
+          "net_excess": 0.8177966101694913,
+          "n_labels": 1.3573446327683616,
+          "full_cov_labelled": 0.8831168831168831,
+          "full_cov_all": 0.885593220338983,
+          "n_labelled": 693,
+          "per_class_coverage": {
+            "NORM": 0.908256880733945,
+            "MI": 0.9254385964912281,
+            "STTC": 0.9033816425120773,
+            "CD": 0.8967391304347826,
+            "HYP": 0.9274193548387096
+          },
+          "per_class_n_pos": {
+            "NORM": 218,
+            "MI": 228,
+            "STTC": 207,
+            "CD": 184,
+            "HYP": 124
+          },
+          "group": "65-80"
+        },
+        "80+": {
+          "n_records": 340,
+          "set_size": 2.7588235294117647,
+          "excess_set_size": 1.3794117647058823,
+          "missed_set_size": 0.12058823529411765,
+          "net_excess": 1.2588235294117647,
+          "n_labels": 1.5,
+          "full_cov_labelled": 0.8847352024922118,
+          "full_cov_all": 0.8911764705882353,
+          "n_labelled": 321,
+          "per_class_coverage": {
+            "NORM": 0.6190476190476191,
+            "MI": 0.9602649006622517,
+            "STTC": 0.916083916083916,
+            "CD": 0.9407407407407408,
+            "HYP": 0.8833333333333333
+          },
+          "per_class_n_pos": {
+            "NORM": 21,
+            "MI": 151,
+            "STTC": 143,
+            "CD": 135,
+            "HYP": 60
+          },
+          "group": "80+"
+        }
+      },
+      "set_report_mondrian": {
+        "<40": {
+          "n_records": 284,
+          "set_size": 4.049295774647887,
+          "excess_set_size": 3.045774647887324,
+          "missed_set_size": 0.0880281690140845,
+          "net_excess": 2.957746478873239,
+          "n_labels": 1.091549295774648,
+          "full_cov_labelled": 0.9119718309859155,
+          "full_cov_all": 0.9119718309859155,
+          "n_labelled": 284,
+          "per_class_coverage": {
+            "NORM": 0.940677966101695,
+            "MI": 1.0,
+            "STTC": 1.0,
+            "CD": 0.7027027027027027,
+            "HYP": 1.0
+          },
+          "per_class_n_pos": {
+            "NORM": 236,
+            "MI": 7,
+            "STTC": 20,
+            "CD": 37,
+            "HYP": 10
+          },
+          "group": "<40"
+        },
+        "40-65": {
+          "n_records": 866,
+          "set_size": 2.2378752886836026,
+          "excess_set_size": 1.1812933025404158,
+          "missed_set_size": 0.11085450346420324,
+          "net_excess": 1.0704387990762123,
+          "n_labels": 1.1674364896073903,
+          "full_cov_labelled": 0.8895348837209303,
+          "full_cov_all": 0.8903002309468823,
+          "n_labelled": 860,
+          "per_class_coverage": {
+            "NORM": 0.8852459016393442,
+            "MI": 0.8963414634146342,
+            "STTC": 0.9337748344370861,
+            "CD": 0.9357142857142857,
+            "HYP": 0.9411764705882353
+          },
+          "per_class_n_pos": {
+            "NORM": 488,
+            "MI": 164,
+            "STTC": 151,
+            "CD": 140,
+            "HYP": 68
+          },
+          "group": "40-65"
+        },
+        "65-80": {
+          "n_records": 708,
+          "set_size": 2.266949152542373,
+          "excess_set_size": 1.0197740112994351,
+          "missed_set_size": 0.11016949152542373,
+          "net_excess": 0.9096045197740112,
+          "n_labels": 1.3573446327683616,
+          "full_cov_labelled": 0.8917748917748918,
+          "full_cov_all": 0.8940677966101694,
+          "n_labelled": 693,
+          "per_class_coverage": {
+            "NORM": 0.9311926605504587,
+            "MI": 0.8991228070175439,
+            "STTC": 0.9227053140096618,
+            "CD": 0.907608695652174,
+            "HYP": 0.9435483870967742
+          },
+          "per_class_n_pos": {
+            "NORM": 218,
+            "MI": 228,
+            "STTC": 207,
+            "CD": 184,
+            "HYP": 124
+          },
+          "group": "65-80"
+        },
+        "80+": {
+          "n_records": 340,
+          "set_size": 2.776470588235294,
+          "excess_set_size": 1.4323529411764706,
+          "missed_set_size": 0.15588235294117647,
+          "net_excess": 1.276470588235294,
+          "n_labels": 1.5,
+          "full_cov_labelled": 0.8473520249221184,
+          "full_cov_all": 0.8558823529411764,
+          "n_labelled": 321,
+          "per_class_coverage": {
+            "NORM": 1.0,
+            "MI": 0.9139072847682119,
+            "STTC": 0.8461538461538461,
+            "CD": 0.9185185185185185,
+            "HYP": 0.8833333333333333
+          },
+          "per_class_n_pos": {
+            "NORM": 21,
+            "MI": 151,
+            "STTC": 143,
+            "CD": 135,
+            "HYP": 60
+          },
+          "group": "80+"
+        }
+      },
+      "ece_n_bins": 15,
+      "ece_uncal": {
+        "<40": 0.048540400496641954,
+        "40-65": 0.07167112198466655,
+        "65-80": 0.09623282865803842,
+        "80+": 0.13511330323646645
+      },
+      "ece_cal": {
+        "<40": 0.03992321391815668,
+        "40-65": 0.06142249693223258,
+        "65-80": 0.08941590594308972,
+        "80+": 0.13367612521151
+      },
+      "exact_match": {
+        "<40": 0.778169014084507,
+        "40-65": 0.6374133949191686,
+        "65-80": 0.4957627118644068,
+        "80+": 0.35
+      },
+      "exact_match_slope": {
+        "midpoint": -0.07942880566173997,
+        "midpoint_n_points": 4,
+        "per_record_all": -0.025399981800260787,
+        "per_record_all_n": 2198,
+        "per_record_drop_top": -0.07748269926002514,
+        "per_record_drop_top_n": 2164,
+        "n_topcoded_dropped": 34,
+        "units": "per decade of age",
+        "manuscript_convention": "per_record_drop_top",
+        "rerun_convention": "per_record_all"
+      },
+      "exact_match_overall": 0.5655141037306642,
+      "exact_match_rho": -0.27785830390594657,
+      "mondrian_degenerate": {
+        "<40": [
+          "MI",
+          "STTC",
+          "HYP"
+        ],
+        "40-65": [],
+        "65-80": [],
+        "80+": []
+      },
+      "mondrian_min_set_size": {
+        "<40": 3,
+        "40-65": 0,
+        "65-80": 0,
+        "80+": 0
+      },
+      "global_degenerate": []
+    },
+    "seed13_NB13": {
+      "weight_split": "val",
+      "corrected": true,
+      "weights": {
+        "DualBranchECGNet": 0.3289335247239395,
+        "InceptionTime1D": 0.336526239666523,
+        "ResNet1D101": 0.33454023560953744
+      },
+      "temperature": {
+        "NORM": 1.2633815001063966,
+        "MI": 0.9612586900301118,
+        "STTC": 1.0498938287764226,
+        "CD": 0.8340457667557557,
+        "HYP": 0.7847836861541174
+      },
+      "macro_auc_test": 0.9234667351823118,
+      "set_size_global": {
+        "<40": 1.2816901408450705,
+        "40-65": 1.6628175519630486,
+        "65-80": 2.139830508474576,
+        "80+": 2.7441176470588236
+      },
+      "set_size_global_slope": {
+        "midpoint": 0.26843840385775564,
+        "midpoint_n_points": 4,
+        "per_record_all": 0.10199614135622785,
+        "per_record_all_n": 2198,
+        "per_record_drop_top": 0.24393589972524005,
+        "per_record_drop_top_n": 2164,
+        "n_topcoded_dropped": 34,
+        "units": "per decade of age",
+        "manuscript_convention": "per_record_drop_top",
+        "rerun_convention": "per_record_all"
+      },
+      "set_size_mondrian": {
+        "<40": 4.042253521126761,
+        "40-65": 2.1986143187066975,
+        "65-80": 2.1836158192090394,
+        "80+": 2.6088235294117648
+      },
+      "set_size_mondrian_slope": {
+        "midpoint": -0.26398656087089567,
+        "midpoint_n_points": 4,
+        "per_record_all": -0.03709770485029959,
+        "per_record_all_n": 2198,
+        "per_record_drop_top": -0.1915450149442135,
+        "per_record_drop_top_n": 2164,
+        "n_topcoded_dropped": 34,
+        "units": "per decade of age",
+        "manuscript_convention": "per_record_drop_top",
+        "rerun_convention": "per_record_all"
+      },
+      "set_report_global": {
+        "<40": {
+          "n_records": 284,
+          "set_size": 1.2816901408450705,
+          "excess_set_size": 0.30633802816901406,
+          "missed_set_size": 0.11619718309859155,
+          "net_excess": 0.1901408450704225,
+          "n_labels": 1.091549295774648,
+          "full_cov_labelled": 0.8838028169014085,
+          "full_cov_all": 0.8838028169014085,
+          "n_labelled": 284,
+          "per_class_coverage": {
+            "NORM": 0.9491525423728814,
+            "MI": 0.8571428571428571,
+            "STTC": 0.65,
+            "CD": 0.6486486486486487,
+            "HYP": 1.0
+          },
+          "per_class_n_pos": {
+            "NORM": 236,
+            "MI": 7,
+            "STTC": 20,
+            "CD": 37,
+            "HYP": 10
+          },
+          "group": "<40"
+        },
+        "40-65": {
+          "n_records": 866,
+          "set_size": 1.6628175519630486,
+          "excess_set_size": 0.640877598152425,
+          "missed_set_size": 0.14549653579676675,
+          "net_excess": 0.49538106235565826,
+          "n_labels": 1.1674364896073903,
+          "full_cov_labelled": 0.8569767441860465,
+          "full_cov_all": 0.8579676674364896,
+          "n_labelled": 860,
+          "per_class_coverage": {
+            "NORM": 0.9282786885245902,
+            "MI": 0.8048780487804879,
+            "STTC": 0.8807947019867549,
+            "CD": 0.7928571428571428,
+            "HYP": 0.8235294117647058
+          },
+          "per_class_n_pos": {
+            "NORM": 488,
+            "MI": 164,
+            "STTC": 151,
+            "CD": 140,
+            "HYP": 68
+          },
+          "group": "40-65"
+        },
+        "65-80": {
+          "n_records": 708,
+          "set_size": 2.139830508474576,
+          "excess_set_size": 0.9180790960451978,
+          "missed_set_size": 0.13559322033898305,
+          "net_excess": 0.7824858757062145,
+          "n_labels": 1.3573446327683616,
+          "full_cov_labelled": 0.8672438672438673,
+          "full_cov_all": 0.8700564971751412,
+          "n_labelled": 693,
+          "per_class_coverage": {
+            "NORM": 0.8944954128440367,
+            "MI": 0.9122807017543859,
+            "STTC": 0.9033816425120773,
+            "CD": 0.8695652173913043,
+            "HYP": 0.9274193548387096
+          },
+          "per_class_n_pos": {
+            "NORM": 218,
+            "MI": 228,
+            "STTC": 207,
+            "CD": 184,
+            "HYP": 124
+          },
+          "group": "65-80"
+        },
+        "80+": {
+          "n_records": 340,
+          "set_size": 2.7441176470588236,
+          "excess_set_size": 1.3705882352941177,
+          "missed_set_size": 0.1264705882352941,
+          "net_excess": 1.2441176470588236,
+          "n_labels": 1.5,
+          "full_cov_labelled": 0.8785046728971962,
+          "full_cov_all": 0.8852941176470588,
+          "n_labelled": 321,
+          "per_class_coverage": {
+            "NORM": 0.6666666666666666,
+            "MI": 0.9403973509933775,
+            "STTC": 0.9230769230769231,
+            "CD": 0.9407407407407408,
+            "HYP": 0.8666666666666667
+          },
+          "per_class_n_pos": {
+            "NORM": 21,
+            "MI": 151,
+            "STTC": 143,
+            "CD": 135,
+            "HYP": 60
+          },
+          "group": "80+"
+        }
+      },
+      "set_report_mondrian": {
+        "<40": {
+          "n_records": 284,
+          "set_size": 4.042253521126761,
+          "excess_set_size": 3.038732394366197,
+          "missed_set_size": 0.0880281690140845,
+          "net_excess": 2.950704225352113,
+          "n_labels": 1.091549295774648,
+          "full_cov_labelled": 0.9119718309859155,
+          "full_cov_all": 0.9119718309859155,
+          "n_labelled": 284,
+          "per_class_coverage": {
+            "NORM": 0.940677966101695,
+            "MI": 1.0,
+            "STTC": 1.0,
+            "CD": 0.7027027027027027,
+            "HYP": 1.0
+          },
+          "per_class_n_pos": {
+            "NORM": 236,
+            "MI": 7,
+            "STTC": 20,
+            "CD": 37,
+            "HYP": 10
+          },
+          "group": "<40"
+        },
+        "40-65": {
+          "n_records": 866,
+          "set_size": 2.1986143187066975,
+          "excess_set_size": 1.1351039260969977,
+          "missed_set_size": 0.10392609699769054,
+          "net_excess": 1.0311778290993072,
+          "n_labels": 1.1674364896073903,
+          "full_cov_labelled": 0.8976744186046511,
+          "full_cov_all": 0.8983833718244804,
+          "n_labelled": 860,
+          "per_class_coverage": {
+            "NORM": 0.9057377049180327,
+            "MI": 0.9024390243902439,
+            "STTC": 0.9139072847682119,
+            "CD": 0.9357142857142857,
+            "HYP": 0.9117647058823529
+          },
+          "per_class_n_pos": {
+            "NORM": 488,
+            "MI": 164,
+            "STTC": 151,
+            "CD": 140,
+            "HYP": 68
+          },
+          "group": "40-65"
+        },
+        "65-80": {
+          "n_records": 708,
+          "set_size": 2.1836158192090394,
+          "excess_set_size": 0.9505649717514124,
+          "missed_set_size": 0.12429378531073447,
+          "net_excess": 0.8262711864406778,
+          "n_labels": 1.3573446327683616,
+          "full_cov_labelled": 0.8802308802308803,
+          "full_cov_all": 0.882768361581921,
+          "n_labelled": 693,
+          "per_class_coverage": {
+            "NORM": 0.9403669724770642,
+            "MI": 0.9078947368421053,
+            "STTC": 0.9033816425120773,
+            "CD": 0.8641304347826086,
+            "HYP": 0.9274193548387096
+          },
+          "per_class_n_pos": {
+            "NORM": 218,
+            "MI": 228,
+            "STTC": 207,
+            "CD": 184,
+            "HYP": 124
+          },
+          "group": "65-80"
+        },
+        "80+": {
+          "n_records": 340,
+          "set_size": 2.6088235294117648,
+          "excess_set_size": 1.2882352941176471,
+          "missed_set_size": 0.17941176470588235,
+          "net_excess": 1.1088235294117648,
+          "n_labels": 1.5,
+          "full_cov_labelled": 0.8286604361370716,
+          "full_cov_all": 0.8382352941176471,
+          "n_labelled": 321,
+          "per_class_coverage": {
+            "NORM": 1.0,
+            "MI": 0.9139072847682119,
+            "STTC": 0.8181818181818182,
+            "CD": 0.9037037037037037,
+            "HYP": 0.85
+          },
+          "per_class_n_pos": {
+            "NORM": 21,
+            "MI": 151,
+            "STTC": 143,
+            "CD": 135,
+            "HYP": 60
+          },
+          "group": "80+"
+        }
+      },
+      "ece_n_bins": 15,
+      "ece_uncal": {
+        "<40": 0.0485134157614147,
+        "40-65": 0.0709741875144341,
+        "65-80": 0.09694931732200933,
+        "80+": 0.1360131330055236
+      },
+      "ece_cal": {
+        "<40": 0.04234328879235974,
+        "40-65": 0.06250065455369955,
+        "65-80": 0.09191884461914165,
+        "80+": 0.1359605910120963
+      },
+      "exact_match": {
+        "<40": 0.7605633802816901,
+        "40-65": 0.6200923787528868,
+        "65-80": 0.4872881355932203,
+        "80+": 0.35294117647058826
+      },
+      "exact_match_slope": {
+        "midpoint": -0.0756167716500076,
+        "midpoint_n_points": 4,
+        "per_record_all": -0.02557358323500246,
+        "per_record_all_n": 2198,
+        "per_record_drop_top": -0.07221887601944789,
+        "per_record_drop_top_n": 2164,
+        "n_topcoded_dropped": 34,
+        "units": "per decade of age",
+        "manuscript_convention": "per_record_drop_top",
+        "rerun_convention": "per_record_all"
+      },
+      "exact_match_overall": 0.554140127388535,
+      "exact_match_rho": -0.25990344151826433,
+      "mondrian_degenerate": {
+        "<40": [
+          "MI",
+          "STTC",
+          "HYP"
+        ],
+        "40-65": [],
+        "65-80": [],
+        "80+": []
+      },
+      "mondrian_min_set_size": {
+        "<40": 3,
+        "40-65": 0,
+        "65-80": 0,
+        "80+": 0
+      },
+      "global_degenerate": []
+    }
+  },
+  "small_cell_rule_isolated": {
+    "clip": {
+      "set_size": {
+        "<40": 1.4190140845070423,
+        "40-65": 2.1570438799076213,
+        "65-80": 2.0861581920903953,
+        "80+": 2.6470588235294117
+      },
+      "pct_80plus_vs_under40": 86.5
+    },
+    "global": {
+      "set_size": {
+        "<40": 1.352112676056338,
+        "40-65": 2.1570438799076213,
+        "65-80": 2.0861581920903953,
+        "80+": 2.6470588235294117
+      },
+      "pct_80plus_vs_under40": 95.8
+    },
+    "valid": {
+      "set_size": {
+        "<40": 4.066901408450704,
+        "40-65": 2.1570438799076213,
+        "65-80": 2.0861581920903953,
+        "80+": 2.6470588235294117
+      },
+      "pct_80plus_vs_under40": -34.9
+    },
+    "_note": "ensemble, weights and temperatures identical across rows; correct order statistic in every feasible cell; only the three degenerate <40 cells (MI, STTC, HYP) differ"
+  },
+  "resample_clip_rates": {
+    "n_boot": 20000,
+    "band": "<40",
+    "n_records_resampled": 141,
+    "degenerate_rate": {
+      "MI": 0.5921,
+      "STTC": 0.5913,
+      "HYP": 0.5944
+    },
+    "at_least_one_degenerate": 0.91,
+    "all_three_degenerate": 0.2395,
+    "resampling_unit": "records within the band (as analysis/11:450 does)"
+  },
+  "clustered_bootstrap": {
+    "global |S|": {
+      "midpoint": 0.25469261809171095,
+      "midpoint_n_points": 4,
+      "per_record_all": 0.09839081558050303,
+      "per_record_all_n": 2198,
+      "per_record_drop_top": 0.23557087667633492,
+      "per_record_drop_top_n": 2164,
+      "n_topcoded_dropped": 34,
+      "units": "per decade of age",
+      "manuscript_convention": "per_record_drop_top",
+      "rerun_convention": "per_record_all",
+      "per_record_all_boot": {
+        "ci95": [
+          0.08335528263442614,
+          0.11782657591532512
+        ],
+        "n_boot": 2000,
+        "n_patients": 1904,
+        "n_records": 2198,
+        "n_patients_multi": 228
+      },
+      "per_record_drop_top_boot": {
+        "ci95": [
+          0.21376359212995333,
+          0.2590472972843066
+        ],
+        "n_boot": 2000,
+        "n_patients": 1872,
+        "n_records": 2164,
+        "n_patients_multi": 226
+      },
+      "mc_check": {
+        "n_boot": 1000,
+        "n_seeds": 25,
+        "lower_range": [
+          0.08199257704512185,
+          0.08444955095302115
+        ],
+        "upper_range": [
+          0.11658487824100196,
+          0.11931771722152211
+        ]
+      }
+    },
+    "mondrian |S|": {
+      "midpoint": -0.2676342847957452,
+      "midpoint_n_points": 4,
+      "per_record_all": -0.034797984480693996,
+      "per_record_all_n": 2198,
+      "per_record_drop_top": -0.1983647473992024,
+      "per_record_drop_top_n": 2164,
+      "n_topcoded_dropped": 34,
+      "units": "per decade of age",
+      "manuscript_convention": "per_record_drop_top",
+      "rerun_convention": "per_record_all",
+      "per_record_all_boot": {
+        "ci95": [
+          -0.05633697609111634,
+          -0.018540592525016907
+        ],
+        "n_boot": 2000,
+        "n_patients": 1904,
+        "n_records": 2198,
+        "n_patients_multi": 228
+      },
+      "per_record_drop_top_boot": {
+        "ci95": [
+          -0.229015089951372,
+          -0.1669715394568918
+        ],
+        "n_boot": 2000,
+        "n_patients": 1872,
+        "n_records": 2164,
+        "n_patients_multi": 226
+      },
+      "mc_check": {
+        "n_boot": 1000,
+        "n_seeds": 25,
+        "lower_range": [
+          -0.060078565333869655,
+          -0.05579950328161343
+        ],
+        "upper_range": [
+          -0.019427792467761062,
+          -0.01693436691889301
+        ]
+      }
+    },
+    "exact-match @0.5": {
+      "midpoint": -0.07675069299383401,
+      "midpoint_n_points": 4,
+      "per_record_all": -0.025468889072365317,
+      "per_record_all_n": 2198,
+      "per_record_drop_top": -0.07163366967143137,
+      "per_record_drop_top_n": 2164,
+      "n_topcoded_dropped": 34,
+      "units": "per decade of age",
+      "manuscript_convention": "per_record_drop_top",
+      "rerun_convention": "per_record_all",
+      "per_record_all_boot": {
+        "ci95": [
+          -0.0331767008892334,
+          -0.018912540369335002
+        ],
+        "n_boot": 2000,
+        "n_patients": 1904,
+        "n_records": 2198,
+        "n_patients_multi": 228
+      },
+      "per_record_drop_top_boot": {
+        "ci95": [
+          -0.0832196225283174,
+          -0.060344533110646484
+        ],
+        "n_boot": 2000,
+        "n_patients": 1872,
+        "n_records": 2164,
+        "n_patients_multi": 226
+      },
+      "mc_check": {
+        "n_boot": 1000,
+        "n_seeds": 25,
+        "lower_range": [
+          -0.03415943954785787,
+          -0.032652512419493795
+        ],
+        "upper_range": [
+          -0.01935682468039303,
+          -0.018556490717752283
+        ]
+      }
+    }
+  },
+  "gradient_decomposition": {
+    "set_size": {
+      "by_band": {
+        "<40": 1.295774647887324,
+        "40-65": 1.663972286374134,
+        "65-80": 2.128531073446328,
+        "80+": 2.676470588235294
+      },
+      "midpoint_slope": 0.25469261809171095
+    },
+    "n_labels": {
+      "by_band": {
+        "<40": 1.091549295774648,
+        "40-65": 1.1674364896073903,
+        "65-80": 1.3573446327683616,
+        "80+": 1.5
+      },
+      "midpoint_slope": 0.07848147339683469
+    },
+    "false_positives": {
+      "by_band": {
+        "<40": 0.31690140845070425,
+        "40-65": 0.6431870669745958,
+        "65-80": 0.9124293785310734,
+        "80+": 1.3088235294117647
+      },
+      "midpoint_slope": 0.179620335969373
+    },
+    "missed": {
+      "by_band": {
+        "<40": 0.11267605633802817,
+        "40-65": 0.14665127020785218,
+        "65-80": 0.14124293785310735,
+        "80+": 0.1323529411764706
+      },
+      "midpoint_slope": 0.0034091912744967532
+    },
+    "comorbidity_share_of_gradient": 0.3081,
+    "_note": "|S| = |Y| + |S\\Y| - |Y\\S|; the |Y| term is age-dependent and is not model uncertainty. State the age claim on |S\\Y|."
+  },
+  "temperature_invariance": {
+    "temperature_fitted_on_cal": {
+      "NORM": 1.287288367534436,
+      "MI": 0.9354794980158387,
+      "STTC": 1.096724005579043,
+      "CD": 0.8521214818567046,
+      "HYP": 0.7893700171588957
+    },
+    "temperature_fitted_on_val": {
+      "NORM": 1.2066830050414976,
+      "MI": 0.9832705632782236,
+      "STTC": 1.0011025103392317,
+      "CD": 0.9143186755853783,
+      "HYP": 0.8541213031599095
+    },
+    "threshold_fitted_on_cal": {
+      "NORM": 0.6105174838007134,
+      "MI": 0.26122616214755634,
+      "STTC": 0.3717590862799346,
+      "CD": 0.326115973317576,
+      "HYP": 0.13921071420584863
+    },
+    "threshold_fitted_on_val": {
+      "NORM": 0.6176329540224035,
+      "MI": 0.27109460108138983,
+      "STTC": 0.36013162560426526,
+      "CD": 0.33705820774071704,
+      "HYP": 0.156600206187548
+    },
+    "n_decisions": 10990,
+    "n_decisions_changed": 0,
+    "conformal_sets_identical": true,
+    "_note": "per-class temperature scaling is monotone, so it cannot change a conformal prediction set or a fixed-threshold decision at 0.5; it does change ECE, so the double use of the calibration split still bears on the calibration numbers, not the conformal ones"
+  },
+  "agreement_with_independent_rerun": {
+    "status": "compared",
+    "source": "analysis/external/bheki_rerun/corrected_results.json",
+    "n_quantities": 273,
+    "max_absdiff": 4.440892098500626e-16,
+    "agree_to_1e_12": true,
+    "n_not_compared": 0,
+    "not_compared": [],
+    "excused": {
+      "T": "per-class temperature; monotone, so it cannot move a conformal set (verified: identical |S| with T fitted on CAL or on VAL)",
+      "weights": "compared via macro_auc; element order is his, not ours",
+      "cluster_ci": "bootstrap interval, not a point estimate; CONSISTENT with ours -- at his n_boot=1000 the upper bound varies over [0.1166, 0.1193] across seeds and his 0.1189 lies inside it (an earlier note here claimed a method difference, which came from comparing his 1000-draw interval against our 20k-draw one; see clustered_bootstrap.mc_check)",
+      "absdiff_slope": "his own derived diagnostic",
+      "exact_slope_ols": "compared as exact_match_slope/per_record_all",
+      "monotone": "boolean"
+    },
+    "rows": [
+      {
+        "run": "seed42_submitted",
+        "quantity": "/auc",
+        "theirs": 0.9244914506994929,
+        "mine": 0.9244914506994929,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_submitted",
+        "quantity": "/exact_overall",
+        "theirs": 0.5555050045495905,
+        "mine": 0.5555050045495905,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_submitted",
+        "quantity": "/global/bands/<40/n",
+        "theirs": 284.0,
+        "mine": 284.0,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_submitted",
+        "quantity": "/global/bands/<40/size",
+        "theirs": 1.3204225352112675,
+        "mine": 1.3204225352112675,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_submitted",
+        "quantity": "/global/bands/<40/excess",
+        "theirs": 0.22887323943661972,
+        "mine": 0.22887323943661952,
+        "absdiff": 1.942890293094024e-16
+      },
+      {
+        "run": "seed42_submitted",
+        "quantity": "/global/bands/<40/full_cov_lab",
+        "theirs": 0.8908450704225352,
+        "mine": 0.8908450704225352,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_submitted",
+        "quantity": "/global/bands/<40/cov/NORM",
+        "theirs": 0.9533898305084746,
+        "mine": 0.9533898305084746,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_submitted",
+        "quantity": "/global/bands/<40/cov/MI",
+        "theirs": 0.8571428571428571,
+        "mine": 0.8571428571428571,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_submitted",
+        "quantity": "/global/bands/<40/cov/STTC",
+        "theirs": 0.7,
+        "mine": 0.7,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_submitted",
+        "quantity": "/global/bands/<40/cov/CD",
+        "theirs": 0.6486486486486487,
+        "mine": 0.6486486486486487,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_submitted",
+        "quantity": "/global/bands/<40/cov/HYP",
+        "theirs": 1.0,
+        "mine": 1.0,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_submitted",
+        "quantity": "/global/bands/40-65/n",
+        "theirs": 866.0,
+        "mine": 866.0,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_submitted",
+        "quantity": "/global/bands/40-65/size",
+        "theirs": 1.6905311778290992,
+        "mine": 1.6905311778290992,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_submitted",
+        "quantity": "/global/bands/40-65/excess",
+        "theirs": 0.523094688221709,
+        "mine": 0.5230946882217089,
+        "absdiff": 1.1102230246251565e-16
+      },
+      {
+        "run": "seed42_submitted",
+        "quantity": "/global/bands/40-65/full_cov_lab",
+        "theirs": 0.8593023255813953,
+        "mine": 0.8593023255813953,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_submitted",
+        "quantity": "/global/bands/40-65/cov/NORM",
+        "theirs": 0.9159836065573771,
+        "mine": 0.9159836065573771,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_submitted",
+        "quantity": "/global/bands/40-65/cov/MI",
+        "theirs": 0.8414634146341463,
+        "mine": 0.8414634146341463,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_submitted",
+        "quantity": "/global/bands/40-65/cov/STTC",
+        "theirs": 0.8807947019867549,
+        "mine": 0.8807947019867549,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_submitted",
+        "quantity": "/global/bands/40-65/cov/CD",
+        "theirs": 0.7928571428571428,
+        "mine": 0.7928571428571428,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_submitted",
+        "quantity": "/global/bands/40-65/cov/HYP",
+        "theirs": 0.8529411764705882,
+        "mine": 0.8529411764705882,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_submitted",
+        "quantity": "/global/bands/65-80/n",
+        "theirs": 708.0,
+        "mine": 708.0,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_submitted",
+        "quantity": "/global/bands/65-80/size",
+        "theirs": 2.1737288135593222,
+        "mine": 2.1737288135593222,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_submitted",
+        "quantity": "/global/bands/65-80/excess",
+        "theirs": 0.8163841807909604,
+        "mine": 0.8163841807909606,
+        "absdiff": 2.220446049250313e-16
+      },
+      {
+        "run": "seed42_submitted",
+        "quantity": "/global/bands/65-80/full_cov_lab",
+        "theirs": 0.8658008658008658,
+        "mine": 0.8658008658008658,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_submitted",
+        "quantity": "/global/bands/65-80/cov/NORM",
+        "theirs": 0.8853211009174312,
+        "mine": 0.8853211009174312,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_submitted",
+        "quantity": "/global/bands/65-80/cov/MI",
+        "theirs": 0.9298245614035088,
+        "mine": 0.9298245614035088,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_submitted",
+        "quantity": "/global/bands/65-80/cov/STTC",
+        "theirs": 0.8985507246376812,
+        "mine": 0.8985507246376812,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_submitted",
+        "quantity": "/global/bands/65-80/cov/CD",
+        "theirs": 0.8695652173913043,
+        "mine": 0.8695652173913043,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_submitted",
+        "quantity": "/global/bands/65-80/cov/HYP",
+        "theirs": 0.9112903225806451,
+        "mine": 0.9112903225806451,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_submitted",
+        "quantity": "/global/bands/80+/n",
+        "theirs": 340.0,
+        "mine": 340.0,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_submitted",
+        "quantity": "/global/bands/80+/size",
+        "theirs": 2.7294117647058824,
+        "mine": 2.7294117647058824,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_submitted",
+        "quantity": "/global/bands/80+/excess",
+        "theirs": 1.2294117647058824,
+        "mine": 1.2294117647058824,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_submitted",
+        "quantity": "/global/bands/80+/full_cov_lab",
+        "theirs": 0.8785046728971962,
+        "mine": 0.8785046728971962,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_submitted",
+        "quantity": "/global/bands/80+/cov/NORM",
+        "theirs": 0.6666666666666666,
+        "mine": 0.6666666666666666,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_submitted",
+        "quantity": "/global/bands/80+/cov/MI",
+        "theirs": 0.9470198675496688,
+        "mine": 0.9470198675496688,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_submitted",
+        "quantity": "/global/bands/80+/cov/STTC",
+        "theirs": 0.9090909090909091,
+        "mine": 0.9090909090909091,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_submitted",
+        "quantity": "/global/bands/80+/cov/CD",
+        "theirs": 0.9481481481481482,
+        "mine": 0.9481481481481482,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_submitted",
+        "quantity": "/global/bands/80+/cov/HYP",
+        "theirs": 0.8666666666666667,
+        "mine": 0.8666666666666667,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_submitted",
+        "quantity": "/global/midpoint_slope",
+        "theirs": 0.2604592223154905,
+        "mine": 0.2604592223154905,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_submitted",
+        "quantity": "/global/ols_slope",
+        "theirs": 0.09961349504008385,
+        "mine": 0.09961349504008385,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_submitted",
+        "quantity": "/mondrian/bands/<40/n",
+        "theirs": 284.0,
+        "mine": 284.0,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_submitted",
+        "quantity": "/mondrian/bands/<40/size",
+        "theirs": 1.4225352112676057,
+        "mine": 1.4225352112676057,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_submitted",
+        "quantity": "/mondrian/bands/<40/excess",
+        "theirs": 0.33098591549295775,
+        "mine": 0.33098591549295775,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_submitted",
+        "quantity": "/mondrian/bands/<40/full_cov_lab",
+        "theirs": 0.8908450704225352,
+        "mine": 0.8908450704225352,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_submitted",
+        "quantity": "/mondrian/bands/<40/cov/NORM",
+        "theirs": 0.9491525423728814,
+        "mine": 0.9491525423728814,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_submitted",
+        "quantity": "/mondrian/bands/<40/cov/MI",
+        "theirs": 1.0,
+        "mine": 1.0,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_submitted",
+        "quantity": "/mondrian/bands/<40/cov/STTC",
+        "theirs": 0.6,
+        "mine": 0.6,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_submitted",
+        "quantity": "/mondrian/bands/<40/cov/CD",
+        "theirs": 0.7027027027027027,
+        "mine": 0.7027027027027027,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_submitted",
+        "quantity": "/mondrian/bands/<40/cov/HYP",
+        "theirs": 1.0,
+        "mine": 1.0,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_submitted",
+        "quantity": "/mondrian/bands/40-65/n",
+        "theirs": 866.0,
+        "mine": 866.0,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_submitted",
+        "quantity": "/mondrian/bands/40-65/size",
+        "theirs": 2.443418013856813,
+        "mine": 2.443418013856813,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_submitted",
+        "quantity": "/mondrian/bands/40-65/excess",
+        "theirs": 1.2759815242494226,
+        "mine": 1.2759815242494226,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_submitted",
+        "quantity": "/mondrian/bands/40-65/full_cov_lab",
+        "theirs": 0.9,
+        "mine": 0.9,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_submitted",
+        "quantity": "/mondrian/bands/40-65/cov/NORM",
+        "theirs": 0.8995901639344263,
+        "mine": 0.8995901639344263,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_submitted",
+        "quantity": "/mondrian/bands/40-65/cov/MI",
+        "theirs": 0.8841463414634146,
+        "mine": 0.8841463414634146,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_submitted",
+        "quantity": "/mondrian/bands/40-65/cov/STTC",
+        "theirs": 0.9470198675496688,
+        "mine": 0.9470198675496688,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_submitted",
+        "quantity": "/mondrian/bands/40-65/cov/CD",
+        "theirs": 0.9428571428571428,
+        "mine": 0.9428571428571428,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_submitted",
+        "quantity": "/mondrian/bands/40-65/cov/HYP",
+        "theirs": 0.9558823529411765,
+        "mine": 0.9558823529411765,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_submitted",
+        "quantity": "/mondrian/bands/65-80/n",
+        "theirs": 708.0,
+        "mine": 708.0,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_submitted",
+        "quantity": "/mondrian/bands/65-80/size",
+        "theirs": 2.2711864406779663,
+        "mine": 2.2711864406779663,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_submitted",
+        "quantity": "/mondrian/bands/65-80/excess",
+        "theirs": 0.9138418079096046,
+        "mine": 0.9138418079096047,
+        "absdiff": 1.1102230246251565e-16
+      },
+      {
+        "run": "seed42_submitted",
+        "quantity": "/mondrian/bands/65-80/full_cov_lab",
+        "theirs": 0.8888888888888888,
+        "mine": 0.8888888888888888,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_submitted",
+        "quantity": "/mondrian/bands/65-80/cov/NORM",
+        "theirs": 0.9403669724770642,
+        "mine": 0.9403669724770642,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_submitted",
+        "quantity": "/mondrian/bands/65-80/cov/MI",
+        "theirs": 0.9166666666666666,
+        "mine": 0.9166666666666666,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_submitted",
+        "quantity": "/mondrian/bands/65-80/cov/STTC",
+        "theirs": 0.9178743961352657,
+        "mine": 0.9178743961352657,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_submitted",
+        "quantity": "/mondrian/bands/65-80/cov/CD",
+        "theirs": 0.8858695652173914,
+        "mine": 0.8858695652173914,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_submitted",
+        "quantity": "/mondrian/bands/65-80/cov/HYP",
+        "theirs": 0.9112903225806451,
+        "mine": 0.9112903225806451,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_submitted",
+        "quantity": "/mondrian/bands/80+/n",
+        "theirs": 340.0,
+        "mine": 340.0,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_submitted",
+        "quantity": "/mondrian/bands/80+/size",
+        "theirs": 2.976470588235294,
+        "mine": 2.976470588235294,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_submitted",
+        "quantity": "/mondrian/bands/80+/excess",
+        "theirs": 1.4764705882352942,
+        "mine": 1.4764705882352942,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_submitted",
+        "quantity": "/mondrian/bands/80+/full_cov_lab",
+        "theirs": 0.8753894080996885,
+        "mine": 0.8753894080996885,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_submitted",
+        "quantity": "/mondrian/bands/80+/cov/NORM",
+        "theirs": 1.0,
+        "mine": 1.0,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_submitted",
+        "quantity": "/mondrian/bands/80+/cov/MI",
+        "theirs": 0.9139072847682119,
+        "mine": 0.9139072847682119,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_submitted",
+        "quantity": "/mondrian/bands/80+/cov/STTC",
+        "theirs": 0.8531468531468531,
+        "mine": 0.8531468531468531,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_submitted",
+        "quantity": "/mondrian/bands/80+/cov/CD",
+        "theirs": 0.9111111111111111,
+        "mine": 0.9111111111111111,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_submitted",
+        "quantity": "/mondrian/bands/80+/cov/HYP",
+        "theirs": 0.9833333333333333,
+        "mine": 0.9833333333333333,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_submitted",
+        "quantity": "/mondrian/midpoint_slope",
+        "theirs": 0.2490927443645809,
+        "mine": 0.2490927443645809,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_submitted",
+        "quantity": "/mondrian/ols_slope",
+        "theirs": 0.07889229148532281,
+        "mine": 0.07889229148532281,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_submitted",
+        "quantity": "/exact/<40",
+        "theirs": 0.7640845070422535,
+        "mine": 0.7640845070422535,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_submitted",
+        "quantity": "/exact/40-65",
+        "theirs": 0.6154734411085451,
+        "mine": 0.6154734411085451,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_submitted",
+        "quantity": "/exact/65-80",
+        "theirs": 0.501412429378531,
+        "mine": 0.501412429378531,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_submitted",
+        "quantity": "/exact/80+",
+        "theirs": 0.3411764705882353,
+        "mine": 0.3411764705882353,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_submitted",
+        "quantity": "/exact_slope_ols",
+        "theirs": -0.025468889072365317,
+        "mine": -0.025468889072365317,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_submitted",
+        "quantity": "/ece_uncal/<40",
+        "theirs": 0.0550504994649611,
+        "mine": 0.0550504994649611,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_submitted",
+        "quantity": "/ece_uncal/40-65",
+        "theirs": 0.06988854426220414,
+        "mine": 0.06988854426220414,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_submitted",
+        "quantity": "/ece_uncal/65-80",
+        "theirs": 0.09414552722622242,
+        "mine": 0.09414552722622242,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_submitted",
+        "quantity": "/ece_uncal/80+",
+        "theirs": 0.1350677837413562,
+        "mine": 0.1350677837413562,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_submitted",
+        "quantity": "/ece_cal/<40",
+        "theirs": 0.044953806833287195,
+        "mine": 0.044953806833287195,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_submitted",
+        "quantity": "/ece_cal/40-65",
+        "theirs": 0.059911615690996976,
+        "mine": 0.05991161569099697,
+        "absdiff": 6.938893903907228e-18
+      },
+      {
+        "run": "seed42_submitted",
+        "quantity": "/ece_cal/65-80",
+        "theirs": 0.08794766939096595,
+        "mine": 0.08794766939096595,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_submitted",
+        "quantity": "/ece_cal/80+",
+        "theirs": 0.13326757917079207,
+        "mine": 0.13326757917079207,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_validrule_calweights",
+        "quantity": "/auc",
+        "theirs": 0.9244914506994929,
+        "mine": 0.9244914506994929,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_validrule_calweights",
+        "quantity": "/exact_overall",
+        "theirs": 0.5555050045495905,
+        "mine": 0.5555050045495905,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_validrule_calweights",
+        "quantity": "/global/bands/<40/n",
+        "theirs": 284.0,
+        "mine": 284.0,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_validrule_calweights",
+        "quantity": "/global/bands/<40/size",
+        "theirs": 1.295774647887324,
+        "mine": 1.295774647887324,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_validrule_calweights",
+        "quantity": "/global/bands/<40/excess",
+        "theirs": 0.20422535211267606,
+        "mine": 0.204225352112676,
+        "absdiff": 5.551115123125783e-17
+      },
+      {
+        "run": "seed42_validrule_calweights",
+        "quantity": "/global/bands/<40/full_cov_lab",
+        "theirs": 0.8873239436619719,
+        "mine": 0.8873239436619719,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_validrule_calweights",
+        "quantity": "/global/bands/<40/cov/NORM",
+        "theirs": 0.9533898305084746,
+        "mine": 0.9533898305084746,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_validrule_calweights",
+        "quantity": "/global/bands/<40/cov/MI",
+        "theirs": 0.8571428571428571,
+        "mine": 0.8571428571428571,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_validrule_calweights",
+        "quantity": "/global/bands/<40/cov/STTC",
+        "theirs": 0.7,
+        "mine": 0.7,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_validrule_calweights",
+        "quantity": "/global/bands/<40/cov/CD",
+        "theirs": 0.6216216216216216,
+        "mine": 0.6216216216216216,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_validrule_calweights",
+        "quantity": "/global/bands/<40/cov/HYP",
+        "theirs": 1.0,
+        "mine": 1.0,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_validrule_calweights",
+        "quantity": "/global/bands/40-65/n",
+        "theirs": 866.0,
+        "mine": 866.0,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_validrule_calweights",
+        "quantity": "/global/bands/40-65/size",
+        "theirs": 1.6628175519630486,
+        "mine": 1.6628175519630486,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_validrule_calweights",
+        "quantity": "/global/bands/40-65/excess",
+        "theirs": 0.4953810623556582,
+        "mine": 0.49538106235565826,
+        "absdiff": 5.551115123125783e-17
+      },
+      {
+        "run": "seed42_validrule_calweights",
+        "quantity": "/global/bands/40-65/full_cov_lab",
+        "theirs": 0.8546511627906976,
+        "mine": 0.8546511627906976,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_validrule_calweights",
+        "quantity": "/global/bands/40-65/cov/NORM",
+        "theirs": 0.9159836065573771,
+        "mine": 0.9159836065573771,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_validrule_calweights",
+        "quantity": "/global/bands/40-65/cov/MI",
+        "theirs": 0.8414634146341463,
+        "mine": 0.8414634146341463,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_validrule_calweights",
+        "quantity": "/global/bands/40-65/cov/STTC",
+        "theirs": 0.8741721854304636,
+        "mine": 0.8741721854304636,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_validrule_calweights",
+        "quantity": "/global/bands/40-65/cov/CD",
+        "theirs": 0.7714285714285715,
+        "mine": 0.7714285714285715,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_validrule_calweights",
+        "quantity": "/global/bands/40-65/cov/HYP",
+        "theirs": 0.8529411764705882,
+        "mine": 0.8529411764705882,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_validrule_calweights",
+        "quantity": "/global/bands/65-80/n",
+        "theirs": 708.0,
+        "mine": 708.0,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_validrule_calweights",
+        "quantity": "/global/bands/65-80/size",
+        "theirs": 2.128531073446328,
+        "mine": 2.128531073446328,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_validrule_calweights",
+        "quantity": "/global/bands/65-80/excess",
+        "theirs": 0.7711864406779662,
+        "mine": 0.7711864406779663,
+        "absdiff": 1.1102230246251565e-16
+      },
+      {
+        "run": "seed42_validrule_calweights",
+        "quantity": "/global/bands/65-80/full_cov_lab",
+        "theirs": 0.8614718614718615,
+        "mine": 0.8614718614718615,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_validrule_calweights",
+        "quantity": "/global/bands/65-80/cov/NORM",
+        "theirs": 0.8853211009174312,
+        "mine": 0.8853211009174312,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_validrule_calweights",
+        "quantity": "/global/bands/65-80/cov/MI",
+        "theirs": 0.9298245614035088,
+        "mine": 0.9298245614035088,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_validrule_calweights",
+        "quantity": "/global/bands/65-80/cov/STTC",
+        "theirs": 0.8985507246376812,
+        "mine": 0.8985507246376812,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_validrule_calweights",
+        "quantity": "/global/bands/65-80/cov/CD",
+        "theirs": 0.8586956521739131,
+        "mine": 0.8586956521739131,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_validrule_calweights",
+        "quantity": "/global/bands/65-80/cov/HYP",
+        "theirs": 0.9032258064516129,
+        "mine": 0.9032258064516129,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_validrule_calweights",
+        "quantity": "/global/bands/80+/n",
+        "theirs": 340.0,
+        "mine": 340.0,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_validrule_calweights",
+        "quantity": "/global/bands/80+/size",
+        "theirs": 2.6735294117647057,
+        "mine": 2.6735294117647057,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_validrule_calweights",
+        "quantity": "/global/bands/80+/excess",
+        "theirs": 1.173529411764706,
+        "mine": 1.1735294117647057,
+        "absdiff": 2.220446049250313e-16
+      },
+      {
+        "run": "seed42_validrule_calweights",
+        "quantity": "/global/bands/80+/full_cov_lab",
+        "theirs": 0.8722741433021807,
+        "mine": 0.8722741433021807,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_validrule_calweights",
+        "quantity": "/global/bands/80+/cov/NORM",
+        "theirs": 0.6190476190476191,
+        "mine": 0.6190476190476191,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_validrule_calweights",
+        "quantity": "/global/bands/80+/cov/MI",
+        "theirs": 0.9470198675496688,
+        "mine": 0.9470198675496688,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_validrule_calweights",
+        "quantity": "/global/bands/80+/cov/STTC",
+        "theirs": 0.9090909090909091,
+        "mine": 0.9090909090909091,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_validrule_calweights",
+        "quantity": "/global/bands/80+/cov/CD",
+        "theirs": 0.9407407407407408,
+        "mine": 0.9407407407407408,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_validrule_calweights",
+        "quantity": "/global/bands/80+/cov/HYP",
+        "theirs": 0.8666666666666667,
+        "mine": 0.8666666666666667,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_validrule_calweights",
+        "quantity": "/global/midpoint_slope",
+        "theirs": 0.25430127624673027,
+        "mine": 0.25430127624673027,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_validrule_calweights",
+        "quantity": "/global/ols_slope",
+        "theirs": 0.09839376221473954,
+        "mine": 0.09839376221473954,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_validrule_calweights",
+        "quantity": "/mondrian/bands/<40/n",
+        "theirs": 284.0,
+        "mine": 284.0,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_validrule_calweights",
+        "quantity": "/mondrian/bands/<40/size",
+        "theirs": 4.066901408450704,
+        "mine": 4.066901408450704,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_validrule_calweights",
+        "quantity": "/mondrian/bands/<40/excess",
+        "theirs": 2.9753521126760565,
+        "mine": 2.975352112676056,
+        "absdiff": 4.440892098500626e-16
+      },
+      {
+        "run": "seed42_validrule_calweights",
+        "quantity": "/mondrian/bands/<40/full_cov_lab",
+        "theirs": 0.9154929577464789,
+        "mine": 0.9154929577464789,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_validrule_calweights",
+        "quantity": "/mondrian/bands/<40/cov/NORM",
+        "theirs": 0.9449152542372882,
+        "mine": 0.9449152542372882,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_validrule_calweights",
+        "quantity": "/mondrian/bands/<40/cov/MI",
+        "theirs": 1.0,
+        "mine": 1.0,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_validrule_calweights",
+        "quantity": "/mondrian/bands/<40/cov/STTC",
+        "theirs": 1.0,
+        "mine": 1.0,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_validrule_calweights",
+        "quantity": "/mondrian/bands/<40/cov/CD",
+        "theirs": 0.7027027027027027,
+        "mine": 0.7027027027027027,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_validrule_calweights",
+        "quantity": "/mondrian/bands/<40/cov/HYP",
+        "theirs": 1.0,
+        "mine": 1.0,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_validrule_calweights",
+        "quantity": "/mondrian/bands/40-65/n",
+        "theirs": 866.0,
+        "mine": 866.0,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_validrule_calweights",
+        "quantity": "/mondrian/bands/40-65/size",
+        "theirs": 2.1570438799076213,
+        "mine": 2.1570438799076213,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_validrule_calweights",
+        "quantity": "/mondrian/bands/40-65/excess",
+        "theirs": 0.9896073903002309,
+        "mine": 0.9896073903002309,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_validrule_calweights",
+        "quantity": "/mondrian/bands/40-65/full_cov_lab",
+        "theirs": 0.891860465116279,
+        "mine": 0.891860465116279,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_validrule_calweights",
+        "quantity": "/mondrian/bands/40-65/cov/NORM",
+        "theirs": 0.8954918032786885,
+        "mine": 0.8954918032786885,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_validrule_calweights",
+        "quantity": "/mondrian/bands/40-65/cov/MI",
+        "theirs": 0.8719512195121951,
+        "mine": 0.8719512195121951,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_validrule_calweights",
+        "quantity": "/mondrian/bands/40-65/cov/STTC",
+        "theirs": 0.9470198675496688,
+        "mine": 0.9470198675496688,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_validrule_calweights",
+        "quantity": "/mondrian/bands/40-65/cov/CD",
+        "theirs": 0.9357142857142857,
+        "mine": 0.9357142857142857,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_validrule_calweights",
+        "quantity": "/mondrian/bands/40-65/cov/HYP",
+        "theirs": 0.9264705882352942,
+        "mine": 0.9264705882352942,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_validrule_calweights",
+        "quantity": "/mondrian/bands/65-80/n",
+        "theirs": 708.0,
+        "mine": 708.0,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_validrule_calweights",
+        "quantity": "/mondrian/bands/65-80/size",
+        "theirs": 2.0847457627118646,
+        "mine": 2.0847457627118646,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_validrule_calweights",
+        "quantity": "/mondrian/bands/65-80/excess",
+        "theirs": 0.7274011299435028,
+        "mine": 0.727401129943503,
+        "absdiff": 2.220446049250313e-16
+      },
+      {
+        "run": "seed42_validrule_calweights",
+        "quantity": "/mondrian/bands/65-80/full_cov_lab",
+        "theirs": 0.8686868686868687,
+        "mine": 0.8686868686868687,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_validrule_calweights",
+        "quantity": "/mondrian/bands/65-80/cov/NORM",
+        "theirs": 0.9403669724770642,
+        "mine": 0.9403669724770642,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_validrule_calweights",
+        "quantity": "/mondrian/bands/65-80/cov/MI",
+        "theirs": 0.9078947368421053,
+        "mine": 0.9078947368421053,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_validrule_calweights",
+        "quantity": "/mondrian/bands/65-80/cov/STTC",
+        "theirs": 0.9082125603864735,
+        "mine": 0.9082125603864735,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_validrule_calweights",
+        "quantity": "/mondrian/bands/65-80/cov/CD",
+        "theirs": 0.8695652173913043,
+        "mine": 0.8695652173913043,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_validrule_calweights",
+        "quantity": "/mondrian/bands/65-80/cov/HYP",
+        "theirs": 0.8548387096774194,
+        "mine": 0.8548387096774194,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_validrule_calweights",
+        "quantity": "/mondrian/bands/80+/n",
+        "theirs": 340.0,
+        "mine": 340.0,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_validrule_calweights",
+        "quantity": "/mondrian/bands/80+/size",
+        "theirs": 2.6470588235294117,
+        "mine": 2.6470588235294117,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_validrule_calweights",
+        "quantity": "/mondrian/bands/80+/excess",
+        "theirs": 1.1470588235294117,
+        "mine": 1.1470588235294117,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_validrule_calweights",
+        "quantity": "/mondrian/bands/80+/full_cov_lab",
+        "theirs": 0.8193146417445483,
+        "mine": 0.8193146417445483,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_validrule_calweights",
+        "quantity": "/mondrian/bands/80+/cov/NORM",
+        "theirs": 1.0,
+        "mine": 1.0,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_validrule_calweights",
+        "quantity": "/mondrian/bands/80+/cov/MI",
+        "theirs": 0.9072847682119205,
+        "mine": 0.9072847682119205,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_validrule_calweights",
+        "quantity": "/mondrian/bands/80+/cov/STTC",
+        "theirs": 0.7832167832167832,
+        "mine": 0.7832167832167832,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_validrule_calweights",
+        "quantity": "/mondrian/bands/80+/cov/CD",
+        "theirs": 0.9111111111111111,
+        "mine": 0.9111111111111111,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_validrule_calweights",
+        "quantity": "/mondrian/bands/80+/cov/HYP",
+        "theirs": 0.8666666666666667,
+        "mine": 0.8666666666666667,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_validrule_calweights",
+        "quantity": "/mondrian/midpoint_slope",
+        "theirs": -0.26773962790935474,
+        "mine": -0.26773962790935474,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_validrule_calweights",
+        "quantity": "/mondrian/ols_slope",
+        "theirs": -0.03483937742264436,
+        "mine": -0.03483937742264436,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_validrule_calweights",
+        "quantity": "/exact/<40",
+        "theirs": 0.7640845070422535,
+        "mine": 0.7640845070422535,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_validrule_calweights",
+        "quantity": "/exact/40-65",
+        "theirs": 0.6154734411085451,
+        "mine": 0.6154734411085451,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_validrule_calweights",
+        "quantity": "/exact/65-80",
+        "theirs": 0.501412429378531,
+        "mine": 0.501412429378531,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_validrule_calweights",
+        "quantity": "/exact/80+",
+        "theirs": 0.3411764705882353,
+        "mine": 0.3411764705882353,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_validrule_calweights",
+        "quantity": "/exact_slope_ols",
+        "theirs": -0.025468889072365317,
+        "mine": -0.025468889072365317,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_validrule_calweights",
+        "quantity": "/ece_uncal/<40",
+        "theirs": 0.0550504994649611,
+        "mine": 0.0550504994649611,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_validrule_calweights",
+        "quantity": "/ece_uncal/40-65",
+        "theirs": 0.06988854426220414,
+        "mine": 0.06988854426220414,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_validrule_calweights",
+        "quantity": "/ece_uncal/65-80",
+        "theirs": 0.09414552722622242,
+        "mine": 0.09414552722622242,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_validrule_calweights",
+        "quantity": "/ece_uncal/80+",
+        "theirs": 0.1350677837413562,
+        "mine": 0.1350677837413562,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_validrule_calweights",
+        "quantity": "/ece_cal/<40",
+        "theirs": 0.044953806833287195,
+        "mine": 0.044953806833287195,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_validrule_calweights",
+        "quantity": "/ece_cal/40-65",
+        "theirs": 0.059911615690996976,
+        "mine": 0.05991161569099697,
+        "absdiff": 6.938893903907228e-18
+      },
+      {
+        "run": "seed42_validrule_calweights",
+        "quantity": "/ece_cal/65-80",
+        "theirs": 0.08794766939096595,
+        "mine": 0.08794766939096595,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_validrule_calweights",
+        "quantity": "/ece_cal/80+",
+        "theirs": 0.13326757917079207,
+        "mine": 0.13326757917079207,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_corrected",
+        "quantity": "/auc",
+        "theirs": 0.9244784539804842,
+        "mine": 0.9244784539804842,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_corrected",
+        "quantity": "/exact_overall",
+        "theirs": 0.5555050045495905,
+        "mine": 0.5555050045495905,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_corrected",
+        "quantity": "/global/bands/<40/n",
+        "theirs": 284.0,
+        "mine": 284.0,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_corrected",
+        "quantity": "/global/bands/<40/size",
+        "theirs": 1.295774647887324,
+        "mine": 1.295774647887324,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_corrected",
+        "quantity": "/global/bands/<40/excess",
+        "theirs": 0.20422535211267606,
+        "mine": 0.204225352112676,
+        "absdiff": 5.551115123125783e-17
+      },
+      {
+        "run": "seed42_corrected",
+        "quantity": "/global/bands/<40/full_cov_lab",
+        "theirs": 0.8873239436619719,
+        "mine": 0.8873239436619719,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_corrected",
+        "quantity": "/global/bands/<40/cov/NORM",
+        "theirs": 0.9533898305084746,
+        "mine": 0.9533898305084746,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_corrected",
+        "quantity": "/global/bands/<40/cov/MI",
+        "theirs": 0.8571428571428571,
+        "mine": 0.8571428571428571,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_corrected",
+        "quantity": "/global/bands/<40/cov/STTC",
+        "theirs": 0.7,
+        "mine": 0.7,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_corrected",
+        "quantity": "/global/bands/<40/cov/CD",
+        "theirs": 0.6216216216216216,
+        "mine": 0.6216216216216216,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_corrected",
+        "quantity": "/global/bands/<40/cov/HYP",
+        "theirs": 1.0,
+        "mine": 1.0,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_corrected",
+        "quantity": "/global/bands/40-65/n",
+        "theirs": 866.0,
+        "mine": 866.0,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_corrected",
+        "quantity": "/global/bands/40-65/size",
+        "theirs": 1.663972286374134,
+        "mine": 1.663972286374134,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_corrected",
+        "quantity": "/global/bands/40-65/excess",
+        "theirs": 0.49653579676674364,
+        "mine": 0.49653579676674364,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_corrected",
+        "quantity": "/global/bands/40-65/full_cov_lab",
+        "theirs": 0.8558139534883721,
+        "mine": 0.8558139534883721,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_corrected",
+        "quantity": "/global/bands/40-65/cov/NORM",
+        "theirs": 0.9159836065573771,
+        "mine": 0.9159836065573771,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_corrected",
+        "quantity": "/global/bands/40-65/cov/MI",
+        "theirs": 0.8414634146341463,
+        "mine": 0.8414634146341463,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_corrected",
+        "quantity": "/global/bands/40-65/cov/STTC",
+        "theirs": 0.8807947019867549,
+        "mine": 0.8807947019867549,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_corrected",
+        "quantity": "/global/bands/40-65/cov/CD",
+        "theirs": 0.7714285714285715,
+        "mine": 0.7714285714285715,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_corrected",
+        "quantity": "/global/bands/40-65/cov/HYP",
+        "theirs": 0.8529411764705882,
+        "mine": 0.8529411764705882,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_corrected",
+        "quantity": "/global/bands/65-80/n",
+        "theirs": 708.0,
+        "mine": 708.0,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_corrected",
+        "quantity": "/global/bands/65-80/size",
+        "theirs": 2.128531073446328,
+        "mine": 2.128531073446328,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_corrected",
+        "quantity": "/global/bands/65-80/excess",
+        "theirs": 0.7711864406779662,
+        "mine": 0.7711864406779663,
+        "absdiff": 1.1102230246251565e-16
+      },
+      {
+        "run": "seed42_corrected",
+        "quantity": "/global/bands/65-80/full_cov_lab",
+        "theirs": 0.8614718614718615,
+        "mine": 0.8614718614718615,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_corrected",
+        "quantity": "/global/bands/65-80/cov/NORM",
+        "theirs": 0.8853211009174312,
+        "mine": 0.8853211009174312,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_corrected",
+        "quantity": "/global/bands/65-80/cov/MI",
+        "theirs": 0.9298245614035088,
+        "mine": 0.9298245614035088,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_corrected",
+        "quantity": "/global/bands/65-80/cov/STTC",
+        "theirs": 0.8985507246376812,
+        "mine": 0.8985507246376812,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_corrected",
+        "quantity": "/global/bands/65-80/cov/CD",
+        "theirs": 0.8586956521739131,
+        "mine": 0.8586956521739131,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_corrected",
+        "quantity": "/global/bands/65-80/cov/HYP",
+        "theirs": 0.9032258064516129,
+        "mine": 0.9032258064516129,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_corrected",
+        "quantity": "/global/bands/80+/n",
+        "theirs": 340.0,
+        "mine": 340.0,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_corrected",
+        "quantity": "/global/bands/80+/size",
+        "theirs": 2.676470588235294,
+        "mine": 2.676470588235294,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_corrected",
+        "quantity": "/global/bands/80+/excess",
+        "theirs": 1.1764705882352942,
+        "mine": 1.176470588235294,
+        "absdiff": 2.220446049250313e-16
+      },
+      {
+        "run": "seed42_corrected",
+        "quantity": "/global/bands/80+/full_cov_lab",
+        "theirs": 0.8722741433021807,
+        "mine": 0.8722741433021807,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_corrected",
+        "quantity": "/global/bands/80+/cov/NORM",
+        "theirs": 0.6190476190476191,
+        "mine": 0.6190476190476191,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_corrected",
+        "quantity": "/global/bands/80+/cov/MI",
+        "theirs": 0.9470198675496688,
+        "mine": 0.9470198675496688,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_corrected",
+        "quantity": "/global/bands/80+/cov/STTC",
+        "theirs": 0.9090909090909091,
+        "mine": 0.9090909090909091,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_corrected",
+        "quantity": "/global/bands/80+/cov/CD",
+        "theirs": 0.9407407407407408,
+        "mine": 0.9407407407407408,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_corrected",
+        "quantity": "/global/bands/80+/cov/HYP",
+        "theirs": 0.8666666666666667,
+        "mine": 0.8666666666666667,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_corrected",
+        "quantity": "/global/midpoint_slope",
+        "theirs": 0.25469261809171095,
+        "mine": 0.25469261809171095,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_corrected",
+        "quantity": "/global/ols_slope",
+        "theirs": 0.09839081558050303,
+        "mine": 0.09839081558050303,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_corrected",
+        "quantity": "/mondrian/bands/<40/n",
+        "theirs": 284.0,
+        "mine": 284.0,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_corrected",
+        "quantity": "/mondrian/bands/<40/size",
+        "theirs": 4.066901408450704,
+        "mine": 4.066901408450704,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_corrected",
+        "quantity": "/mondrian/bands/<40/excess",
+        "theirs": 2.9753521126760565,
+        "mine": 2.975352112676056,
+        "absdiff": 4.440892098500626e-16
+      },
+      {
+        "run": "seed42_corrected",
+        "quantity": "/mondrian/bands/<40/full_cov_lab",
+        "theirs": 0.9154929577464789,
+        "mine": 0.9154929577464789,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_corrected",
+        "quantity": "/mondrian/bands/<40/cov/NORM",
+        "theirs": 0.9449152542372882,
+        "mine": 0.9449152542372882,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_corrected",
+        "quantity": "/mondrian/bands/<40/cov/MI",
+        "theirs": 1.0,
+        "mine": 1.0,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_corrected",
+        "quantity": "/mondrian/bands/<40/cov/STTC",
+        "theirs": 1.0,
+        "mine": 1.0,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_corrected",
+        "quantity": "/mondrian/bands/<40/cov/CD",
+        "theirs": 0.7027027027027027,
+        "mine": 0.7027027027027027,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_corrected",
+        "quantity": "/mondrian/bands/<40/cov/HYP",
+        "theirs": 1.0,
+        "mine": 1.0,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_corrected",
+        "quantity": "/mondrian/bands/40-65/n",
+        "theirs": 866.0,
+        "mine": 866.0,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_corrected",
+        "quantity": "/mondrian/bands/40-65/size",
+        "theirs": 2.1570438799076213,
+        "mine": 2.1570438799076213,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_corrected",
+        "quantity": "/mondrian/bands/40-65/excess",
+        "theirs": 0.9896073903002309,
+        "mine": 0.9896073903002309,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_corrected",
+        "quantity": "/mondrian/bands/40-65/full_cov_lab",
+        "theirs": 0.891860465116279,
+        "mine": 0.891860465116279,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_corrected",
+        "quantity": "/mondrian/bands/40-65/cov/NORM",
+        "theirs": 0.8954918032786885,
+        "mine": 0.8954918032786885,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_corrected",
+        "quantity": "/mondrian/bands/40-65/cov/MI",
+        "theirs": 0.8719512195121951,
+        "mine": 0.8719512195121951,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_corrected",
+        "quantity": "/mondrian/bands/40-65/cov/STTC",
+        "theirs": 0.9470198675496688,
+        "mine": 0.9470198675496688,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_corrected",
+        "quantity": "/mondrian/bands/40-65/cov/CD",
+        "theirs": 0.9357142857142857,
+        "mine": 0.9357142857142857,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_corrected",
+        "quantity": "/mondrian/bands/40-65/cov/HYP",
+        "theirs": 0.9264705882352942,
+        "mine": 0.9264705882352942,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_corrected",
+        "quantity": "/mondrian/bands/65-80/n",
+        "theirs": 708.0,
+        "mine": 708.0,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_corrected",
+        "quantity": "/mondrian/bands/65-80/size",
+        "theirs": 2.0861581920903953,
+        "mine": 2.0861581920903953,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_corrected",
+        "quantity": "/mondrian/bands/65-80/excess",
+        "theirs": 0.7288135593220338,
+        "mine": 0.7288135593220337,
+        "absdiff": 1.1102230246251565e-16
+      },
+      {
+        "run": "seed42_corrected",
+        "quantity": "/mondrian/bands/65-80/full_cov_lab",
+        "theirs": 0.8686868686868687,
+        "mine": 0.8686868686868687,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_corrected",
+        "quantity": "/mondrian/bands/65-80/cov/NORM",
+        "theirs": 0.9403669724770642,
+        "mine": 0.9403669724770642,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_corrected",
+        "quantity": "/mondrian/bands/65-80/cov/MI",
+        "theirs": 0.9078947368421053,
+        "mine": 0.9078947368421053,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_corrected",
+        "quantity": "/mondrian/bands/65-80/cov/STTC",
+        "theirs": 0.9082125603864735,
+        "mine": 0.9082125603864735,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_corrected",
+        "quantity": "/mondrian/bands/65-80/cov/CD",
+        "theirs": 0.8695652173913043,
+        "mine": 0.8695652173913043,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_corrected",
+        "quantity": "/mondrian/bands/65-80/cov/HYP",
+        "theirs": 0.8548387096774194,
+        "mine": 0.8548387096774194,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_corrected",
+        "quantity": "/mondrian/bands/80+/n",
+        "theirs": 340.0,
+        "mine": 340.0,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_corrected",
+        "quantity": "/mondrian/bands/80+/size",
+        "theirs": 2.6470588235294117,
+        "mine": 2.6470588235294117,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_corrected",
+        "quantity": "/mondrian/bands/80+/excess",
+        "theirs": 1.1470588235294117,
+        "mine": 1.1470588235294117,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_corrected",
+        "quantity": "/mondrian/bands/80+/full_cov_lab",
+        "theirs": 0.8193146417445483,
+        "mine": 0.8193146417445483,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_corrected",
+        "quantity": "/mondrian/bands/80+/cov/NORM",
+        "theirs": 1.0,
+        "mine": 1.0,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_corrected",
+        "quantity": "/mondrian/bands/80+/cov/MI",
+        "theirs": 0.9072847682119205,
+        "mine": 0.9072847682119205,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_corrected",
+        "quantity": "/mondrian/bands/80+/cov/STTC",
+        "theirs": 0.7832167832167832,
+        "mine": 0.7832167832167832,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_corrected",
+        "quantity": "/mondrian/bands/80+/cov/CD",
+        "theirs": 0.9111111111111111,
+        "mine": 0.9111111111111111,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_corrected",
+        "quantity": "/mondrian/bands/80+/cov/HYP",
+        "theirs": 0.8666666666666667,
+        "mine": 0.8666666666666667,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_corrected",
+        "quantity": "/mondrian/midpoint_slope",
+        "theirs": -0.2676342847957452,
+        "mine": -0.2676342847957452,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_corrected",
+        "quantity": "/mondrian/ols_slope",
+        "theirs": -0.034797984480693996,
+        "mine": -0.034797984480693996,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_corrected",
+        "quantity": "/exact/<40",
+        "theirs": 0.7640845070422535,
+        "mine": 0.7640845070422535,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_corrected",
+        "quantity": "/exact/40-65",
+        "theirs": 0.6154734411085451,
+        "mine": 0.6154734411085451,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_corrected",
+        "quantity": "/exact/65-80",
+        "theirs": 0.501412429378531,
+        "mine": 0.501412429378531,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_corrected",
+        "quantity": "/exact/80+",
+        "theirs": 0.3411764705882353,
+        "mine": 0.3411764705882353,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_corrected",
+        "quantity": "/exact_slope_ols",
+        "theirs": -0.025468889072365317,
+        "mine": -0.025468889072365317,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_corrected",
+        "quantity": "/ece_uncal/<40",
+        "theirs": 0.0550391436151248,
+        "mine": 0.0550391436151248,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_corrected",
+        "quantity": "/ece_uncal/40-65",
+        "theirs": 0.06986420613980206,
+        "mine": 0.06986420613980206,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_corrected",
+        "quantity": "/ece_uncal/65-80",
+        "theirs": 0.09412009806054807,
+        "mine": 0.09412009806054807,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_corrected",
+        "quantity": "/ece_uncal/80+",
+        "theirs": 0.13505320884589528,
+        "mine": 0.13505320884589528,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_corrected",
+        "quantity": "/ece_cal/<40",
+        "theirs": 0.044473125954280546,
+        "mine": 0.044473125954280546,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_corrected",
+        "quantity": "/ece_cal/40-65",
+        "theirs": 0.05965209001106002,
+        "mine": 0.05965209001106002,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_corrected",
+        "quantity": "/ece_cal/65-80",
+        "theirs": 0.0879146514071924,
+        "mine": 0.0879146514071924,
+        "absdiff": 0.0
+      },
+      {
+        "run": "seed42_corrected",
+        "quantity": "/ece_cal/80+",
+        "theirs": 0.13325009441104457,
+        "mine": 0.13325009441104457,
+        "absdiff": 0.0
+      }
+    ]
+  }
+}
