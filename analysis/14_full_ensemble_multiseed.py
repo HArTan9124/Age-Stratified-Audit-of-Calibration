@@ -61,7 +61,14 @@ import os
 import time
 from pathlib import Path
 
+import sys
 import numpy as np
+
+# One shared conformal implementation; see its module docstring for what the
+# five divergent copies got wrong.
+sys.path.insert(0, str(Path(__file__).resolve().parent / 'lib'))
+import conformal as C  # noqa: E402
+import decisions as D  # noqa: E402
 import pandas as pd
 import torch
 import torch.nn as nn
@@ -297,7 +304,18 @@ def fit_temperature(z, y):
     return float(minimize_scalar(nll, bounds=(0.25, 5.0), method='bounded').x)
 
 
-def conformal_thresholds(p_cal_, y_cal_, alpha=ALPHA):
+def conformal_thresholds_as_released(p_cal_, y_cal_, alpha=ALPHA):
+    """VERBATIM the released rule. TWO defects, kept here only for reproduction.
+
+    1. `min(1.0, ...)` clips the quantile level when the required order statistic
+       does not exist, silently substituting max(scores) for +inf. The cell then
+       under-covers while reporting a nominal 1-alpha guarantee.
+    2. `np.quantile(s, k/n, method='higher')` indexes at ceil((n-1)*k/n) == k,
+       which is the (k+1)-th smallest, not the k-th. Off by one whenever k < n.
+
+    Call this ONLY to reproduce the submitted numbers. For any new result use
+    `conformal_thresholds`, which delegates to the single shared implementation.
+    """
     thr = np.zeros(NC)
     for k in range(NC):
         s = 1.0 - p_cal_[y_cal_[:, k] == 1, k]
@@ -308,6 +326,22 @@ def conformal_thresholds(p_cal_, y_cal_, alpha=ALPHA):
         qlevel = min(1.0, np.ceil((n + 1) * (1 - alpha)) / n)
         thr[k] = 1.0 - np.quantile(s, qlevel, method='higher')
     return thr
+
+
+def conformal_thresholds(p_cal_, y_cal_, alpha=ALPHA):
+    """Corrected split-conformal thresholds, from the one shared implementation.
+
+    This script used to carry its own copy of this function. Four scripts and
+    five notebooks each carried their own, all five sharing both defects above,
+    which is how a single arithmetic error reached the manuscript through four
+    independent-looking code paths. There is now exactly one implementation, in
+    `analysis/lib/conformal.py`, and it is doctested.
+
+    A -inf threshold means the cell cannot support `alpha` and the class is
+    always included. That is the correct answer at n < ceil(1/alpha) - 1, and it
+    is meant to be visible rather than clipped away.
+    """
+    return C.per_class_thresholds(p_cal_, y_cal_, alpha, class_names=SUPER).thresholds
 
 
 def downstream(members):
@@ -327,16 +361,21 @@ def downstream(members):
     p_cal_c = 1.0 / (1.0 + np.exp(-z_cal / T))
     p_test_c = 1.0 / (1.0 + np.exp(-z_test / T))
 
-    g_thr = conformal_thresholds(p_cal_c, y_cal)
-    m_thr = {b: conformal_thresholds(p_cal_c[m], y_cal[m]) for b, m in bands_cal.items()}
+    g_thr = conformal_thresholds_as_released(p_cal_c, y_cal)
+    m_thr = {b: conformal_thresholds_as_released(p_cal_c[m], y_cal[m]) for b, m in bands_cal.items()}
 
     ss_global = (p_test_c >= g_thr).sum(1).astype(float)
     ss_mondrian = np.zeros(len(p_test_c))
     for b, m in bands_test.items():
         ss_mondrian[m] = (p_test_c[m] >= m_thr[b]).sum(1)
 
-    yhat = (p_test_c >= g_thr).astype(np.float32)
-    exact = (yhat == y_test).all(1).astype(float)
+    # This script's "exact-match" is scored at the GLOBAL CONFORMAL THRESHOLD,
+    # not at 0.5. It is therefore alpha-dependent and moves with the calibration
+    # cell sizes -- the very thing the age analysis is measuring -- so it is not
+    # comparable with Table II's column or Table VI, which use a fixed 0.5.
+    # `g_thr` here is the released (defective) threshold, so `exact` reproduces
+    # the submitted numbers rather than correcting them.
+    exact = D.exact_match(p_test_c, y_test, D.CONFORMAL, thresholds=g_thr).astype(float)
 
     mids = np.array([BAND_MID[b] for b in BAND_NAMES])
 

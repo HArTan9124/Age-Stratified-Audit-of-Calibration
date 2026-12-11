@@ -11,11 +11,14 @@ using the same attribution code as NB06.
 Outputs: outputs/figures/nb12_xai_pairs/12_xai_pair_{CD,HYP}.png
 """
 import json
+import sys
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 import matplotlib
+sys.path.insert(0, str(Path(__file__).resolve().parent / 'lib'))
+import decisions as D  # noqa: E402
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 import torch
@@ -100,7 +103,13 @@ t = np.arange(SIG_LEN) / FS
 for k, sc in enumerate(SUPER):
     if sc not in ('CD', 'HYP'):
         continue
-    pos = np.where(elderly & (y_test[:, k] == 1) & (P[:, k] >= 0.5))[0]
+    # Example records are selected at the fixed, untuned 0.5 rule -- named, so
+    # this figure cannot drift onto the conformal or validation-tuned thresholds
+    # that the same word covered elsewhere. Nothing here touches the conformal
+    # machinery, which is why the explanation-stability result is independent of
+    # all three defects found in review.
+    confident = D.binarize(P, D.FIXED_HALF)[:, k] == 1
+    pos = np.where(elderly & (y_test[:, k] == 1) & confident)[0]
     if len(pos) < 2:
         print(f'[skip] {sc}: only {len(pos)} confident 80+ true positives'); continue
     hi = pos[np.argmin(entropy[pos])]       # model most certain overall
