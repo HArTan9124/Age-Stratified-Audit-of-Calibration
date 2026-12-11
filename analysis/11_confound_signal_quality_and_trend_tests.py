@@ -25,7 +25,15 @@ Outputs
 import json, os, sys
 from pathlib import Path
 
+import sys
 import numpy as np
+
+# One shared conformal implementation; see its module docstring for what the
+# five divergent copies got wrong.
+sys.path.insert(0, str(Path(__file__).resolve().parent / 'lib'))
+import calibration as CAL  # noqa: E402
+import conformal as C  # noqa: E402
+import decisions as D  # noqa: E402
 import pandas as pd
 import matplotlib
 matplotlib.use('Agg')
@@ -56,6 +64,7 @@ ALPHA = 0.10
 M_BINS = 15
 BAND_NAMES = ['<40', '40-65', '65-80', '80+']
 BAND_MID = {'<40': 32.5, '40-65': 52.5, '65-80': 72.5, '80+': 85.0}  # band midpoints, 80+ capped at 90
+TOPCODE_AGE = 300.0  # PTB-XL sentinel for age > 89; see trend_block()
 DEVICE = torch.device('cpu')
 FS = 100.0
 
@@ -233,19 +242,47 @@ T = np.array([fit_temperature(z_ens_cal[:, k], y_cal[:, k]) for k in range(NC)])
 p_cal_c = 1.0 / (1.0 + np.exp(-z_ens_cal / T))
 p_test_c = 1.0 / (1.0 + np.exp(-z_ens_test / T))
 
-def conformal_thresholds(p_cal_, y_cal_, alpha=ALPHA):
+def conformal_thresholds_as_released(p_cal_, y_cal_, alpha=ALPHA):
+    """VERBATIM the released rule. TWO defects, kept here only for reproduction.
+
+    1. `min(1.0, ...)` clips the quantile level when the required order statistic
+       does not exist, silently substituting max(scores) for +inf. The cell then
+       under-covers while reporting a nominal 1-alpha guarantee.
+    2. `np.quantile(s, k/n, method='higher')` indexes at ceil((n-1)*k/n) == k,
+       which is the (k+1)-th smallest, not the k-th. Off by one whenever k < n.
+
+    Call this ONLY to reproduce the submitted numbers. For any new result use
+    `conformal_thresholds`, which delegates to the single shared implementation.
+    """
     thr = np.zeros(NC)
     for k in range(NC):
         s = 1.0 - p_cal_[y_cal_[:, k] == 1, k]
         n = len(s)
         if n == 0:
-            thr[k] = 0.0; continue
+            thr[k] = 0.0
+            continue
         qlevel = min(1.0, np.ceil((n + 1) * (1 - alpha)) / n)
         thr[k] = 1.0 - np.quantile(s, qlevel, method='higher')
     return thr
 
-global_thr = conformal_thresholds(p_cal_c, y_cal)
-mondrian_thr = {b: conformal_thresholds(p_cal_c[m], y_cal[m]) for b, m in bands_cal.items()}
+
+def conformal_thresholds(p_cal_, y_cal_, alpha=ALPHA):
+    """Corrected split-conformal thresholds, from the one shared implementation.
+
+    This script used to carry its own copy of this function. Four scripts and
+    five notebooks each carried their own, all five sharing both defects above,
+    which is how a single arithmetic error reached the manuscript through four
+    independent-looking code paths. There is now exactly one implementation, in
+    `analysis/lib/conformal.py`, and it is doctested.
+
+    A -inf threshold means the cell cannot support `alpha` and the class is
+    always included. That is the correct answer at n < ceil(1/alpha) - 1, and it
+    is meant to be visible rather than clipped away.
+    """
+    return C.per_class_thresholds(p_cal_, y_cal_, alpha, class_names=SUPER).thresholds
+
+global_thr = conformal_thresholds_as_released(p_cal_c, y_cal)
+mondrian_thr = {b: conformal_thresholds_as_released(p_cal_c[m], y_cal[m]) for b, m in bands_cal.items()}
 
 # ----------------------------------------------------------------------------- reproduction check
 ref = json.load(open(OUT_VAL / 'review_closeout_metrics.json'))
@@ -327,8 +364,11 @@ for b, m in bands_test.items():
     covered_mondrian[m] = (pm >= y_test[m]).all(1)
 
 abs_cal_err = np.abs(p_test_c - y_test).mean(1)             # per-record mean |p - y|, calibration proxy
-pred_bin = (p_test_c >= 0.5).astype(int)
-exact_correct = (pred_bin == y_test).all(1).astype(float)
+# "exact-match" meant three different things across the released code; the rule
+# is now named at every site. This one is the fixed, untuned 0.5 -- Table II's
+# column and Table VI -- NOT the conformal threshold NB13/NB14 used, and NOT
+# NB03's validation-tuned thresholds quoted in Table II's footnote.
+exact_correct = D.exact_match(p_test_c, y_test, D.FIXED_HALF).astype(float)
 n_labels = y_test.sum(1)
 
 D = pd.DataFrame({'age': age_test, 'set_mondrian': set_size_mondrian, 'set_global': set_size_global,
@@ -360,22 +400,52 @@ def trend_block(col, label):
     kw_h, kw_p = stats.kruskal(*groups)
     rho, rho_p = stats.spearmanr(a, y)
     jt = stats.jonckheereterpstra(*groups, alternative='increasing') if hasattr(stats, 'jonckheereterpstra') else None
-    m_raw = ols(y, [a / 10.0], ['age_per_decade'])
     covs = ['snr_db', 'wander_rms_mv', 'hf_rms_mv', 'flat_leads']
-    m_adj = ols(y, [a / 10.0] + [D[c].values for c in covs], ['age_per_decade'] + covs)
-    m_adj_lab = ols(y, [a / 10.0] + [D[c].values for c in covs] + [D.n_labels.values],
-                    ['age_per_decade'] + covs + ['n_labels'])
+
+    # PTB-XL codes every age above 89 as the sentinel 300. Section IV and
+    # Table VI state the slope with those 34 TEST records dropped, and the
+    # archived JSON this script asserts against was produced that way, so the
+    # `ols_*` keys use the drop convention and carry their own n.
+    #
+    # Keeping the sentinels is not a neutral alternative: it puts 34 points 210
+    # years from the next highest age, which flattens every slope by about 2.4x
+    # (Mondrian |S| +0.2106 -> +0.0789 per decade) and reverses the sign of the
+    # flat_leads covariate. That fit is reported beside it under
+    # `*_all_records`, never in its place, so the two can never be read as the
+    # before and after of a correction.
+    keep = a != TOPCODE_AGE
+
+    def fits(mask):
+        yy, aa = y[mask], a[mask]
+        raw = ols(yy, [aa / 10.0], ['age_per_decade'])
+        adj = ols(yy, [aa / 10.0] + [D[c].values[mask] for c in covs],
+                  ['age_per_decade'] + covs)
+        adj_lab = ols(yy, [aa / 10.0] + [D[c].values[mask] for c in covs]
+                      + [D.n_labels.values[mask]],
+                      ['age_per_decade'] + covs + ['n_labels'])
+        return dict(
+            n=int(mask.sum()),
+            ols_unadjusted=raw['age_per_decade'],
+            ols_adjusted_signal_quality=adj['age_per_decade'],
+            ols_adjusted_sq_and_label_count=adj_lab['age_per_decade'],
+            attenuation_pct_after_sq=float(100 * (1 - adj['age_per_decade']['beta'] /
+                                                  raw['age_per_decade']['beta'])),
+            covariate_terms={c: adj[c] for c in covs})
+
+    drop, allrec = fits(keep), fits(np.ones(len(y), dtype=bool))
     out = dict(metric=label, n=int(len(y)),
                kruskal_H=float(kw_h), kruskal_p=float(kw_p),
                spearman_rho_vs_age=float(rho), spearman_p=float(rho_p),
                band_means={b: float(np.mean(g)) for b, g in zip(BAND_NAMES, groups)},
                band_n={b: int(len(g)) for b, g in zip(BAND_NAMES, groups)},
-               ols_unadjusted=m_raw['age_per_decade'],
-               ols_adjusted_signal_quality=m_adj['age_per_decade'],
-               ols_adjusted_sq_and_label_count=m_adj_lab['age_per_decade'],
-               attenuation_pct_after_sq=float(100 * (1 - m_adj['age_per_decade']['beta'] /
-                                                     m_raw['age_per_decade']['beta'])),
-               covariate_terms={c: m_adj[c] for c in covs})
+               ols_convention='top-coded age dropped (manuscript Section IV / Table VI)',
+               n_ols=drop['n'], n_topcoded_excluded=int((~keep).sum()),
+               ols_unadjusted=drop['ols_unadjusted'],
+               ols_adjusted_signal_quality=drop['ols_adjusted_signal_quality'],
+               ols_adjusted_sq_and_label_count=drop['ols_adjusted_sq_and_label_count'],
+               attenuation_pct_after_sq=drop['attenuation_pct_after_sq'],
+               covariate_terms=drop['covariate_terms'],
+               all_records={k: v for k, v in allrec.items()})
     if jt is not None:
         out['jonckheere_p'] = float(jt.pvalue)
     return out
@@ -397,19 +467,42 @@ for c in ['snr_db', 'wander_rms_mv', 'hf_rms_mv', 'resid_rms_mv', 'flat_leads', 
                          band_means={b: float(D.loc[D.band == b, c].mean()) for b in BAND_NAMES})
 
 # band-level ECE trend, bootstrap slope on band midpoints
+# This script's own `calib_stats` has moved to analysis/lib/calibration.py, which
+# three copies of ECE now share. The copies disagreed on bin count -- 15 here,
+# 10 in NB10 -- and ECE is not invariant to that (<40 reads 0.0445 at 15 bins
+# and 0.0400 at 10), so the count travels with every value.
 def calib_stats(y_true, p, n_bins=M_BINS):
-    edges = np.linspace(0, 1, n_bins + 1)
-    idx = np.clip(np.digitize(p, edges, right=True) - 1, 0, n_bins - 1)
-    ece = 0.0
-    for b in range(n_bins):
-        m = idx == b
-        if not m.any():
-            continue
-        ece += m.sum() / len(p) * abs(y_true[m].mean() - p[m].mean())
-    return ece
+    return CAL.ece(y_true, p, n_bins)
+
 
 def macro_ece(mask, P):
-    return float(np.mean([calib_stats(y_test[mask, k], P[mask, k]) for k in range(NC)]))
+    return CAL.macro_ece(y_test[mask], P[mask], M_BINS).value
+
+
+# Resampling unit: PATIENTS, not records.
+#
+# This loop used to draw records with replacement inside each band. 228 of the
+# 1904 TEST patients contribute more than one ECG, so records are not
+# independent and a record-level bootstrap gives an interval that is too narrow.
+# Measured on the global set-size slope: width 0.0435 record-level against
+# 0.0485 patient-clustered, about 11% too narrow; for the band-ECE slope,
+# 0.0055 against 0.0059. No published conclusion changes -- both intervals
+# exclude zero comfortably -- but the clustered one is the correct estimator and
+# is what the independent re-run uses, so the two are now comparable.
+pid_test = df_test['patient_id'].values
+_band_patients = {}
+for _b, _m in bands_test.items():
+    _rows = np.flatnonzero(_m)
+    _uniq, _inv = np.unique(pid_test[_rows], return_inverse=True)
+    _band_patients[_b] = (_rows, _uniq, [np.flatnonzero(_inv == j) for j in range(len(_uniq))])
+
+
+def _resample_band(b, rng_):
+    """Indices for one bootstrap draw of band `b`, resampling whole patients."""
+    rows, uniq, groups = _band_patients[b]
+    pick = rng_.integers(0, len(uniq), len(uniq))
+    return rows[np.concatenate([groups[j] for j in pick])]
+
 
 rng = np.random.default_rng(SEED)
 N_BOOT = 1000
@@ -420,8 +513,7 @@ mids = np.array([BAND_MID[b] for b in BAND_NAMES])
 for _ in range(N_BOOT):
     ece_b, set_b = [], []
     for b, m in bands_test.items():
-        idx = np.where(m)[0]
-        samp = rng.choice(idx, size=len(idx), replace=True)
+        samp = _resample_band(b, rng)
         ece_b.append(float(np.mean([calib_stats(y_test[samp, k], p_test_c[samp, k]) for k in range(NC)])))
         set_b.append(float(set_size_mondrian[samp].mean()))
     slopes_ece.append(np.polyfit(mids, ece_b, 1)[0])
@@ -438,25 +530,121 @@ band_trend = dict(
     n_boot=N_BOOT)
 
 # ----------------------------------------------------------------------------- (C) calibration-resample stability
+#
+# WHAT THIS CHECK CAN AND CANNOT SHOW.
+#
+# The abstract claimed the age gradient "persists across 300 calibration
+# resamples". It cannot support that, because every draw called the same
+# defective quantile the check was meant to test -- so the gradient it found was
+# the defect's gradient, reproduced 300 times.
+#
+# It is NOT true that every draw hit the clip. This loop resamples each band's
+# RECORDS, so the number of positives in a cell varies from draw to draw and a
+# cell is degenerate only when it happens to draw fewer than
+# ceil(1/alpha) - 1 = 9. Measured over 20,000 draws: 59% per `<40` cell, 91% for
+# at least one of MI/STTC/HYP, 24% for all three. The recorded `<40` resample
+# mean of 1.3396 sits below the clip value of 1.4225, which is itself evidence
+# that not every draw clipped.
+#
+# Both rules now run on every draw and the degenerate-cell count is recorded, so
+# the output states the problem instead of hiding it. Resampling is by PATIENT,
+# for the reason given above the ECE bootstrap.
 N_CAL_BOOT = 300
+pid_cal = df_cal['patient_id'].values
+_cal_patients = {}
+for _b, _mc in bands_cal.items():
+    _rows = np.flatnonzero(_mc)
+    _uniq, _inv = np.unique(pid_cal[_rows], return_inverse=True)
+    _cal_patients[_b] = (_rows, _uniq, [np.flatnonzero(_inv == j) for j in range(len(_uniq))])
+
 stab = {b: [] for b in BAND_NAMES}
 stab_cov = {b: [] for b in BAND_NAMES}
-stab_slope = []
+stab_corrected = {b: [] for b in BAND_NAMES}
+stab_degenerate = {b: [] for b in BAND_NAMES}
+stab_slope, stab_slope_corrected = [], []
 for _ in range(N_CAL_BOOT):
-    sizes = {}
+    sizes, sizes_c = {}, {}
     for b, mc in bands_cal.items():
-        idx = np.where(mc)[0]
-        samp = rng.choice(idx, size=len(idx), replace=True)
-        thr = conformal_thresholds(p_cal_c[samp], y_cal[samp])
+        rows, uniq, groups = _cal_patients[b]
+        pick = rng.integers(0, len(uniq), len(uniq))
+        samp = rows[np.concatenate([groups[j] for j in pick])]
         mt = bands_test[b]
+
+        thr = conformal_thresholds_as_released(p_cal_c[samp], y_cal[samp])
         pred = (p_test_c[mt] >= thr).astype(int)
         s = float(pred.sum(1).mean())
         stab[b].append(s)
         stab_cov[b].append(float((pred >= y_test[mt]).all(1).mean()))
         sizes[b] = s
+
+        ts = C.per_class_thresholds(p_cal_c[samp], y_cal[samp], ALPHA, class_names=SUPER,
+                                    group=b)
+        pred_c = (p_test_c[mt] >= ts.thresholds).astype(int)
+        sizes_c[b] = float(pred_c.sum(1).mean())
+        stab_corrected[b].append(sizes_c[b])
+        stab_degenerate[b].append(len(ts.degenerate_classes))
+
     stab_slope.append(np.polyfit(mids, [sizes[b] for b in BAND_NAMES], 1)[0])
+    stab_slope_corrected.append(np.polyfit(mids, [sizes_c[b] for b in BAND_NAMES], 1)[0])
 stab_slope = np.array(stab_slope)
+stab_slope_corrected = np.array(stab_slope_corrected)
+
+# The same 300 draws again, resampling RECORDS instead of patients. The
+# clustered draw above is the correct estimator, but the number the manuscript
+# quotes (mean slope +0.218/decade, band means 1.34/2.31/2.22/2.66) came from
+# the record-level run, so it is recomputed here rather than dropped: a quoted
+# figure whose generating code no longer exists cannot be checked by a reader.
+rng_rec = np.random.default_rng(SEED)
+stab_rec = {b: [] for b in BAND_NAMES}
+stab_rec_cov = {b: [] for b in BAND_NAMES}
+stab_rec_slope = []
+for _ in range(N_CAL_BOOT):
+    sizes_r = {}
+    for b, mc in bands_cal.items():
+        rows = np.flatnonzero(mc)
+        samp = rng_rec.choice(rows, size=len(rows), replace=True)
+        mt = bands_test[b]
+        pred = (p_test_c[mt] >= conformal_thresholds_as_released(
+            p_cal_c[samp], y_cal[samp])).astype(int)
+        sizes_r[b] = float(pred.sum(1).mean())
+        stab_rec[b].append(sizes_r[b])
+        stab_rec_cov[b].append(float((pred >= y_test[mt]).all(1).mean()))
+    stab_rec_slope.append(np.polyfit(mids, [sizes_r[b] for b in BAND_NAMES], 1)[0])
+stab_rec_slope = np.array(stab_rec_slope)
+stability_record_level = dict(
+    n_cal_resamples=N_CAL_BOOT,
+    resampling_unit='records within band',
+    rule='conformal_thresholds_as_released (defective)',
+    set_size={b: dict(mean=float(np.mean(v)), sd=float(np.std(v)),
+                      pct=[float(np.percentile(v, 2.5)), float(np.percentile(v, 97.5))])
+              for b, v in stab_rec.items()},
+    coverage={b: dict(mean=float(np.mean(v)), sd=float(np.std(v)),
+                      pct=[float(np.percentile(v, 2.5)), float(np.percentile(v, 97.5))])
+              for b, v in stab_rec_cov.items()},
+    slope_per_decade=dict(mean=float(stab_rec_slope.mean() * 10),
+                          pct=[float(np.percentile(stab_rec_slope, 2.5) * 10),
+                               float(np.percentile(stab_rec_slope, 97.5) * 10)],
+                          frac_positive=float((stab_rec_slope > 0).mean())))
 stability = dict(n_cal_resamples=N_CAL_BOOT,
+                 resampling_unit='patients within band',
+                 rule='conformal_thresholds_as_released (defective); see *_corrected',
+                 cannot_support_persistence_claim=(
+                     'every draw reused the defective quantile, so the gradient found '
+                     'is the defect reproduced 300 times, not evidence of persistence'),
+                 min_n_for_finite_quantile=C.min_n_for_finite_quantile(ALPHA),
+                 set_size_corrected={b: dict(mean=float(np.mean(v)), sd=float(np.std(v)),
+                                             pct=[float(np.percentile(v, 2.5)),
+                                                  float(np.percentile(v, 97.5))])
+                                     for b, v in stab_corrected.items()},
+                 degenerate_cells_per_draw={
+                     b: dict(mean=float(np.mean(v)),
+                             pct_draws_with_any=float(np.mean(np.array(v) > 0)),
+                             max=int(np.max(v)))
+                     for b, v in stab_degenerate.items()},
+                 slope_per_decade_corrected=dict(
+                     mean=float(stab_slope_corrected.mean() * 10),
+                     pct=[float(np.percentile(stab_slope_corrected, 2.5) * 10),
+                          float(np.percentile(stab_slope_corrected, 97.5) * 10)]),
                  set_size={b: dict(mean=float(np.mean(v)), sd=float(np.std(v)),
                                    pct=[float(np.percentile(v, 2.5)), float(np.percentile(v, 97.5))])
                            for b, v in stab.items()},
@@ -577,6 +765,14 @@ result = dict(
     trend_tests=trends,
     band_level_trends=band_trend,
     calibration_resampling_stability=stability,
+    calibration_resampling_stability_record_level=stability_record_level,
+    calibration_resampling_stability_note=(
+        "'calibration_resampling_stability' resamples PATIENTS within each band "
+        "and is the correct estimator; 'calibration_resampling_stability_record_level' "
+        "resamples records and is the run the manuscript quotes (mean slope "
+        "+0.218/decade, band means 1.34/2.31/2.22/2.66). Both apply the released "
+        "(defective) quantile, so neither supports a persistence claim; the "
+        "corrected-rule figures are under *_corrected in the clustered block."),
     explanation_consistency_test=xai_test)
 
 with open(OUT_VAL / '11_confound_and_trend_tests.json', 'w') as f:
