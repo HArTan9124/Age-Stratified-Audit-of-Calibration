@@ -245,8 +245,19 @@ footer: "PhysioNet PTB-XL v1.0.3 Research Presentation"
 ## Slide 13: Master Metadata & Manifest Infrastructure
 
 ### 1. `MASTER_RESEARCH_METADATA.csv`
-* **Single Source of Truth:** $21,799\text{ rows} \times 26\text{ columns}$.
-* **Core Columns:** `ecg_id`, `patient_id`, `age`, `age_group`, `elderly_65_plus`, `sex`, `strat_fold`, `split`, `NORM`, `MI`, `STTC`, `CD`, `HYP`, `signal_valid`.
+* **Single Source of Truth:** $21,799\text{ rows} \times 13\text{ columns}$.
+* **Columns (all of them):** `ecg_id` (the index), `patient_id`, `age`, `sex`,
+  `strat_fold`, `filename_lr`, `filename_hr`, `split`, `is_NORM`, `is_MI`,
+  `is_STTC`, `is_CD`, `is_HYP`.
+* Trimmed on 2026-12-11 from the 42 columns previously carried over from
+  PTB-XL's `ptbxl_database.csv`. The 29 dropped columns (free-text reports,
+  nurse/site/device identifiers, signal-quality annotation strings, derived
+  convenience columns such as `bmi`, `sex_label`, `research_age_group` and
+  `elderly_65_plus`) were read by no script or notebook in this repository;
+  every column any of them reads is kept. The full PTB-XL metadata remains
+  available upstream and in `ptbxl_100hz_metadata.csv`. Verified by re-running
+  `analysis/11` and `analysis/15` against the trimmed file: both reproduce
+  their archived JSON.
 
 ### 2. `dataset_manifest.json`
 * Machine-readable reproducibility manifest documenting sampling frequency ($100\text{ Hz}$), filter parameters, target vectors, split counts, and SHA identifiers.
