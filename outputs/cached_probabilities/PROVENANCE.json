@@ -1,0 +1,1945 @@
+{
+  "purpose": "Per-member sigmoid probabilities and logits for VALIDATION, CONFORMAL_CALIBRATION and TEST, for the submitted run (seed 42) and the NB13/NB14 reseeded runs (seeds 1, 7, 13). Exported so the corrected conformal module can be re-run against the arrays that produced the submitted numbers.",
+  "generated_utc": "2026-12-11T05:18:49Z",
+  "repository": {
+    "git_commit": "6a99680c696a798533a052fd61930adade0365e6",
+    "git_status_short": "M .gitignore",
+    "note": "Nothing in the repository was modified to produce this export."
+  },
+  "environment": {
+    "python": "3.14.4",
+    "platform": "Linux-7.0.0-48-generic-x86_64-with-glibc2.43",
+    "numpy": "2.5.4",
+    "torch": "2.14.1+cpu",
+    "scipy": "1.18.1",
+    "sklearn": "1.9.1",
+    "pandas": "3.0.6",
+    "torch_threads": 4
+  },
+  "splits": {
+    "val": {
+      "name": "VALIDATION",
+      "n": 1080,
+      "ecg_id_first": 8,
+      "ecg_id_last": 21831,
+      "ecg_id_sha256": "5c67014f11b12d7a607773eee463c7ffddf741c644514e23eebf3207bddfde03",
+      "y_sha256": "f2a824fdf8ecfff9ae7c3b56d184eb92c2951e7a67286f2148ff0e401318c39b",
+      "positives_per_class": {
+        "NORM": 465,
+        "MI": 259,
+        "STTC": 263,
+        "CD": 245,
+        "HYP": 142
+      }
+    },
+    "cal": {
+      "name": "CONFORMAL_CALIBRATION",
+      "n": 1103,
+      "ecg_id_first": 10,
+      "ecg_id_last": 21837,
+      "ecg_id_sha256": "e00adca1cfd9f3f49510543c6ec679b0ec63aaae9789d22b6d719321a149d250",
+      "y_sha256": "7ca45a6beed69e4ed2e1c9569645f32948a9f2fb7a1043139f5ed2eed97dd23a",
+      "positives_per_class": {
+        "NORM": 490,
+        "MI": 281,
+        "STTC": 265,
+        "CD": 250,
+        "HYP": 126
+      }
+    },
+    "test": {
+      "name": "TEST",
+      "n": 2198,
+      "ecg_id_first": 9,
+      "ecg_id_last": 21826,
+      "ecg_id_sha256": "c51b258d0f42da98273f5bd6544ff5468a8b6917d314d03fab4b87216f74ba29",
+      "y_sha256": "15a5a9278eef876c1a8d6debadfc57426be96f3599b9613510aae95bee70f46a",
+      "positives_per_class": {
+        "NORM": 963,
+        "MI": 550,
+        "STTC": 521,
+        "CD": 496,
+        "HYP": 262
+      }
+    }
+  },
+  "row_order": "Array row i corresponds to split_index.npz ecg_id_<split>[i], which is the order of MASTER_RESEARCH_METADATA.csv filtered to that split with the index reset. Verified at export time: the .npy label arrays equal the metadata label columns elementwise for all three splits.",
+  "checkpoint_matrix": {
+    "note": "NB14 does not train its own anchor: it reuses NB13 13_seed{S}_InceptionTime1D. NB13 pairs each reseeded anchor with the SEED-42 DualBranch and ResNet checkpoints, so the NB13 row is reconstructible from this export without extra files.",
+    "rows": [
+      {
+        "seed": 42,
+        "member": "DualBranchECGNet",
+        "file": "ensemble_DualBranchECGNet_best.pth",
+        "sha256": "da048ca5da57bc986e1ff05614c0ea2f40eb36cf16b51038d63f73873eee909c",
+        "size_bytes": 2322961
+      },
+      {
+        "seed": 42,
+        "member": "InceptionTime1D",
+        "file": "05_optimized_InceptionTime1D_best.pth",
+        "sha256": "88d9f3b9c14433e99cf05c1cc905d092d8d73dd3d2eba8630ef950f2444a1685",
+        "size_bytes": 1225925
+      },
+      {
+        "seed": 42,
+        "member": "ResNet1D101",
+        "file": "ensemble_ResNet1D101_best.pth",
+        "sha256": "ce6126a6832f957e9b1b29ba61859eb8e3aa2396bf0add57f08655c40330309e",
+        "size_bytes": 152302155
+      },
+      {
+        "seed": 1,
+        "member": "DualBranchECGNet",
+        "file": "14_seed1_DualBranchECGNet_best.pth",
+        "sha256": "bca8b2dcaae62f016dbfc9e82a6680dc2cbc3f638280c570c14af7243513b6e4",
+        "size_bytes": 2321105
+      },
+      {
+        "seed": 1,
+        "member": "InceptionTime1D",
+        "file": "13_seed1_InceptionTime1D_best.pth",
+        "sha256": "ed41de3bc095a1e2ee77edf9cd3971159e9b5b2a0c784d7babe89643424c09ae",
+        "size_bytes": 1224005
+      },
+      {
+        "seed": 1,
+        "member": "ResNet1D101",
+        "file": "14_seed1_ResNet1D101_best.pth",
+        "sha256": "8cdfa226d3952cdf207d3f3a6ecf564afad4f0eeb197c3769b4a3b25c6413cd2",
+        "size_bytes": 152293387
+      },
+      {
+        "seed": 7,
+        "member": "DualBranchECGNet",
+        "file": "14_seed7_DualBranchECGNet_best.pth",
+        "sha256": "d09ed206fff92b41aec22d447634f07c6a1d3dc4dd7427e151ed8aca61ccdaa7",
+        "size_bytes": 2321105
+      },
+      {
+        "seed": 7,
+        "member": "InceptionTime1D",
+        "file": "13_seed7_InceptionTime1D_best.pth",
+        "sha256": "a9799917f0ddc8afc888b0f35f847ee5104fdfd4bb57c7b61fd2b8d76821932f",
+        "size_bytes": 1224005
+      },
+      {
+        "seed": 7,
+        "member": "ResNet1D101",
+        "file": "14_seed7_ResNet1D101_best.pth",
+        "sha256": "a5f157ecffe2828088326073447b17d2756ff0a025b4b2cf4964f7cf9dca5089",
+        "size_bytes": 152293387
+      },
+      {
+        "seed": 13,
+        "member": "DualBranchECGNet",
+        "file": "14_seed13_DualBranchECGNet_best.pth",
+        "sha256": "025d43229bb8148c1337a7db7e91186135b0e40645bc81d203d8bbb8a3d580e4",
+        "size_bytes": 2321180
+      },
+      {
+        "seed": 13,
+        "member": "InceptionTime1D",
+        "file": "13_seed13_InceptionTime1D_best.pth",
+        "sha256": "b258720ba7206346759435b3164130032e076abeb2afe802644f0b19bc37592f",
+        "size_bytes": 1224053
+      },
+      {
+        "seed": 13,
+        "member": "ResNet1D101",
+        "file": "14_seed13_ResNet1D101_best.pth",
+        "sha256": "1ddbc5334e9df653e047f0a09c83fe5b3d474309ab7fe89ea932e96988f06de0",
+        "size_bytes": 152293803
+      }
+    ]
+  },
+  "conformal_cell_counts_alpha_0_10": {
+    "note": "Positive calibration counts per (age band, class). A finite split-conformal quantile at alpha=0.10 requires ceil((n+1)*0.9) <= n, i.e. n >= 9. Cells below that have an INFINITE valid quantile; the released code clipped it to max(s).",
+    "min_n_for_finite_quantile": 9,
+    "counts": {
+      "<40": {
+        "NORM": 116,
+        "MI": 8,
+        "STTC": 8,
+        "CD": 17,
+        "HYP": 8
+      },
+      "40-65": {
+        "NORM": 252,
+        "MI": 90,
+        "STTC": 92,
+        "CD": 56,
+        "HYP": 44
+      },
+      "65-80": {
+        "NORM": 113,
+        "MI": 119,
+        "STTC": 108,
+        "CD": 103,
+        "HYP": 47
+      },
+      "80+": {
+        "NORM": 9,
+        "MI": 64,
+        "STTC": 57,
+        "CD": 74,
+        "HYP": 27
+      }
+    },
+    "degenerate_cells": {
+      "<40": [
+        "MI",
+        "STTC",
+        "HYP"
+      ],
+      "40-65": [],
+      "65-80": [],
+      "80+": []
+    }
+  },
+  "reproduction_receipt": {
+    "pipeline": "AS SUBMITTED, clipping defect included, computed from the exported arrays. Its only purpose is to prove these are the submitted arrays. The corrected analysis must NOT reuse conformal_thresholds_AS_SUBMITTED.",
+    "tolerances": {
+      "set_size_global": {
+        "tolerance": 0.0,
+        "reason": "Reported in the paper (Table IV). Must agree bit-exactly."
+      },
+      "set_size_mondrian": {
+        "tolerance": 0.0,
+        "reason": "Reported in the paper (Table IV). Must agree bit-exactly."
+      },
+      "ensemble_weights": {
+        "tolerance": 0.0,
+        "reason": "Reported in the paper (Section IV). Must agree bit-exactly."
+      },
+      "macro_auc_test_ensemble": {
+        "tolerance": 0.0,
+        "reason": "Reported in the paper (abstract, Table I). Must agree bit-exactly."
+      },
+      "temperature": {
+        "tolerance": 1e-06,
+        "reason": "scipy minimize_scalar(bounded) convergence. analysis/11 and analysis/13 differ from each other at ~1e-8 on the same inputs, so this is solver noise, not a data difference. Harmless by construction: a per-class temperature is strictly monotone, so the conformal order statistics cannot move -- which the bit-exact set sizes in this same receipt confirm empirically."
+      },
+      "global_thr": {
+        "tolerance": 0.001,
+        "reason": "analysis/11 line 256 writes round(float(thr), 3) into its JSON, so the stored values carry only 3 decimals and cannot be matched more tightly than that. analysis/13 and analysis/14 store full precision and do match bit-exactly."
+      }
+    },
+    "key_aliases": {
+      "weights": "ensemble_weights",
+      "macro_auc_test": "macro_auc_test_ensemble"
+    },
+    "default_tolerance": 1e-09,
+    "receipts": {
+      "seed42_submitted": {
+        "computed": {
+          "ensemble_weights": {
+            "DualBranchECGNet": 0.3273078434243983,
+            "InceptionTime1D": 0.3372112548899102,
+            "ResNet1D101": 0.3354809016856915
+          },
+          "temperature": {
+            "NORM": 1.2868995573340065,
+            "MI": 0.935225450484653,
+            "STTC": 1.0967762344186922,
+            "CD": 0.8522534391785668,
+            "HYP": 0.7897206897241501
+          },
+          "macro_auc_test_ensemble": 0.9244914506994929,
+          "global_thr": {
+            "NORM": 0.6083136966465442,
+            "MI": 0.254383038535434,
+            "STTC": 0.3705108377603461,
+            "CD": 0.2950378369899116,
+            "HYP": 0.13439241545588976
+          },
+          "set_size_global": {
+            "<40": 1.3204225352112675,
+            "40-65": 1.6905311778290992,
+            "65-80": 2.1737288135593222,
+            "80+": 2.7294117647058824
+          },
+          "set_size_mondrian": {
+            "<40": 1.4225352112676057,
+            "40-65": 2.443418013856813,
+            "65-80": 2.2711864406779663,
+            "80+": 2.976470588235294
+          }
+        },
+        "vs_nb13_json": {
+          "n_compared": 14,
+          "n_bit_exact": 14,
+          "max_abs_diff": 0.0,
+          "max_abs_diff_at": null,
+          "failed_keys": [],
+          "passed": true,
+          "not_in_json": [
+            "set_size_global.40-65",
+            "set_size_global.65-80",
+            "set_size_global.80+",
+            "set_size_global.<40",
+            "set_size_mondrian.40-65",
+            "set_size_mondrian.65-80",
+            "set_size_mondrian.80+",
+            "set_size_mondrian.<40"
+          ],
+          "not_in_receipt": [
+            "exact_match.band_means.40-65",
+            "exact_match.band_means.65-80",
+            "exact_match.band_means.80+",
+            "exact_match.band_means.<40",
+            "exact_match.monotone",
+            "exact_match.slope_per_decade",
+            "exact_match.spearman_p",
+            "exact_match.spearman_rho_vs_age",
+            "macro_auc_cal_anchor",
+            "macro_auc_test_anchor",
+            "retrained",
+            "set_size_global.band_means.40-65",
+            "set_size_global.band_means.65-80",
+            "set_size_global.band_means.80+",
+            "set_size_global.band_means.<40",
+            "set_size_global.monotone",
+            "set_size_global.slope_per_decade",
+            "set_size_global.spearman_p",
+            "set_size_global.spearman_rho_vs_age",
+            "set_size_mondrian.band_means.40-65",
+            "set_size_mondrian.band_means.65-80",
+            "set_size_mondrian.band_means.80+",
+            "set_size_mondrian.band_means.<40",
+            "set_size_mondrian.monotone",
+            "set_size_mondrian.slope_per_decade",
+            "set_size_mondrian.spearman_p",
+            "set_size_mondrian.spearman_rho_vs_age"
+          ],
+          "per_key": {
+            "ensemble_weights.DualBranchECGNet": {
+              "export": 0.3273078434243983,
+              "json": 0.3273078434243983,
+              "abs_diff": 0.0,
+              "tolerance": 0.0,
+              "passed": true
+            },
+            "ensemble_weights.InceptionTime1D": {
+              "export": 0.3372112548899102,
+              "json": 0.3372112548899102,
+              "abs_diff": 0.0,
+              "tolerance": 0.0,
+              "passed": true
+            },
+            "ensemble_weights.ResNet1D101": {
+              "export": 0.3354809016856915,
+              "json": 0.3354809016856915,
+              "abs_diff": 0.0,
+              "tolerance": 0.0,
+              "passed": true
+            },
+            "global_thr.CD": {
+              "export": 0.2950378369899116,
+              "json": 0.2950378369899116,
+              "abs_diff": 0.0,
+              "tolerance": 0.001,
+              "passed": true
+            },
+            "global_thr.HYP": {
+              "export": 0.13439241545588976,
+              "json": 0.13439241545588976,
+              "abs_diff": 0.0,
+              "tolerance": 0.001,
+              "passed": true
+            },
+            "global_thr.MI": {
+              "export": 0.254383038535434,
+              "json": 0.254383038535434,
+              "abs_diff": 0.0,
+              "tolerance": 0.001,
+              "passed": true
+            },
+            "global_thr.NORM": {
+              "export": 0.6083136966465442,
+              "json": 0.6083136966465442,
+              "abs_diff": 0.0,
+              "tolerance": 0.001,
+              "passed": true
+            },
+            "global_thr.STTC": {
+              "export": 0.3705108377603461,
+              "json": 0.3705108377603461,
+              "abs_diff": 0.0,
+              "tolerance": 0.001,
+              "passed": true
+            },
+            "macro_auc_test_ensemble": {
+              "export": 0.9244914506994929,
+              "json": 0.9244914506994929,
+              "abs_diff": 0.0,
+              "tolerance": 0.0,
+              "passed": true
+            },
+            "temperature.CD": {
+              "export": 0.8522534391785668,
+              "json": 0.8522534391785668,
+              "abs_diff": 0.0,
+              "tolerance": 1e-06,
+              "passed": true
+            },
+            "temperature.HYP": {
+              "export": 0.7897206897241501,
+              "json": 0.7897206897241501,
+              "abs_diff": 0.0,
+              "tolerance": 1e-06,
+              "passed": true
+            },
+            "temperature.MI": {
+              "export": 0.935225450484653,
+              "json": 0.935225450484653,
+              "abs_diff": 0.0,
+              "tolerance": 1e-06,
+              "passed": true
+            },
+            "temperature.NORM": {
+              "export": 1.2868995573340065,
+              "json": 1.2868995573340065,
+              "abs_diff": 0.0,
+              "tolerance": 1e-06,
+              "passed": true
+            },
+            "temperature.STTC": {
+              "export": 1.0967762344186922,
+              "json": 1.0967762344186922,
+              "abs_diff": 0.0,
+              "tolerance": 1e-06,
+              "passed": true
+            }
+          }
+        },
+        "vs_nb14_json": {
+          "n_compared": 14,
+          "n_bit_exact": 14,
+          "max_abs_diff": 0.0,
+          "max_abs_diff_at": null,
+          "failed_keys": [],
+          "passed": true,
+          "not_in_json": [
+            "set_size_global.40-65",
+            "set_size_global.65-80",
+            "set_size_global.80+",
+            "set_size_global.<40",
+            "set_size_mondrian.40-65",
+            "set_size_mondrian.65-80",
+            "set_size_mondrian.80+",
+            "set_size_mondrian.<40"
+          ],
+          "not_in_receipt": [
+            "exact_match.band_means.40-65",
+            "exact_match.band_means.65-80",
+            "exact_match.band_means.80+",
+            "exact_match.band_means.<40",
+            "exact_match.monotone",
+            "exact_match.slope_per_decade",
+            "exact_match.spearman_p",
+            "exact_match.spearman_rho_vs_age",
+            "macro_auc_cal_anchor",
+            "macro_auc_test_anchor",
+            "member_macro_auc_cal.DualBranchECGNet",
+            "member_macro_auc_cal.InceptionTime1D",
+            "member_macro_auc_cal.ResNet1D101",
+            "member_macro_auc_test.DualBranchECGNet",
+            "member_macro_auc_test.InceptionTime1D",
+            "member_macro_auc_test.ResNet1D101",
+            "set_size_global.band_means.40-65",
+            "set_size_global.band_means.65-80",
+            "set_size_global.band_means.80+",
+            "set_size_global.band_means.<40",
+            "set_size_global.monotone",
+            "set_size_global.slope_per_decade",
+            "set_size_global.spearman_p",
+            "set_size_global.spearman_rho_vs_age",
+            "set_size_mondrian.band_means.40-65",
+            "set_size_mondrian.band_means.65-80",
+            "set_size_mondrian.band_means.80+",
+            "set_size_mondrian.band_means.<40",
+            "set_size_mondrian.monotone",
+            "set_size_mondrian.slope_per_decade",
+            "set_size_mondrian.spearman_p",
+            "set_size_mondrian.spearman_rho_vs_age"
+          ],
+          "per_key": {
+            "ensemble_weights.DualBranchECGNet": {
+              "export": 0.3273078434243983,
+              "json": 0.3273078434243983,
+              "abs_diff": 0.0,
+              "tolerance": 0.0,
+              "passed": true
+            },
+            "ensemble_weights.InceptionTime1D": {
+              "export": 0.3372112548899102,
+              "json": 0.3372112548899102,
+              "abs_diff": 0.0,
+              "tolerance": 0.0,
+              "passed": true
+            },
+            "ensemble_weights.ResNet1D101": {
+              "export": 0.3354809016856915,
+              "json": 0.3354809016856915,
+              "abs_diff": 0.0,
+              "tolerance": 0.0,
+              "passed": true
+            },
+            "global_thr.CD": {
+              "export": 0.2950378369899116,
+              "json": 0.2950378369899116,
+              "abs_diff": 0.0,
+              "tolerance": 0.001,
+              "passed": true
+            },
+            "global_thr.HYP": {
+              "export": 0.13439241545588976,
+              "json": 0.13439241545588976,
+              "abs_diff": 0.0,
+              "tolerance": 0.001,
+              "passed": true
+            },
+            "global_thr.MI": {
+              "export": 0.254383038535434,
+              "json": 0.254383038535434,
+              "abs_diff": 0.0,
+              "tolerance": 0.001,
+              "passed": true
+            },
+            "global_thr.NORM": {
+              "export": 0.6083136966465442,
+              "json": 0.6083136966465442,
+              "abs_diff": 0.0,
+              "tolerance": 0.001,
+              "passed": true
+            },
+            "global_thr.STTC": {
+              "export": 0.3705108377603461,
+              "json": 0.3705108377603461,
+              "abs_diff": 0.0,
+              "tolerance": 0.001,
+              "passed": true
+            },
+            "macro_auc_test_ensemble": {
+              "export": 0.9244914506994929,
+              "json": 0.9244914506994929,
+              "abs_diff": 0.0,
+              "tolerance": 0.0,
+              "passed": true
+            },
+            "temperature.CD": {
+              "export": 0.8522534391785668,
+              "json": 0.8522534391785668,
+              "abs_diff": 0.0,
+              "tolerance": 1e-06,
+              "passed": true
+            },
+            "temperature.HYP": {
+              "export": 0.7897206897241501,
+              "json": 0.7897206897241501,
+              "abs_diff": 0.0,
+              "tolerance": 1e-06,
+              "passed": true
+            },
+            "temperature.MI": {
+              "export": 0.935225450484653,
+              "json": 0.935225450484653,
+              "abs_diff": 0.0,
+              "tolerance": 1e-06,
+              "passed": true
+            },
+            "temperature.NORM": {
+              "export": 1.2868995573340065,
+              "json": 1.2868995573340065,
+              "abs_diff": 0.0,
+              "tolerance": 1e-06,
+              "passed": true
+            },
+            "temperature.STTC": {
+              "export": 1.0967762344186922,
+              "json": 1.0967762344186922,
+              "abs_diff": 0.0,
+              "tolerance": 1e-06,
+              "passed": true
+            }
+          }
+        },
+        "vs_nb11_reproduction_check": {
+          "n_compared": 22,
+          "n_bit_exact": 12,
+          "max_abs_diff": 0.0004891622396538953,
+          "max_abs_diff_at": "global_thr.STTC",
+          "failed_keys": [],
+          "passed": true,
+          "not_in_json": [],
+          "not_in_receipt": [
+            "matches_closeout"
+          ],
+          "per_key": {
+            "ensemble_weights.DualBranchECGNet": {
+              "export": 0.3273078434243983,
+              "json": 0.3273078434243983,
+              "abs_diff": 0.0,
+              "tolerance": 0.0,
+              "passed": true
+            },
+            "ensemble_weights.InceptionTime1D": {
+              "export": 0.3372112548899102,
+              "json": 0.3372112548899102,
+              "abs_diff": 0.0,
+              "tolerance": 0.0,
+              "passed": true
+            },
+            "ensemble_weights.ResNet1D101": {
+              "export": 0.3354809016856915,
+              "json": 0.3354809016856915,
+              "abs_diff": 0.0,
+              "tolerance": 0.0,
+              "passed": true
+            },
+            "global_thr.CD": {
+              "export": 0.2950378369899116,
+              "json": 0.295,
+              "abs_diff": 3.783698991161044e-05,
+              "tolerance": 0.001,
+              "passed": true
+            },
+            "global_thr.HYP": {
+              "export": 0.13439241545588976,
+              "json": 0.134,
+              "abs_diff": 0.0003924154558897497,
+              "tolerance": 0.001,
+              "passed": true
+            },
+            "global_thr.MI": {
+              "export": 0.254383038535434,
+              "json": 0.254,
+              "abs_diff": 0.00038303853543397715,
+              "tolerance": 0.001,
+              "passed": true
+            },
+            "global_thr.NORM": {
+              "export": 0.6083136966465442,
+              "json": 0.608,
+              "abs_diff": 0.000313696646544237,
+              "tolerance": 0.001,
+              "passed": true
+            },
+            "global_thr.STTC": {
+              "export": 0.3705108377603461,
+              "json": 0.371,
+              "abs_diff": 0.0004891622396538953,
+              "tolerance": 0.001,
+              "passed": true
+            },
+            "macro_auc_test_ensemble": {
+              "export": 0.9244914506994929,
+              "json": 0.9244914506994929,
+              "abs_diff": 0.0,
+              "tolerance": 0.0,
+              "passed": true
+            },
+            "set_size_global.40-65": {
+              "export": 1.6905311778290992,
+              "json": 1.6905311778290992,
+              "abs_diff": 0.0,
+              "tolerance": 0.0,
+              "passed": true
+            },
+            "set_size_global.65-80": {
+              "export": 2.1737288135593222,
+              "json": 2.1737288135593222,
+              "abs_diff": 0.0,
+              "tolerance": 0.0,
+              "passed": true
+            },
+            "set_size_global.80+": {
+              "export": 2.7294117647058824,
+              "json": 2.7294117647058824,
+              "abs_diff": 0.0,
+              "tolerance": 0.0,
+              "passed": true
+            },
+            "set_size_global.<40": {
+              "export": 1.3204225352112675,
+              "json": 1.3204225352112675,
+              "abs_diff": 0.0,
+              "tolerance": 0.0,
+              "passed": true
+            },
+            "set_size_mondrian.40-65": {
+              "export": 2.443418013856813,
+              "json": 2.443418013856813,
+              "abs_diff": 0.0,
+              "tolerance": 0.0,
+              "passed": true
+            },
+            "set_size_mondrian.65-80": {
+              "export": 2.2711864406779663,
+              "json": 2.2711864406779663,
+              "abs_diff": 0.0,
+              "tolerance": 0.0,
+              "passed": true
+            },
+            "set_size_mondrian.80+": {
+              "export": 2.976470588235294,
+              "json": 2.976470588235294,
+              "abs_diff": 0.0,
+              "tolerance": 0.0,
+              "passed": true
+            },
+            "set_size_mondrian.<40": {
+              "export": 1.4225352112676057,
+              "json": 1.4225352112676057,
+              "abs_diff": 0.0,
+              "tolerance": 0.0,
+              "passed": true
+            },
+            "temperature.CD": {
+              "export": 0.8522534391785668,
+              "json": 0.8522534449098403,
+              "abs_diff": 5.7312735668446635e-09,
+              "tolerance": 1e-06,
+              "passed": true
+            },
+            "temperature.HYP": {
+              "export": 0.7897206897241501,
+              "json": 0.7897206908222374,
+              "abs_diff": 1.0980872877652814e-09,
+              "tolerance": 1e-06,
+              "passed": true
+            },
+            "temperature.MI": {
+              "export": 0.935225450484653,
+              "json": 0.9352254487563775,
+              "abs_diff": 1.7282755226943891e-09,
+              "tolerance": 1e-06,
+              "passed": true
+            },
+            "temperature.NORM": {
+              "export": 1.2868995573340065,
+              "json": 1.286899567352155,
+              "abs_diff": 1.0018148532964233e-08,
+              "tolerance": 1e-06,
+              "passed": true
+            },
+            "temperature.STTC": {
+              "export": 1.0967762344186922,
+              "json": 1.0967762340448508,
+              "abs_diff": 3.738414022791403e-10,
+              "tolerance": 1e-06,
+              "passed": true
+            }
+          }
+        }
+      },
+      "seed01_nb14_all_three_reseeded": {
+        "computed": {
+          "ensemble_weights": {
+            "DualBranchECGNet": 0.32598195814611997,
+            "InceptionTime1D": 0.3376026170248747,
+            "ResNet1D101": 0.3364154248290054
+          },
+          "temperature": {
+            "NORM": 1.2223786072927376,
+            "MI": 0.8861433953397894,
+            "STTC": 0.9858388268513913,
+            "CD": 0.844295330843798,
+            "HYP": 0.7973550960761102
+          },
+          "macro_auc_test_ensemble": 0.9240400872413037,
+          "global_thr": {
+            "NORM": 0.5748814703771219,
+            "MI": 0.34076026051248576,
+            "STTC": 0.31414066407684604,
+            "CD": 0.27007764738874007,
+            "HYP": 0.11511892671029333
+          },
+          "set_size_global": {
+            "<40": 1.3380281690140845,
+            "40-65": 1.71824480369515,
+            "65-80": 2.214689265536723,
+            "80+": 2.764705882352941
+          },
+          "set_size_mondrian": {
+            "<40": 1.3838028169014085,
+            "40-65": 2.3602771362586603,
+            "65-80": 2.225988700564972,
+            "80+": 3.0794117647058825
+          }
+        },
+        "vs_nb14_json": {
+          "n_compared": 14,
+          "n_bit_exact": 14,
+          "max_abs_diff": 0.0,
+          "max_abs_diff_at": null,
+          "failed_keys": [],
+          "passed": true,
+          "not_in_json": [
+            "set_size_global.40-65",
+            "set_size_global.65-80",
+            "set_size_global.80+",
+            "set_size_global.<40",
+            "set_size_mondrian.40-65",
+            "set_size_mondrian.65-80",
+            "set_size_mondrian.80+",
+            "set_size_mondrian.<40"
+          ],
+          "not_in_receipt": [
+            "exact_match.band_means.40-65",
+            "exact_match.band_means.65-80",
+            "exact_match.band_means.80+",
+            "exact_match.band_means.<40",
+            "exact_match.monotone",
+            "exact_match.slope_per_decade",
+            "exact_match.spearman_p",
+            "exact_match.spearman_rho_vs_age",
+            "macro_auc_cal_anchor",
+            "macro_auc_test_anchor",
+            "member_macro_auc_cal.DualBranchECGNet",
+            "member_macro_auc_cal.InceptionTime1D",
+            "member_macro_auc_cal.ResNet1D101",
+            "member_macro_auc_test.DualBranchECGNet",
+            "member_macro_auc_test.InceptionTime1D",
+            "member_macro_auc_test.ResNet1D101",
+            "set_size_global.band_means.40-65",
+            "set_size_global.band_means.65-80",
+            "set_size_global.band_means.80+",
+            "set_size_global.band_means.<40",
+            "set_size_global.monotone",
+            "set_size_global.slope_per_decade",
+            "set_size_global.spearman_p",
+            "set_size_global.spearman_rho_vs_age",
+            "set_size_mondrian.band_means.40-65",
+            "set_size_mondrian.band_means.65-80",
+            "set_size_mondrian.band_means.80+",
+            "set_size_mondrian.band_means.<40",
+            "set_size_mondrian.monotone",
+            "set_size_mondrian.slope_per_decade",
+            "set_size_mondrian.spearman_p",
+            "set_size_mondrian.spearman_rho_vs_age",
+            "training.DualBranchECGNet.best_epoch",
+            "training.DualBranchECGNet.best_val_macro_auc",
+            "training.DualBranchECGNet.epochs_run",
+            "training.DualBranchECGNet.minutes",
+            "training.DualBranchECGNet.resumed",
+            "training.ResNet1D101.best_epoch",
+            "training.ResNet1D101.best_val_macro_auc",
+            "training.ResNet1D101.epochs_run",
+            "training.ResNet1D101.minutes",
+            "training.ResNet1D101.resumed"
+          ],
+          "per_key": {
+            "ensemble_weights.DualBranchECGNet": {
+              "export": 0.32598195814611997,
+              "json": 0.32598195814611997,
+              "abs_diff": 0.0,
+              "tolerance": 0.0,
+              "passed": true
+            },
+            "ensemble_weights.InceptionTime1D": {
+              "export": 0.3376026170248747,
+              "json": 0.3376026170248747,
+              "abs_diff": 0.0,
+              "tolerance": 0.0,
+              "passed": true
+            },
+            "ensemble_weights.ResNet1D101": {
+              "export": 0.3364154248290054,
+              "json": 0.3364154248290054,
+              "abs_diff": 0.0,
+              "tolerance": 0.0,
+              "passed": true
+            },
+            "global_thr.CD": {
+              "export": 0.27007764738874007,
+              "json": 0.27007764738874007,
+              "abs_diff": 0.0,
+              "tolerance": 0.001,
+              "passed": true
+            },
+            "global_thr.HYP": {
+              "export": 0.11511892671029333,
+              "json": 0.11511892671029333,
+              "abs_diff": 0.0,
+              "tolerance": 0.001,
+              "passed": true
+            },
+            "global_thr.MI": {
+              "export": 0.34076026051248576,
+              "json": 0.34076026051248576,
+              "abs_diff": 0.0,
+              "tolerance": 0.001,
+              "passed": true
+            },
+            "global_thr.NORM": {
+              "export": 0.5748814703771219,
+              "json": 0.5748814703771219,
+              "abs_diff": 0.0,
+              "tolerance": 0.001,
+              "passed": true
+            },
+            "global_thr.STTC": {
+              "export": 0.31414066407684604,
+              "json": 0.31414066407684604,
+              "abs_diff": 0.0,
+              "tolerance": 0.001,
+              "passed": true
+            },
+            "macro_auc_test_ensemble": {
+              "export": 0.9240400872413037,
+              "json": 0.9240400872413037,
+              "abs_diff": 0.0,
+              "tolerance": 0.0,
+              "passed": true
+            },
+            "temperature.CD": {
+              "export": 0.844295330843798,
+              "json": 0.844295330843798,
+              "abs_diff": 0.0,
+              "tolerance": 1e-06,
+              "passed": true
+            },
+            "temperature.HYP": {
+              "export": 0.7973550960761102,
+              "json": 0.7973550960761102,
+              "abs_diff": 0.0,
+              "tolerance": 1e-06,
+              "passed": true
+            },
+            "temperature.MI": {
+              "export": 0.8861433953397894,
+              "json": 0.8861433953397894,
+              "abs_diff": 0.0,
+              "tolerance": 1e-06,
+              "passed": true
+            },
+            "temperature.NORM": {
+              "export": 1.2223786072927376,
+              "json": 1.2223786072927376,
+              "abs_diff": 0.0,
+              "tolerance": 1e-06,
+              "passed": true
+            },
+            "temperature.STTC": {
+              "export": 0.9858388268513913,
+              "json": 0.9858388268513913,
+              "abs_diff": 0.0,
+              "tolerance": 1e-06,
+              "passed": true
+            }
+          }
+        }
+      },
+      "seed01_nb13_anchor_only_reseeded": {
+        "computed": {
+          "ensemble_weights": {
+            "DualBranchECGNet": 0.327348308737552,
+            "InceptionTime1D": 0.3371293138223054,
+            "ResNet1D101": 0.3355223774401426
+          },
+          "temperature": {
+            "NORM": 1.2370781394895776,
+            "MI": 0.9501575127537291,
+            "STTC": 0.9901568687698632,
+            "CD": 0.810190199075994,
+            "HYP": 0.7966475362684402
+          },
+          "macro_auc_test_ensemble": 0.9237288763894433,
+          "global_thr": {
+            "NORM": 0.5741840330372732,
+            "MI": 0.321782922492693,
+            "STTC": 0.35266187725084086,
+            "CD": 0.2507885470298514,
+            "HYP": 0.09538459999239512
+          },
+          "set_size_global": {
+            "<40": 1.3169014084507042,
+            "40-65": 1.754041570438799,
+            "65-80": 2.2203389830508473,
+            "80+": 2.7823529411764705
+          },
+          "set_size_mondrian": {
+            "<40": 1.380281690140845,
+            "40-65": 2.3163972286374133,
+            "65-80": 2.2429378531073447,
+            "80+": 2.9411764705882355
+          }
+        },
+        "vs_nb13_json": {
+          "n_compared": 14,
+          "n_bit_exact": 14,
+          "max_abs_diff": 0.0,
+          "max_abs_diff_at": null,
+          "failed_keys": [],
+          "passed": true,
+          "not_in_json": [
+            "set_size_global.40-65",
+            "set_size_global.65-80",
+            "set_size_global.80+",
+            "set_size_global.<40",
+            "set_size_mondrian.40-65",
+            "set_size_mondrian.65-80",
+            "set_size_mondrian.80+",
+            "set_size_mondrian.<40"
+          ],
+          "not_in_receipt": [
+            "exact_match.band_means.40-65",
+            "exact_match.band_means.65-80",
+            "exact_match.band_means.80+",
+            "exact_match.band_means.<40",
+            "exact_match.monotone",
+            "exact_match.slope_per_decade",
+            "exact_match.spearman_p",
+            "exact_match.spearman_rho_vs_age",
+            "macro_auc_cal_anchor",
+            "macro_auc_test_anchor",
+            "retrained",
+            "set_size_global.band_means.40-65",
+            "set_size_global.band_means.65-80",
+            "set_size_global.band_means.80+",
+            "set_size_global.band_means.<40",
+            "set_size_global.monotone",
+            "set_size_global.slope_per_decade",
+            "set_size_global.spearman_p",
+            "set_size_global.spearman_rho_vs_age",
+            "set_size_mondrian.band_means.40-65",
+            "set_size_mondrian.band_means.65-80",
+            "set_size_mondrian.band_means.80+",
+            "set_size_mondrian.band_means.<40",
+            "set_size_mondrian.monotone",
+            "set_size_mondrian.slope_per_decade",
+            "set_size_mondrian.spearman_p",
+            "set_size_mondrian.spearman_rho_vs_age",
+            "training.best_epoch",
+            "training.best_val_macro_auc",
+            "training.epochs_run"
+          ],
+          "per_key": {
+            "ensemble_weights.DualBranchECGNet": {
+              "export": 0.327348308737552,
+              "json": 0.327348308737552,
+              "abs_diff": 0.0,
+              "tolerance": 0.0,
+              "passed": true
+            },
+            "ensemble_weights.InceptionTime1D": {
+              "export": 0.3371293138223054,
+              "json": 0.3371293138223054,
+              "abs_diff": 0.0,
+              "tolerance": 0.0,
+              "passed": true
+            },
+            "ensemble_weights.ResNet1D101": {
+              "export": 0.3355223774401426,
+              "json": 0.3355223774401426,
+              "abs_diff": 0.0,
+              "tolerance": 0.0,
+              "passed": true
+            },
+            "global_thr.CD": {
+              "export": 0.2507885470298514,
+              "json": 0.2507885470298514,
+              "abs_diff": 0.0,
+              "tolerance": 0.001,
+              "passed": true
+            },
+            "global_thr.HYP": {
+              "export": 0.09538459999239512,
+              "json": 0.09538459999239512,
+              "abs_diff": 0.0,
+              "tolerance": 0.001,
+              "passed": true
+            },
+            "global_thr.MI": {
+              "export": 0.321782922492693,
+              "json": 0.321782922492693,
+              "abs_diff": 0.0,
+              "tolerance": 0.001,
+              "passed": true
+            },
+            "global_thr.NORM": {
+              "export": 0.5741840330372732,
+              "json": 0.5741840330372732,
+              "abs_diff": 0.0,
+              "tolerance": 0.001,
+              "passed": true
+            },
+            "global_thr.STTC": {
+              "export": 0.35266187725084086,
+              "json": 0.35266187725084086,
+              "abs_diff": 0.0,
+              "tolerance": 0.001,
+              "passed": true
+            },
+            "macro_auc_test_ensemble": {
+              "export": 0.9237288763894433,
+              "json": 0.9237288763894433,
+              "abs_diff": 0.0,
+              "tolerance": 0.0,
+              "passed": true
+            },
+            "temperature.CD": {
+              "export": 0.810190199075994,
+              "json": 0.810190199075994,
+              "abs_diff": 0.0,
+              "tolerance": 1e-06,
+              "passed": true
+            },
+            "temperature.HYP": {
+              "export": 0.7966475362684402,
+              "json": 0.7966475362684402,
+              "abs_diff": 0.0,
+              "tolerance": 1e-06,
+              "passed": true
+            },
+            "temperature.MI": {
+              "export": 0.9501575127537291,
+              "json": 0.9501575127537291,
+              "abs_diff": 0.0,
+              "tolerance": 1e-06,
+              "passed": true
+            },
+            "temperature.NORM": {
+              "export": 1.2370781394895776,
+              "json": 1.2370781394895776,
+              "abs_diff": 0.0,
+              "tolerance": 1e-06,
+              "passed": true
+            },
+            "temperature.STTC": {
+              "export": 0.9901568687698632,
+              "json": 0.9901568687698632,
+              "abs_diff": 0.0,
+              "tolerance": 1e-06,
+              "passed": true
+            }
+          }
+        }
+      },
+      "seed07_nb14_all_three_reseeded": {
+        "computed": {
+          "ensemble_weights": {
+            "DualBranchECGNet": 0.3289083631034357,
+            "InceptionTime1D": 0.3390076391774633,
+            "ResNet1D101": 0.332083997719101
+          },
+          "temperature": {
+            "NORM": 1.3068706298202228,
+            "MI": 0.9824791496925686,
+            "STTC": 1.021183847018876,
+            "CD": 0.8448932879608612,
+            "HYP": 0.8402124610527014
+          },
+          "macro_auc_test_ensemble": 0.9185815338486041,
+          "global_thr": {
+            "NORM": 0.592793013732935,
+            "MI": 0.26395570418640424,
+            "STTC": 0.3430659176629831,
+            "CD": 0.2821550326521647,
+            "HYP": 0.20724672306625613
+          },
+          "set_size_global": {
+            "<40": 1.3450704225352113,
+            "40-65": 1.7367205542725173,
+            "65-80": 2.2175141242937855,
+            "80+": 2.8794117647058823
+          },
+          "set_size_mondrian": {
+            "<40": 1.3908450704225352,
+            "40-65": 2.4295612009237875,
+            "65-80": 2.288135593220339,
+            "80+": 3.0058823529411764
+          }
+        },
+        "vs_nb14_json": {
+          "n_compared": 14,
+          "n_bit_exact": 14,
+          "max_abs_diff": 0.0,
+          "max_abs_diff_at": null,
+          "failed_keys": [],
+          "passed": true,
+          "not_in_json": [
+            "set_size_global.40-65",
+            "set_size_global.65-80",
+            "set_size_global.80+",
+            "set_size_global.<40",
+            "set_size_mondrian.40-65",
+            "set_size_mondrian.65-80",
+            "set_size_mondrian.80+",
+            "set_size_mondrian.<40"
+          ],
+          "not_in_receipt": [
+            "exact_match.band_means.40-65",
+            "exact_match.band_means.65-80",
+            "exact_match.band_means.80+",
+            "exact_match.band_means.<40",
+            "exact_match.monotone",
+            "exact_match.slope_per_decade",
+            "exact_match.spearman_p",
+            "exact_match.spearman_rho_vs_age",
+            "macro_auc_cal_anchor",
+            "macro_auc_test_anchor",
+            "member_macro_auc_cal.DualBranchECGNet",
+            "member_macro_auc_cal.InceptionTime1D",
+            "member_macro_auc_cal.ResNet1D101",
+            "member_macro_auc_test.DualBranchECGNet",
+            "member_macro_auc_test.InceptionTime1D",
+            "member_macro_auc_test.ResNet1D101",
+            "set_size_global.band_means.40-65",
+            "set_size_global.band_means.65-80",
+            "set_size_global.band_means.80+",
+            "set_size_global.band_means.<40",
+            "set_size_global.monotone",
+            "set_size_global.slope_per_decade",
+            "set_size_global.spearman_p",
+            "set_size_global.spearman_rho_vs_age",
+            "set_size_mondrian.band_means.40-65",
+            "set_size_mondrian.band_means.65-80",
+            "set_size_mondrian.band_means.80+",
+            "set_size_mondrian.band_means.<40",
+            "set_size_mondrian.monotone",
+            "set_size_mondrian.slope_per_decade",
+            "set_size_mondrian.spearman_p",
+            "set_size_mondrian.spearman_rho_vs_age",
+            "training.DualBranchECGNet.best_epoch",
+            "training.DualBranchECGNet.best_val_macro_auc",
+            "training.DualBranchECGNet.epochs_run",
+            "training.DualBranchECGNet.minutes",
+            "training.DualBranchECGNet.resumed",
+            "training.ResNet1D101.best_epoch",
+            "training.ResNet1D101.best_val_macro_auc",
+            "training.ResNet1D101.epochs_run",
+            "training.ResNet1D101.minutes",
+            "training.ResNet1D101.resumed"
+          ],
+          "per_key": {
+            "ensemble_weights.DualBranchECGNet": {
+              "export": 0.3289083631034357,
+              "json": 0.3289083631034357,
+              "abs_diff": 0.0,
+              "tolerance": 0.0,
+              "passed": true
+            },
+            "ensemble_weights.InceptionTime1D": {
+              "export": 0.3390076391774633,
+              "json": 0.3390076391774633,
+              "abs_diff": 0.0,
+              "tolerance": 0.0,
+              "passed": true
+            },
+            "ensemble_weights.ResNet1D101": {
+              "export": 0.332083997719101,
+              "json": 0.332083997719101,
+              "abs_diff": 0.0,
+              "tolerance": 0.0,
+              "passed": true
+            },
+            "global_thr.CD": {
+              "export": 0.2821550326521647,
+              "json": 0.2821550326521647,
+              "abs_diff": 0.0,
+              "tolerance": 0.001,
+              "passed": true
+            },
+            "global_thr.HYP": {
+              "export": 0.20724672306625613,
+              "json": 0.20724672306625613,
+              "abs_diff": 0.0,
+              "tolerance": 0.001,
+              "passed": true
+            },
+            "global_thr.MI": {
+              "export": 0.26395570418640424,
+              "json": 0.26395570418640424,
+              "abs_diff": 0.0,
+              "tolerance": 0.001,
+              "passed": true
+            },
+            "global_thr.NORM": {
+              "export": 0.592793013732935,
+              "json": 0.592793013732935,
+              "abs_diff": 0.0,
+              "tolerance": 0.001,
+              "passed": true
+            },
+            "global_thr.STTC": {
+              "export": 0.3430659176629831,
+              "json": 0.3430659176629831,
+              "abs_diff": 0.0,
+              "tolerance": 0.001,
+              "passed": true
+            },
+            "macro_auc_test_ensemble": {
+              "export": 0.9185815338486041,
+              "json": 0.9185815338486041,
+              "abs_diff": 0.0,
+              "tolerance": 0.0,
+              "passed": true
+            },
+            "temperature.CD": {
+              "export": 0.8448932879608612,
+              "json": 0.8448932879608612,
+              "abs_diff": 0.0,
+              "tolerance": 1e-06,
+              "passed": true
+            },
+            "temperature.HYP": {
+              "export": 0.8402124610527014,
+              "json": 0.8402124610527014,
+              "abs_diff": 0.0,
+              "tolerance": 1e-06,
+              "passed": true
+            },
+            "temperature.MI": {
+              "export": 0.9824791496925686,
+              "json": 0.9824791496925686,
+              "abs_diff": 0.0,
+              "tolerance": 1e-06,
+              "passed": true
+            },
+            "temperature.NORM": {
+              "export": 1.3068706298202228,
+              "json": 1.3068706298202228,
+              "abs_diff": 0.0,
+              "tolerance": 1e-06,
+              "passed": true
+            },
+            "temperature.STTC": {
+              "export": 1.021183847018876,
+              "json": 1.021183847018876,
+              "abs_diff": 0.0,
+              "tolerance": 1e-06,
+              "passed": true
+            }
+          }
+        }
+      },
+      "seed07_nb13_anchor_only_reseeded": {
+        "computed": {
+          "ensemble_weights": {
+            "DualBranchECGNet": 0.3273971995522706,
+            "InceptionTime1D": 0.3370303113621268,
+            "ResNet1D101": 0.33557248908560255
+          },
+          "temperature": {
+            "NORM": 1.3866554830335636,
+            "MI": 1.0346262489133242,
+            "STTC": 1.0898551760137682,
+            "CD": 0.8969165083987091,
+            "HYP": 0.8201466058053436
+          },
+          "macro_auc_test_ensemble": 0.9232267165517953,
+          "global_thr": {
+            "NORM": 0.6080837432261064,
+            "MI": 0.25939274424778747,
+            "STTC": 0.39520247669122577,
+            "CD": 0.23795060291237524,
+            "HYP": 0.17021703250566622
+          },
+          "set_size_global": {
+            "<40": 1.3098591549295775,
+            "40-65": 1.7274826789838338,
+            "65-80": 2.169491525423729,
+            "80+": 2.7705882352941176
+          },
+          "set_size_mondrian": {
+            "<40": 1.341549295774648,
+            "40-65": 2.3545034642032334,
+            "65-80": 2.2584745762711864,
+            "80+": 2.8117647058823527
+          }
+        },
+        "vs_nb13_json": {
+          "n_compared": 14,
+          "n_bit_exact": 14,
+          "max_abs_diff": 0.0,
+          "max_abs_diff_at": null,
+          "failed_keys": [],
+          "passed": true,
+          "not_in_json": [
+            "set_size_global.40-65",
+            "set_size_global.65-80",
+            "set_size_global.80+",
+            "set_size_global.<40",
+            "set_size_mondrian.40-65",
+            "set_size_mondrian.65-80",
+            "set_size_mondrian.80+",
+            "set_size_mondrian.<40"
+          ],
+          "not_in_receipt": [
+            "exact_match.band_means.40-65",
+            "exact_match.band_means.65-80",
+            "exact_match.band_means.80+",
+            "exact_match.band_means.<40",
+            "exact_match.monotone",
+            "exact_match.slope_per_decade",
+            "exact_match.spearman_p",
+            "exact_match.spearman_rho_vs_age",
+            "macro_auc_cal_anchor",
+            "macro_auc_test_anchor",
+            "retrained",
+            "set_size_global.band_means.40-65",
+            "set_size_global.band_means.65-80",
+            "set_size_global.band_means.80+",
+            "set_size_global.band_means.<40",
+            "set_size_global.monotone",
+            "set_size_global.slope_per_decade",
+            "set_size_global.spearman_p",
+            "set_size_global.spearman_rho_vs_age",
+            "set_size_mondrian.band_means.40-65",
+            "set_size_mondrian.band_means.65-80",
+            "set_size_mondrian.band_means.80+",
+            "set_size_mondrian.band_means.<40",
+            "set_size_mondrian.monotone",
+            "set_size_mondrian.slope_per_decade",
+            "set_size_mondrian.spearman_p",
+            "set_size_mondrian.spearman_rho_vs_age",
+            "training.best_epoch",
+            "training.best_val_macro_auc",
+            "training.epochs_run"
+          ],
+          "per_key": {
+            "ensemble_weights.DualBranchECGNet": {
+              "export": 0.3273971995522706,
+              "json": 0.3273971995522706,
+              "abs_diff": 0.0,
+              "tolerance": 0.0,
+              "passed": true
+            },
+            "ensemble_weights.InceptionTime1D": {
+              "export": 0.3370303113621268,
+              "json": 0.3370303113621268,
+              "abs_diff": 0.0,
+              "tolerance": 0.0,
+              "passed": true
+            },
+            "ensemble_weights.ResNet1D101": {
+              "export": 0.33557248908560255,
+              "json": 0.33557248908560255,
+              "abs_diff": 0.0,
+              "tolerance": 0.0,
+              "passed": true
+            },
+            "global_thr.CD": {
+              "export": 0.23795060291237524,
+              "json": 0.23795060291237524,
+              "abs_diff": 0.0,
+              "tolerance": 0.001,
+              "passed": true
+            },
+            "global_thr.HYP": {
+              "export": 0.17021703250566622,
+              "json": 0.17021703250566622,
+              "abs_diff": 0.0,
+              "tolerance": 0.001,
+              "passed": true
+            },
+            "global_thr.MI": {
+              "export": 0.25939274424778747,
+              "json": 0.25939274424778747,
+              "abs_diff": 0.0,
+              "tolerance": 0.001,
+              "passed": true
+            },
+            "global_thr.NORM": {
+              "export": 0.6080837432261064,
+              "json": 0.6080837432261064,
+              "abs_diff": 0.0,
+              "tolerance": 0.001,
+              "passed": true
+            },
+            "global_thr.STTC": {
+              "export": 0.39520247669122577,
+              "json": 0.39520247669122577,
+              "abs_diff": 0.0,
+              "tolerance": 0.001,
+              "passed": true
+            },
+            "macro_auc_test_ensemble": {
+              "export": 0.9232267165517953,
+              "json": 0.9232267165517953,
+              "abs_diff": 0.0,
+              "tolerance": 0.0,
+              "passed": true
+            },
+            "temperature.CD": {
+              "export": 0.8969165083987091,
+              "json": 0.8969165083987091,
+              "abs_diff": 0.0,
+              "tolerance": 1e-06,
+              "passed": true
+            },
+            "temperature.HYP": {
+              "export": 0.8201466058053436,
+              "json": 0.8201466058053436,
+              "abs_diff": 0.0,
+              "tolerance": 1e-06,
+              "passed": true
+            },
+            "temperature.MI": {
+              "export": 1.0346262489133242,
+              "json": 1.0346262489133242,
+              "abs_diff": 0.0,
+              "tolerance": 1e-06,
+              "passed": true
+            },
+            "temperature.NORM": {
+              "export": 1.3866554830335636,
+              "json": 1.3866554830335636,
+              "abs_diff": 0.0,
+              "tolerance": 1e-06,
+              "passed": true
+            },
+            "temperature.STTC": {
+              "export": 1.0898551760137682,
+              "json": 1.0898551760137682,
+              "abs_diff": 0.0,
+              "tolerance": 1e-06,
+              "passed": true
+            }
+          }
+        }
+      },
+      "seed13_nb14_all_three_reseeded": {
+        "computed": {
+          "ensemble_weights": {
+            "DualBranchECGNet": 0.32620968843142606,
+            "InceptionTime1D": 0.33776359184096744,
+            "ResNet1D101": 0.3360267197276065
+          },
+          "temperature": {
+            "NORM": 1.2305615966885728,
+            "MI": 0.9342827236136418,
+            "STTC": 1.0075207008364617,
+            "CD": 0.7946364000876118,
+            "HYP": 0.7956070819680615
+          },
+          "macro_auc_test_ensemble": 0.9237314171486251,
+          "global_thr": {
+            "NORM": 0.6190079637143509,
+            "MI": 0.1861995791592308,
+            "STTC": 0.3483305998671109,
+            "CD": 0.3242073279548908,
+            "HYP": 0.17219570581590848
+          },
+          "set_size_global": {
+            "<40": 1.3028169014084507,
+            "40-65": 1.707852193995381,
+            "65-80": 2.193502824858757,
+            "80+": 2.7705882352941176
+          },
+          "set_size_mondrian": {
+            "<40": 1.341549295774648,
+            "40-65": 2.5092378752886835,
+            "65-80": 2.3629943502824857,
+            "80+": 2.9323529411764704
+          }
+        },
+        "vs_nb14_json": {
+          "n_compared": 14,
+          "n_bit_exact": 14,
+          "max_abs_diff": 0.0,
+          "max_abs_diff_at": null,
+          "failed_keys": [],
+          "passed": true,
+          "not_in_json": [
+            "set_size_global.40-65",
+            "set_size_global.65-80",
+            "set_size_global.80+",
+            "set_size_global.<40",
+            "set_size_mondrian.40-65",
+            "set_size_mondrian.65-80",
+            "set_size_mondrian.80+",
+            "set_size_mondrian.<40"
+          ],
+          "not_in_receipt": [
+            "exact_match.band_means.40-65",
+            "exact_match.band_means.65-80",
+            "exact_match.band_means.80+",
+            "exact_match.band_means.<40",
+            "exact_match.monotone",
+            "exact_match.slope_per_decade",
+            "exact_match.spearman_p",
+            "exact_match.spearman_rho_vs_age",
+            "macro_auc_cal_anchor",
+            "macro_auc_test_anchor",
+            "member_macro_auc_cal.DualBranchECGNet",
+            "member_macro_auc_cal.InceptionTime1D",
+            "member_macro_auc_cal.ResNet1D101",
+            "member_macro_auc_test.DualBranchECGNet",
+            "member_macro_auc_test.InceptionTime1D",
+            "member_macro_auc_test.ResNet1D101",
+            "set_size_global.band_means.40-65",
+            "set_size_global.band_means.65-80",
+            "set_size_global.band_means.80+",
+            "set_size_global.band_means.<40",
+            "set_size_global.monotone",
+            "set_size_global.slope_per_decade",
+            "set_size_global.spearman_p",
+            "set_size_global.spearman_rho_vs_age",
+            "set_size_mondrian.band_means.40-65",
+            "set_size_mondrian.band_means.65-80",
+            "set_size_mondrian.band_means.80+",
+            "set_size_mondrian.band_means.<40",
+            "set_size_mondrian.monotone",
+            "set_size_mondrian.slope_per_decade",
+            "set_size_mondrian.spearman_p",
+            "set_size_mondrian.spearman_rho_vs_age",
+            "training.DualBranchECGNet.best_epoch",
+            "training.DualBranchECGNet.best_val_macro_auc",
+            "training.DualBranchECGNet.epochs_run",
+            "training.DualBranchECGNet.minutes",
+            "training.DualBranchECGNet.resumed",
+            "training.ResNet1D101.best_epoch",
+            "training.ResNet1D101.best_val_macro_auc",
+            "training.ResNet1D101.epochs_run",
+            "training.ResNet1D101.minutes",
+            "training.ResNet1D101.resumed"
+          ],
+          "per_key": {
+            "ensemble_weights.DualBranchECGNet": {
+              "export": 0.32620968843142606,
+              "json": 0.32620968843142606,
+              "abs_diff": 0.0,
+              "tolerance": 0.0,
+              "passed": true
+            },
+            "ensemble_weights.InceptionTime1D": {
+              "export": 0.33776359184096744,
+              "json": 0.33776359184096744,
+              "abs_diff": 0.0,
+              "tolerance": 0.0,
+              "passed": true
+            },
+            "ensemble_weights.ResNet1D101": {
+              "export": 0.3360267197276065,
+              "json": 0.3360267197276065,
+              "abs_diff": 0.0,
+              "tolerance": 0.0,
+              "passed": true
+            },
+            "global_thr.CD": {
+              "export": 0.3242073279548908,
+              "json": 0.3242073279548908,
+              "abs_diff": 0.0,
+              "tolerance": 0.001,
+              "passed": true
+            },
+            "global_thr.HYP": {
+              "export": 0.17219570581590848,
+              "json": 0.17219570581590848,
+              "abs_diff": 0.0,
+              "tolerance": 0.001,
+              "passed": true
+            },
+            "global_thr.MI": {
+              "export": 0.1861995791592308,
+              "json": 0.1861995791592308,
+              "abs_diff": 0.0,
+              "tolerance": 0.001,
+              "passed": true
+            },
+            "global_thr.NORM": {
+              "export": 0.6190079637143509,
+              "json": 0.6190079637143509,
+              "abs_diff": 0.0,
+              "tolerance": 0.001,
+              "passed": true
+            },
+            "global_thr.STTC": {
+              "export": 0.3483305998671109,
+              "json": 0.3483305998671109,
+              "abs_diff": 0.0,
+              "tolerance": 0.001,
+              "passed": true
+            },
+            "macro_auc_test_ensemble": {
+              "export": 0.9237314171486251,
+              "json": 0.9237314171486251,
+              "abs_diff": 0.0,
+              "tolerance": 0.0,
+              "passed": true
+            },
+            "temperature.CD": {
+              "export": 0.7946364000876118,
+              "json": 0.7946364000876118,
+              "abs_diff": 0.0,
+              "tolerance": 1e-06,
+              "passed": true
+            },
+            "temperature.HYP": {
+              "export": 0.7956070819680615,
+              "json": 0.7956070819680615,
+              "abs_diff": 0.0,
+              "tolerance": 1e-06,
+              "passed": true
+            },
+            "temperature.MI": {
+              "export": 0.9342827236136418,
+              "json": 0.9342827236136418,
+              "abs_diff": 0.0,
+              "tolerance": 1e-06,
+              "passed": true
+            },
+            "temperature.NORM": {
+              "export": 1.2305615966885728,
+              "json": 1.2305615966885728,
+              "abs_diff": 0.0,
+              "tolerance": 1e-06,
+              "passed": true
+            },
+            "temperature.STTC": {
+              "export": 1.0075207008364617,
+              "json": 1.0075207008364617,
+              "abs_diff": 0.0,
+              "tolerance": 1e-06,
+              "passed": true
+            }
+          }
+        }
+      },
+      "seed13_nb13_anchor_only_reseeded": {
+        "computed": {
+          "ensemble_weights": {
+            "DualBranchECGNet": 0.32718532153922875,
+            "InceptionTime1D": 0.33745935809962996,
+            "ResNet1D101": 0.3353553203611413
+          },
+          "temperature": {
+            "NORM": 1.2627434399509379,
+            "MI": 0.9608484830918782,
+            "STTC": 1.0499136522326247,
+            "CD": 0.8341651227766465,
+            "HYP": 0.7849461737287707
+          },
+          "macro_auc_test_ensemble": 0.9234972965848481,
+          "global_thr": {
+            "NORM": 0.5887752773517226,
+            "MI": 0.24378152816889476,
+            "STTC": 0.3844322051313811,
+            "CD": 0.34262342782482136,
+            "HYP": 0.13921697425270274
+          },
+          "set_size_global": {
+            "<40": 1.2887323943661972,
+            "40-65": 1.663972286374134,
+            "65-80": 2.146892655367232,
+            "80+": 2.75
+          },
+          "set_size_mondrian": {
+            "<40": 1.3591549295774648,
+            "40-65": 2.472286374133949,
+            "65-80": 2.255649717514124,
+            "80+": 2.6852941176470586
+          }
+        },
+        "vs_nb13_json": {
+          "n_compared": 14,
+          "n_bit_exact": 14,
+          "max_abs_diff": 0.0,
+          "max_abs_diff_at": null,
+          "failed_keys": [],
+          "passed": true,
+          "not_in_json": [
+            "set_size_global.40-65",
+            "set_size_global.65-80",
+            "set_size_global.80+",
+            "set_size_global.<40",
+            "set_size_mondrian.40-65",
+            "set_size_mondrian.65-80",
+            "set_size_mondrian.80+",
+            "set_size_mondrian.<40"
+          ],
+          "not_in_receipt": [
+            "exact_match.band_means.40-65",
+            "exact_match.band_means.65-80",
+            "exact_match.band_means.80+",
+            "exact_match.band_means.<40",
+            "exact_match.monotone",
+            "exact_match.slope_per_decade",
+            "exact_match.spearman_p",
+            "exact_match.spearman_rho_vs_age",
+            "macro_auc_cal_anchor",
+            "macro_auc_test_anchor",
+            "retrained",
+            "set_size_global.band_means.40-65",
+            "set_size_global.band_means.65-80",
+            "set_size_global.band_means.80+",
+            "set_size_global.band_means.<40",
+            "set_size_global.monotone",
+            "set_size_global.slope_per_decade",
+            "set_size_global.spearman_p",
+            "set_size_global.spearman_rho_vs_age",
+            "set_size_mondrian.band_means.40-65",
+            "set_size_mondrian.band_means.65-80",
+            "set_size_mondrian.band_means.80+",
+            "set_size_mondrian.band_means.<40",
+            "set_size_mondrian.monotone",
+            "set_size_mondrian.slope_per_decade",
+            "set_size_mondrian.spearman_p",
+            "set_size_mondrian.spearman_rho_vs_age",
+            "training.best_epoch",
+            "training.best_val_macro_auc",
+            "training.epochs_run"
+          ],
+          "per_key": {
+            "ensemble_weights.DualBranchECGNet": {
+              "export": 0.32718532153922875,
+              "json": 0.32718532153922875,
+              "abs_diff": 0.0,
+              "tolerance": 0.0,
+              "passed": true
+            },
+            "ensemble_weights.InceptionTime1D": {
+              "export": 0.33745935809962996,
+              "json": 0.33745935809962996,
+              "abs_diff": 0.0,
+              "tolerance": 0.0,
+              "passed": true
+            },
+            "ensemble_weights.ResNet1D101": {
+              "export": 0.3353553203611413,
+              "json": 0.3353553203611413,
+              "abs_diff": 0.0,
+              "tolerance": 0.0,
+              "passed": true
+            },
+            "global_thr.CD": {
+              "export": 0.34262342782482136,
+              "json": 0.34262342782482136,
+              "abs_diff": 0.0,
+              "tolerance": 0.001,
+              "passed": true
+            },
+            "global_thr.HYP": {
+              "export": 0.13921697425270274,
+              "json": 0.13921697425270274,
+              "abs_diff": 0.0,
+              "tolerance": 0.001,
+              "passed": true
+            },
+            "global_thr.MI": {
+              "export": 0.24378152816889476,
+              "json": 0.24378152816889476,
+              "abs_diff": 0.0,
+              "tolerance": 0.001,
+              "passed": true
+            },
+            "global_thr.NORM": {
+              "export": 0.5887752773517226,
+              "json": 0.5887752773517226,
+              "abs_diff": 0.0,
+              "tolerance": 0.001,
+              "passed": true
+            },
+            "global_thr.STTC": {
+              "export": 0.3844322051313811,
+              "json": 0.3844322051313811,
+              "abs_diff": 0.0,
+              "tolerance": 0.001,
+              "passed": true
+            },
+            "macro_auc_test_ensemble": {
+              "export": 0.9234972965848481,
+              "json": 0.9234972965848481,
+              "abs_diff": 0.0,
+              "tolerance": 0.0,
+              "passed": true
+            },
+            "temperature.CD": {
+              "export": 0.8341651227766465,
+              "json": 0.8341651227766465,
+              "abs_diff": 0.0,
+              "tolerance": 1e-06,
+              "passed": true
+            },
+            "temperature.HYP": {
+              "export": 0.7849461737287707,
+              "json": 0.7849461737287707,
+              "abs_diff": 0.0,
+              "tolerance": 1e-06,
+              "passed": true
+            },
+            "temperature.MI": {
+              "export": 0.9608484830918782,
+              "json": 0.9608484830918782,
+              "abs_diff": 0.0,
+              "tolerance": 1e-06,
+              "passed": true
+            },
+            "temperature.NORM": {
+              "export": 1.2627434399509379,
+              "json": 1.2627434399509379,
+              "abs_diff": 0.0,
+              "tolerance": 1e-06,
+              "passed": true
+            },
+            "temperature.STTC": {
+              "export": 1.0499136522326247,
+              "json": 1.0499136522326247,
+              "abs_diff": 0.0,
+              "tolerance": 1e-06,
+              "passed": true
+            }
+          }
+        }
+      }
+    }
+  },
+  "files": [
+    {
+      "name": "PROVENANCE.json",
+      "size_bytes": 68056,
+      "sha256": "cfcfabd60be54f7517a14c0bc3920e78c0da33d3e8cfe057f3a329fe57aaff2e"
+    },
+    {
+      "name": "README.md",
+      "size_bytes": 7573,
+      "sha256": "75bfe598208d81572ec1106d6edc69d757642de7d3a12d7b28071a745eb42228"
+    },
+    {
+      "name": "export_probabilities.py",
+      "size_bytes": 25144,
+      "sha256": "9072a377774d4d45016e9e26261e718438d5ebb810d3ea6d56a47153e6d9f4ae"
+    },
+    {
+      "name": "export_run.log",
+      "size_bytes": 4490,
+      "sha256": "e8654d584b1e129a9ddec3aa51c0fbdf9e56ec1c4fab52d70cdc1baba8950e0c"
+    },
+    {
+      "name": "finalize_manifest.py",
+      "size_bytes": 3433,
+      "sha256": "19d0e2b1339c5356b90e0b38d1757a323124458be55c52e4884d0092d80766f8"
+    },
+    {
+      "name": "probs_seed01.npz",
+      "size_bytes": 580083,
+      "sha256": "ae6341082ddee80843c1b77044e581f5eea11695da463a855543f5656d171fd4"
+    },
+    {
+      "name": "probs_seed07.npz",
+      "size_bytes": 580509,
+      "sha256": "fa4bc79d2c081a79508596aa04e14008486756e937cc2a541d73c64a7e45ec04"
+    },
+    {
+      "name": "probs_seed13.npz",
+      "size_bytes": 579219,
+      "sha256": "56ff4d4fb6c28d3eab1b68791c2c7d2928239acffc082709547dda5e08beaff2"
+    },
+    {
+      "name": "probs_seed42.npz",
+      "size_bytes": 580286,
+      "sha256": "dbd9140f8ac9cd30cc87afa6e0c7a7901ebfdf2327830ccc594172a513ebe304"
+    },
+    {
+      "name": "split_index.npz",
+      "size_bytes": 32642,
+      "sha256": "4409b31ad3f3c8db7ac1289fe60710f3c2dbb14ce56e519273eceeb035185baa"
+    }
+  ],
+  "files_note": "Hashes recomputed by finalize_manifest.py after export_probabilities.py exited, so every file on disk was final when it was read. The exporter had hashed export_run.log while that log was still being written, which made that one entry wrong; all entries were recomputed rather than patching the single bad one. SHA256SUMS.txt lists the same hashes and is verifiable with `sha256sum -c SHA256SUMS.txt`. SHA256SUMS.txt itself and the distribution .zip are excluded, since neither can contain its own hash.",
+  "finalized_utc": "2026-12-11T05:23:03Z"
+}

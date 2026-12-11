@@ -57,12 +57,35 @@ ptbxl_v103_changelog.txt
 # ─────────────────────────────────────────────────────────────
 # Manuscript & slides (maintained outside git, e.g. Overleaf)
 # ─────────────────────────────────────────────────────────────
-papers/
+# The manuscript sources, figures and PDFs stay out. One kind of file inside is
+# let back in below: the figure/check scripts, which are code this repo's
+# results depend on. ~40 KB.
+#
+# The response letters (Response_to_*.md) are NOT tracked. They are unpublished
+# correspondence with reviewers and co-authors about a manuscript under
+# review, and the repo is public. They stay on disk, outside version control,
+# until the paper's status makes publishing them the authors' decision to make.
+#
+# Git cannot re-include a file whose parent directory is excluded, so the
+# directories are walked rather than excluded wholesale.
+papers/*
+!papers/Conference_Paper_Template/
+papers/Conference_Paper_Template/*
+!papers/Conference_Paper_Template/scripts/
+papers/Conference_Paper_Template/scripts/*
+!papers/Conference_Paper_Template/scripts/*.py
+
 presentations/
-# Draft PDFs and reviewer letters dropped at the repo root (private; the repo is public)
+# Draft PDFs and reviewer letters (private; the repo is public)
 /Age_VS_ECG*.pdf
 /age_ecg.pdf
 /Comments_for_Tandon_*.docx
+# Co-authors' and reviewers' own documents, and the index that describes them.
+# The whole directory stays out: the repo is public, and these are other
+# people's words about an unpublished review. An index naming who sent what
+# and when discloses the same exchange as the documents themselves, so it is
+# excluded with them rather than kept as a substitute.
+docs/correspondence/
 
 # ─────────────────────────────────────────────────────────────
 # Local working logs
@@ -114,3 +137,13 @@ desktop.ini
 .idea/
 *.swp
 *.swo
+
+# Local release staging folder (checkpoints + source zip for GitHub/Zenodo uploads)
+/outputs/release_v*/
+
+# Cached per-member probabilities for VALIDATION / CALIBRATION / TEST.
+# Committed deliberately: a reviewer could read the method but not run it,
+# because *.npy and *.npz above exclude every prediction. ~2.4 MB total.
+!outputs/cached_probabilities/
+!outputs/cached_probabilities/*.npz
+!outputs/cached_probabilities/*.json
