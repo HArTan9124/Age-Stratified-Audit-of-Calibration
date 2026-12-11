@@ -8,25 +8,49 @@ Research code for an age-stratified reliability audit of a literature-competitiv
 
 ---
 
+> **⚠️ Correction, 2026-12-11**
+>
+> An external review of this code found three defects, and one of them
+> invalidates a headline result of release **v1.0.0**. The **age-conditional
+> (Mondrian) conformal result is withdrawn**: the set-size gradient it reported
+> (`1.42 → 2.98`) was an artefact of an invalid conformal quantile, and under
+> the corrected rule that gradient **reverses sign**. The summary below is the
+> corrected version.
+>
+> **Read [ERRATUM.md](ERRATUM.md) before using any number from this
+> repository or from the accompanying manuscript.** It lists each defect, the
+> corrected values, and which conclusions survive. The manuscript has not yet
+> been updated.
+
 ## Summary of findings
 
-The ensemble matches published single-model discrimination but hides a steep, statistically unambiguous age gradient in its reliability.
+The ensemble matches published single-model discrimination, and every
+reliability measure below degrades with patient age.
 
 | Metric | Youngest (`<40`) | Oldest (`80+`) | Trend |
 |---|---|---|---|
 | Macro-AUC (held-out test) | 0.929 | 0.877 | flat until 80+, then drops |
-| Exact-match accuracy | 76.4% | 34.1% | monotone decline |
-| Expected calibration error (after temperature scaling) | 0.045 | 0.133 | +0.016 / decade |
-| Mean conformal prediction-set size (Mondrian, 90% coverage) | 1.42 | 2.98 | +0.079 labels / decade |
+| Exact-match accuracy (fixed 0.5 rule) | 76.4% | 34.1% | monotone decline |
+| Expected calibration error (after temperature scaling, 15 bins) | 0.044 | 0.133 | +0.016 / decade |
+| Mean conformal prediction-set size (split-conformal, α = 0.10) | 1.30 | 2.68 | +0.236 labels / decade |
 
-Headline discrimination: **macro-AUC 0.9245** (95% CI [0.9176, 0.9315]), macro-AUPRC 0.8150, F-max 0.7467 — on par with published single models and ~0.010 below the published six-model ensembles.
+Headline discrimination: **macro-AUC 0.9245** (95% CI [0.9176, 0.9315]), macro-AUPRC 0.8150, F-max 0.7467 — on par with published single models and ~0.010 below the published six-model ensembles. (F-max here is the macro F1 maximised over a 0.05 threshold grid on the uncalibrated ensemble; `review_closeout_metrics.json` stores 0.7463 for the temperature-scaled ensemble on a 0.01 grid. Both have been called "F-max" — see [ERRATUM.md](ERRATUM.md).)
 
-The age gradient:
-- **survives confound control** — adjusting for four signal-quality covariates attenuates it by ~3%, and in-band SNR is not associated with age (Spearman ρ = −0.007, p = 0.74);
-- **reproduces on a classical baseline** — a Random Forest on 173 handcrafted features (macro-AUC 0.8837) traces the same curves, so the effect lives in the data, not one architecture;
-- **holds across 300 calibration resamples** (positive set-size slope in 100% of resamples) and **across four training seeds** with all three ensemble members reseeded.
+Set-size slopes are per-record OLS with PTB-XL's 34 top-coded (`age = 300`)
+records excluded (`n = 2164`); including them flattens every slope by about
+2.4x. Intervals come from a bootstrap over **patients**, not records.
 
-Two results are reported as negative results: per-band ("Mondrian") recalibration **fails** — the oldest band's calibration cell is too small to estimate its own quantile (calibration-cell fragmentation) — and **explanation stability does not degrade** with age (split-half Integrated-Gradients rank correlation 0.980 vs. 0.955 for confident vs. unconfident elderly cases; Wilcoxon p = 0.13).
+The age gradient in the split-conformal set size and in calibration error:
+
+- **survives confound control** — adjusting for four signal-quality covariates attenuates the set-size slope by 3.6%, and in-band SNR is not associated with age (Spearman ρ = −0.007, p = 0.74);
+- **reproduces on a classical baseline** — a Random Forest on 173 handcrafted features (macro-AUC 0.8837) traces the same monotone decline in exact-match accuracy (73.2% → 31.8%), so the effect lives in the data, not one architecture;
+- **holds across four training seeds** with all three ensemble members reseeded.
+
+About **31%** of the surviving set-size gradient is older patients genuinely
+carrying more diagnoses (mean label count rises 1.09 → 1.50), not the model
+being less certain; see [ERRATUM.md](ERRATUM.md#a-caveat-that-was-missing-and-still-applies).
+
+Two results are reported as negative results: per-band ("Mondrian") recalibration **fails** — the **youngest** band's calibration cells are too small to support α = 0.10 (8 positives each for MI, STTC and HYP, against the 9 required), so three of its five cells have no valid 90% threshold — and **explanation stability does not degrade** with age (split-half Integrated-Gradients rank correlation 0.980 vs. 0.955 for confident vs. unconfident elderly cases; Wilcoxon p = 0.125, 5 paired classes, underpowered by construction).
 
 ---
 
@@ -62,12 +86,17 @@ Two results are reported as negative results: per-band ("Mondrian") recalibratio
 │   ├── 13_MultiSeed_Replication.ipynb           # Anchor reseeding
 │   └── 14_Full_Ensemble_MultiSeed.ipynb         # All three members reseeded
 ├── analysis/                  # Standalone scripts mirroring notebooks 11–14
+│   ├── lib/                   # One implementation per quantity (conformal, decisions, calibration)
+│   ├── 15_corrected_pipeline.py   # Corrected pipeline + before/after against the released run
+│   └── external/              # Independently written re-run, read-only (see ERRATUM.md)
 ├── outputs/
 │   ├── dataset_validation/    # Archived metric JSONs — the authoritative numbers (see below)
+│   ├── cached_probabilities/  # Per-member probabilities for VAL/CAL/TEST, 4 seeds (~2.4 MB)
 │   ├── figures/               # Research figures (PNG)
 │   └── rf_baseline/           # Random Forest baseline artifacts
 ├── data/processed/            # Derived metadata (MASTER_RESEARCH_METADATA.csv, manifest, label CSVs)
 ├── docs/                      # Pipeline reference and engineering log
+├── ERRATUM.md                 # Corrections to release v1.0.0 — read this first
 └── README.md
 ```
 
@@ -82,10 +111,26 @@ Every figure in the manuscript is read from one of the archived metric files und
 | `12_xai_pair_cases.json` | Elderly confident/unconfident attribution case pairs |
 | `13_multiseed_replication.json` | Anchor reseeding |
 | `14_full_ensemble_multiseed.json` | Full three-member reseeding (supersedes the ensemble column of `13`) |
+| `15_corrected_pipeline.json` | **Corrected** conformal pipeline, the before/after against the released run, and the agreement check against the independent re-run — the source for every number in [ERRATUM.md](ERRATUM.md) |
+
+Where `15_corrected_pipeline.json` and an earlier file disagree, the corrected
+file is authoritative. The conformal numbers in `review_closeout_metrics.json`
+and in the `11`/`13`/`14` files were produced by the defective quantile and are
+kept only so the correction can be traced.
 
 ---
 
 ## Reproducing the results
+
+**The corrected conformal results need none of this.** They re-derive from the
+tracked probability cache in seconds, on CPU, with no PTB-XL download and no
+checkpoints:
+
+```bash
+python -I analysis/15_corrected_pipeline.py   # writes 15_corrected_pipeline.json
+```
+
+To reproduce the full pipeline from raw data instead:
 
 1. Obtain **PTB-XL v1.0.3** from PhysioNet (see *Data availability*) and place it at the repository root.
 2. Create the environment: Python 3.12, PyTorch 2.x, NumPy, SciPy, scikit-learn.
@@ -95,6 +140,13 @@ Every figure in the manuscript is read from one of the archived metric files und
 Global seed `42` is used throughout; all reported runs are CPU-deterministic given the released checkpoints.
 
 > **Note on large files.** Raw PTB-XL waveforms, cached `.npy` arrays, and model checkpoints (`.pth`) are **not** tracked in this repository (they are large and regenerable). A fresh clone will not contain them; run notebook 01 after downloading PTB-XL to reconstruct the derived data, and the training notebooks to reproduce the checkpoints.
+>
+> The one exception is `outputs/cached_probabilities/` (~2.4 MB), which **is**
+> tracked: the per-member probabilities for the validation, calibration and test
+> splits, for seed 42 and the three reseeded runs. They let
+> `analysis/15_corrected_pipeline.py` re-derive every corrected number in
+> seconds, with no checkpoints and no GPU. `PROVENANCE.json` there records the
+> environment and the reproduction receipts.
 
 ---
 
