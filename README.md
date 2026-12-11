@@ -48,7 +48,10 @@ The age gradient in the split-conformal set size and in calibration error:
 
 About **31%** of the surviving set-size gradient is older patients genuinely
 carrying more diagnoses (mean label count rises 1.09 → 1.50), not the model
-being less certain; see [ERRATUM.md](ERRATUM.md#a-caveat-that-was-missing-and-still-applies).
+being less certain. The model's own contribution is the false-positive load
+`|S\Y|`, which rises **+0.167 labels per decade** [+0.149, +0.185]; that is the
+term an age claim about model uncertainty should be stated on. See
+[ERRATUM.md](ERRATUM.md#a-caveat-that-was-missing-and-still-applies).
 
 Two results are reported as negative results: per-band ("Mondrian") recalibration **fails** — the **youngest** band's calibration cells are too small to support α = 0.10 (8 positives each for MI, STTC and HYP, against the 9 required), so three of its five cells have no valid 90% threshold — and **explanation stability does not degrade** with age (split-half Integrated-Gradients rank correlation 0.980 vs. 0.955 for confident vs. unconfident elderly cases; Wilcoxon p = 0.125, 5 paired classes, underpowered by construction).
 

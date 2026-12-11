@@ -183,13 +183,43 @@ uncertainty.** Decomposing `|S| = |Y| + |S\Y| − |Y\S|`:
 
 | Term | `<40` | `40–65` | `65–80` | `80+` | Slope / decade |
 |---|---|---|---|---|---|
-| mean `\|S\|` (set size) | 1.296 | 1.664 | 2.129 | 2.676 | +0.255 |
-| mean `\|Y\|` (true labels) | 1.092 | 1.167 | 1.357 | 1.500 | +0.078 |
-| mean `\|S\Y\|` (false positives) | 0.317 | 0.643 | 0.912 | 1.309 | +0.180 |
-| mean `\|Y\S\|` (missed) | 0.113 | 0.147 | 0.141 | 0.132 | +0.003 |
+| mean `\|S\|` (set size) | 1.296 | 1.664 | 2.129 | 2.676 | **+0.236** [+0.214, +0.259] |
+| mean `\|Y\|` (true labels) | 1.092 | 1.167 | 1.357 | 1.500 | +0.074 |
+| mean `\|S\Y\|` (false positives) | 0.317 | 0.643 | 0.912 | 1.309 | **+0.167** [+0.149, +0.185] |
+| mean `\|Y\S\|` (missed) | 0.113 | 0.147 | 0.141 | 0.132 | +0.005 |
 
-**31%** of the set-size gradient is older patients genuinely carrying more
-diagnoses. An age claim about model uncertainty should be stated on `|S\Y|`.
+Every slope here is the same per-record estimator as the headline, with
+top-coded ages excluded (`n = 2164`), so the four terms and the headline can be
+quoted together. The decomposition is exact: `|S| = |Y| + |S\Y| − |Y\S|` holds
+record by record, and therefore for the slopes, to 2.8e-17.
+
+**31%** of the set-size gradient (0.074 / 0.236) is older patients genuinely
+carrying more diagnoses. The share is stable across conventions — 31%
+drop-top, 30% all-records, 31% band-midpoint — so it does not depend on the
+estimator. An age claim about model uncertainty should be stated on `|S\Y|`,
+which rises **+0.167 labels per decade** [+0.149, +0.185].
+
+### Where the top-coded records sit
+
+PTB-XL's `age = 300` sentinel means "older than 89", so every top-coded record
+falls in `80+` by construction. Excluding them for the regression removes 10%
+of the oldest band and nothing from the other three:
+
+| Split | `<40` | `40–65` | `65–80` | `80+` |
+|---|---|---|---|---|
+| Test: records | 284 | 866 | 708 | 340 |
+| Test: top-coded | 0 | 0 | 0 | **34 (10.0%)** |
+| Calibration: records | 141 | 461 | 359 | 142 |
+| Calibration: top-coded | 0 | 0 | 0 | **16 (11.3%)** |
+
+Excluding the sentinel, the `80+` band spans ages 80–89. Band means,
+Kruskal–Wallis and Spearman keep every record, so the reported `80+` mean and
+the reported slope are computed on different row sets — defensible, since a
+band does not need an exact age and a regression on age does, but it has to be
+stated. Keeping the sentinels is reported as a sensitivity analysis throughout:
+it flattens the split-conformal slope from +0.236 [+0.214, +0.259] to
++0.098 [+0.083, +0.118], and `|S\Y|` from +0.167 to +0.067, because 34 points
+sit 210 years from the next highest age.
 
 Also outstanding: no correction is applied for multiple comparisons across the
 age-stratified tests, and the `<40` band cannot support `alpha = 0.10` per-band

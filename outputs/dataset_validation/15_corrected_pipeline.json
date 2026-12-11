@@ -3340,6 +3340,50 @@
         "65-80": 2.128531073446328,
         "80+": 2.676470588235294
       },
+      "slope": {
+        "midpoint": 0.25469261809171095,
+        "midpoint_n_points": 4,
+        "per_record_all": 0.09839081558050303,
+        "per_record_all_n": 2198,
+        "per_record_drop_top": 0.23557087667633492,
+        "per_record_drop_top_n": 2164,
+        "n_topcoded_dropped": 34,
+        "units": "per decade of age",
+        "manuscript_convention": "per_record_drop_top",
+        "rerun_convention": "per_record_all",
+        "per_record_all_boot": {
+          "ci95": [
+            0.08335528263442614,
+            0.11782657591532512
+          ],
+          "n_boot": 2000,
+          "n_patients": 1904,
+          "n_records": 2198,
+          "n_patients_multi": 228
+        },
+        "per_record_drop_top_boot": {
+          "ci95": [
+            0.21376359212995333,
+            0.2590472972843066
+          ],
+          "n_boot": 2000,
+          "n_patients": 1872,
+          "n_records": 2164,
+          "n_patients_multi": 226
+        },
+        "mc_check": {
+          "n_boot": 1000,
+          "n_seeds": 25,
+          "lower_range": [
+            0.08199257704512185,
+            0.08444955095302115
+          ],
+          "upper_range": [
+            0.11658487824100196,
+            0.11931771722152211
+          ]
+        }
+      },
       "midpoint_slope": 0.25469261809171095
     },
     "n_labels": {
@@ -3348,6 +3392,18 @@
         "40-65": 1.1674364896073903,
         "65-80": 1.3573446327683616,
         "80+": 1.5
+      },
+      "slope": {
+        "midpoint": 0.07848147339683469,
+        "midpoint_n_points": 4,
+        "per_record_all": 0.029707977010605888,
+        "per_record_all_n": 2198,
+        "per_record_drop_top": 0.07392352426074691,
+        "per_record_drop_top_n": 2164,
+        "n_topcoded_dropped": 34,
+        "units": "per decade of age",
+        "manuscript_convention": "per_record_drop_top",
+        "rerun_convention": "per_record_all"
       },
       "midpoint_slope": 0.07848147339683469
     },
@@ -3358,6 +3414,50 @@
         "65-80": 0.9124293785310734,
         "80+": 1.3088235294117647
       },
+      "slope": {
+        "midpoint": 0.179620335969373,
+        "midpoint_n_points": 4,
+        "per_record_all": 0.06648912434207137,
+        "per_record_all_n": 2198,
+        "per_record_drop_top": 0.16662765635234117,
+        "per_record_drop_top_n": 2164,
+        "n_topcoded_dropped": 34,
+        "units": "per decade of age",
+        "manuscript_convention": "per_record_drop_top",
+        "rerun_convention": "per_record_all",
+        "per_record_all_boot": {
+          "ci95": [
+            0.053766660883986774,
+            0.08236076656797102
+          ],
+          "n_boot": 2000,
+          "n_patients": 1904,
+          "n_records": 2198,
+          "n_patients_multi": 228
+        },
+        "per_record_drop_top_boot": {
+          "ci95": [
+            0.14922414475983745,
+            0.1851007033057044
+          ],
+          "n_boot": 2000,
+          "n_patients": 1872,
+          "n_records": 2164,
+          "n_patients_multi": 226
+        },
+        "mc_check": {
+          "n_boot": 1000,
+          "n_seeds": 25,
+          "lower_range": [
+            0.05320681623048193,
+            0.05483484213304518
+          ],
+          "upper_range": [
+            0.08114728026752309,
+            0.08334138585136334
+          ]
+        }
+      },
       "midpoint_slope": 0.179620335969373
     },
     "missed": {
@@ -3367,10 +3467,98 @@
         "65-80": 0.14124293785310735,
         "80+": 0.1323529411764706
       },
+      "slope": {
+        "midpoint": 0.0034091912744967532,
+        "midpoint_n_points": 4,
+        "per_record_all": -0.002193714227826037,
+        "per_record_all_n": 2198,
+        "per_record_drop_top": 0.004980303936753147,
+        "per_record_drop_top_n": 2164,
+        "n_topcoded_dropped": 34,
+        "units": "per decade of age",
+        "manuscript_convention": "per_record_drop_top",
+        "rerun_convention": "per_record_all"
+      },
       "midpoint_slope": 0.0034091912744967532
     },
-    "comorbidity_share_of_gradient": 0.3081,
-    "_note": "|S| = |Y| + |S\\Y| - |Y\\S|; the |Y| term is age-dependent and is not model uncertainty. State the age claim on |S\\Y|."
+    "slope_identity_check": {
+      "lhs_set_size": 0.23557087667633492,
+      "rhs_labels_plus_fp_minus_missed": 0.23557087667633494,
+      "max_absdiff": 2.7755575615628914e-17
+    },
+    "estimator": "per_record_drop_top",
+    "comorbidity_share_of_gradient": 0.3138,
+    "comorbidity_share_sensitivity": {
+      "per_record_drop_top": 0.3138,
+      "per_record_all": 0.3019,
+      "midpoint": 0.3081
+    },
+    "_note": "|S| = |Y| + |S\\Y| - |Y\\S|; the |Y| term is age-dependent and is not model uncertainty. State the age claim on |S\\Y|. Every slope here is per-record under the three conventions, and comorbidity_share_of_gradient uses per_record_drop_top."
+  },
+  "topcode_census": {
+    "cal": {
+      "<40": {
+        "n": 141,
+        "n_topcoded": 0,
+        "pct_of_band": 0.0,
+        "age_min": 11.0,
+        "age_max_excluding_topcode": 39.0
+      },
+      "40-65": {
+        "n": 461,
+        "n_topcoded": 0,
+        "pct_of_band": 0.0,
+        "age_min": 40.0,
+        "age_max_excluding_topcode": 64.0
+      },
+      "65-80": {
+        "n": 359,
+        "n_topcoded": 0,
+        "pct_of_band": 0.0,
+        "age_min": 65.0,
+        "age_max_excluding_topcode": 79.0
+      },
+      "80+": {
+        "n": 142,
+        "n_topcoded": 16,
+        "pct_of_band": 11.27,
+        "age_min": 80.0,
+        "age_max_excluding_topcode": 89.0
+      },
+      "total_topcoded": 16
+    },
+    "test": {
+      "<40": {
+        "n": 284,
+        "n_topcoded": 0,
+        "pct_of_band": 0.0,
+        "age_min": 4.0,
+        "age_max_excluding_topcode": 39.0
+      },
+      "40-65": {
+        "n": 866,
+        "n_topcoded": 0,
+        "pct_of_band": 0.0,
+        "age_min": 40.0,
+        "age_max_excluding_topcode": 64.0
+      },
+      "65-80": {
+        "n": 708,
+        "n_topcoded": 0,
+        "pct_of_band": 0.0,
+        "age_min": 65.0,
+        "age_max_excluding_topcode": 79.0
+      },
+      "80+": {
+        "n": 340,
+        "n_topcoded": 34,
+        "pct_of_band": 10.0,
+        "age_min": 80.0,
+        "age_max_excluding_topcode": 89.0
+      },
+      "total_topcoded": 34
+    },
+    "_note": "age == 300 is PTB-XL's sentinel for \"older than 89\", so every top-coded record is in 80+ and the drop-top-coded OLS removes 10% of that band only. Bands / Kruskal-Wallis / Spearman keep all records."
   },
   "temperature_invariance": {
     "temperature_fitted_on_cal": {

@@ -424,22 +424,86 @@ def decompose_gradient(members: dict) -> dict:
     pt = 1.0 / (1.0 + np.exp(-z_test / T))
     thr = C.per_class_thresholds(pc, y['cal'], ALPHA, class_names=SUPER).thresholds
 
-    terms = {k: [] for k in ('set_size', 'n_labels', 'false_positives', 'missed')}
-    for b in BAND_NAMES:
-        r = C.evaluate_sets((pt[bands_test[b]] >= thr).astype(int),
-                            y['test'][bands_test[b]], class_names=SUPER, group=b)
-        terms['set_size'].append(r.set_size)
-        terms['n_labels'].append(r.n_labels)
-        terms['false_positives'].append(r.excess_set_size)
-        terms['missed'].append(r.missed_set_size)
+    # Per-record, so every term carries the same estimator as the headline
+    # slope. The first version of this function fitted the four band means
+    # against the band midpoints, which made the comorbidity share a ratio of
+    # two midpoint slopes (0.0785 / 0.2547) while the paper quoted the
+    # per-record drop-top-coded slope (0.2356) for |S|. The share was therefore
+    # stated against a denominator the paper never used.
+    S = (pt >= thr).astype(int)
+    Yt = y['test'].astype(int)
+    per_record = {
+        'set_size': S.sum(1).astype(float),                  # |S|
+        'n_labels': Yt.sum(1).astype(float),                 # |Y|
+        'false_positives': (S & ~Yt).sum(1).astype(float),   # |S \ Y|
+        'missed': (Yt & ~S).sum(1).astype(float),            # |Y \ S|
+    }
+    # |S| = |Y| + |S\Y| - |Y\S| holds record by record, so it holds for the
+    # slopes too. Asserted rather than assumed: if it ever fails, the terms are
+    # not a decomposition of the quantity being reported.
+    assert np.array_equal(
+        per_record['set_size'],
+        per_record['n_labels'] + per_record['false_positives'] - per_record['missed'])
 
-    mid = lambda v: float(np.polyfit(BAND_MID, v, 1)[0] * 10.0)
-    out = {k: dict(by_band=dict(zip(BAND_NAMES, map(float, v))), midpoint_slope=mid(v))
-           for k, v in terms.items()}
+    HEADLINE = 'per_record_drop_top'   # the manuscript's estimator
+    out = {}
+    for k, v in per_record.items():
+        sl = slopes(v, bootstrap=k in ('set_size', 'false_positives'))
+        out[k] = dict(by_band={b: float(v[bands_test[b]].mean()) for b in BAND_NAMES},
+                      slope=sl,
+                      midpoint_slope=sl['midpoint'])
+    out['slope_identity_check'] = dict(
+        lhs_set_size=out['set_size']['slope'][HEADLINE],
+        rhs_labels_plus_fp_minus_missed=(out['n_labels']['slope'][HEADLINE]
+                                         + out['false_positives']['slope'][HEADLINE]
+                                         - out['missed']['slope'][HEADLINE]),
+        max_absdiff=abs(out['set_size']['slope'][HEADLINE]
+                        - (out['n_labels']['slope'][HEADLINE]
+                           + out['false_positives']['slope'][HEADLINE]
+                           - out['missed']['slope'][HEADLINE])))
+    out['estimator'] = HEADLINE
     out['comorbidity_share_of_gradient'] = round(
-        out['n_labels']['midpoint_slope'] / out['set_size']['midpoint_slope'], 4)
+        out['n_labels']['slope'][HEADLINE] / out['set_size']['slope'][HEADLINE], 4)
+    out['comorbidity_share_sensitivity'] = {
+        conv: round(out['n_labels']['slope'][conv] / out['set_size']['slope'][conv], 4)
+        for conv in ('per_record_drop_top', 'per_record_all', 'midpoint')}
     out['_note'] = ('|S| = |Y| + |S\\Y| - |Y\\S|; the |Y| term is age-dependent and '
-                    'is not model uncertainty. State the age claim on |S\\Y|.')
+                    'is not model uncertainty. State the age claim on |S\\Y|. '
+                    'Every slope here is per-record under the three conventions, '
+                    'and comorbidity_share_of_gradient uses ' + HEADLINE + '.')
+    return out
+
+
+def topcode_census() -> dict:
+    """Where the top-coded records sit, band by band.
+
+    PTB-XL codes every age above 89 as 300, so all of them fall in `80+` by
+    construction: dropping them for the OLS removes 10% of that band and none
+    of the other three. The band means, Kruskal-Wallis and Spearman keep every
+    record, so the reported `80+` mean and the reported slope are computed on
+    different row sets. That is defensible -- a band does not need an exact age,
+    a regression on age does -- but it has to be visible, which is what this
+    table is for.
+    """
+    out = {}
+    for split in ('cal', 'test'):
+        a = age[split]
+        bands_ = bands(a)
+        out[split] = {
+            b: dict(n=int(bands_[b].sum()),
+                    n_topcoded=int(((a == TOPCODE_AGE) & bands_[b]).sum()),
+                    pct_of_band=round(100.0 * ((a == TOPCODE_AGE) & bands_[b]).sum()
+                                      / max(int(bands_[b].sum()), 1), 2),
+                    age_min=float(a[bands_[b]].min()),
+                    age_max_excluding_topcode=float(
+                        a[bands_[b] & (a != TOPCODE_AGE)].max())
+                    if (bands_[b] & (a != TOPCODE_AGE)).any() else None)
+            for b in BAND_NAMES}
+        out[split]['total_topcoded'] = int((a == TOPCODE_AGE).sum())
+    out['_note'] = ('age == 300 is PTB-XL\'s sentinel for "older than 89", so every '
+                    'top-coded record is in 80+ and the drop-top-coded OLS removes '
+                    '10% of that band only. Bands / Kruskal-Wallis / Spearman keep '
+                    'all records.')
     return out
 
 
@@ -734,16 +798,35 @@ def main() -> None:
     print('DECOMPOSING THE SURVIVING GLOBAL GRADIENT')
     print('=' * 86)
     dec = decompose_gradient(store[42])
-    print(f'  {"term":<24s}' + ''.join(f'{b:>9s}' for b in BAND_NAMES) + '   slope/decade')
+    print(f'  {"term":<24s}' + ''.join(f'{b:>9s}' for b in BAND_NAMES)
+          + f'{"drop-top":>12s}{"all":>9s}{"midpoint":>10s}')
     for k, lbl in (('set_size', 'mean |S|'), ('n_labels', 'mean |Y| (comorbidity)'),
                    ('false_positives', 'mean |S\\Y| (the model)'),
                    ('missed', 'mean |Y\\S| (missed)')):
         d = dec[k]
-        print(f'  {lbl:<24s}' + ''.join(f'{d["by_band"][b]:>9.3f}' for b in BAND_NAMES) +
-              f'{d["midpoint_slope"]:>13.4f}')
+        print(f'  {lbl:<24s}' + ''.join(f'{d["by_band"][b]:>9.3f}' for b in BAND_NAMES)
+              + f'{d["slope"]["per_record_drop_top"]:>12.4f}'
+              f'{d["slope"]["per_record_all"]:>9.4f}{d["slope"]["midpoint"]:>10.4f}')
+    print(f'  slopes per decade; the paper quotes drop-top (n='
+          f'{dec["set_size"]["slope"]["per_record_drop_top_n"]}). identity |S|=|Y|+|S\\Y|-|Y\\S| '
+          f'holds to {dec["slope_identity_check"]["max_absdiff"]:.1e}')
     print(f'  -> {100 * dec["comorbidity_share_of_gradient"]:.0f}% of the |S| gradient is '
           'older patients carrying more diagnoses,')
     print('     not the model being less certain. State the claim on |S\\Y|.')
+    print(f'     comorbidity share by convention: '
+          + ', '.join(f'{k.replace("per_record_", "")} {100 * v:.0f}%'
+                      for k, v in dec['comorbidity_share_sensitivity'].items()))
+
+    print('\n' + '=' * 86)
+    print('WHERE THE TOP-CODED RECORDS SIT')
+    print('=' * 86)
+    tc = topcode_census()
+    for split in ('cal', 'test'):
+        print(f'  {split.upper():<6s}' + ''.join(f'{b:>14s}' for b in BAND_NAMES))
+        print(f'  {"n":<6s}' + ''.join(f'{tc[split][b]["n"]:>14d}' for b in BAND_NAMES))
+        print(f'  {"top-coded":<6s}'
+              + ''.join(f'{tc[split][b]["n_topcoded"]:>9d} ({tc[split][b]["pct_of_band"]:>3.0f}%)'
+                        for b in BAND_NAMES))
 
     print('\n' + '=' * 86)
     print('IS THE TEMPERATURE A FOURTH INSTANCE OF DEFECT 3?')
@@ -764,7 +847,7 @@ def main() -> None:
         seed42_variants=results, multiseed_corrected=multiseed,
         small_cell_rule_isolated=sct, resample_clip_rates=rcr,
         clustered_bootstrap={k: v for k, v in boot.items()},
-        gradient_decomposition=dec, temperature_invariance=ti,
+        gradient_decomposition=dec, topcode_census=tc, temperature_invariance=ti,
         agreement_with_independent_rerun=agr)
     for d in list(results.values()) + list(multiseed.values()):
         d.pop('vectors', None)
