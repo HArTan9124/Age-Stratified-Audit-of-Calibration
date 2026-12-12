@@ -215,6 +215,146 @@ def slopes(v: np.ndarray, *, bootstrap: bool = False) -> dict:
     return out
 
 
+def _cluster_bootstrap_mean(v: np.ndarray, patients: np.ndarray,
+                            n_boot: int = N_BOOT, seed: int = BOOT_SEED) -> list[float]:
+    """Percentile CI for a plain mean, resampling PATIENTS not records.
+
+    The released per-band intervals in the manuscript's conformal table were
+    record-level. That understates them: 228 of the 1904 TEST patients contribute
+    more than one ECG, and within a band the repeats are the same patient's.
+    Every interval reported from here on uses the same unit as the slope
+    intervals, so a band mean and the slope through the band means cannot be
+    quoted from two different resampling schemes.
+    """
+    uniq, inv = np.unique(patients, return_inverse=True)
+    by_pat = [np.flatnonzero(inv == i) for i in range(len(uniq))]
+    rng = np.random.default_rng(seed)
+    draws = np.empty(n_boot)
+    for i in range(n_boot):
+        pick = rng.integers(0, len(uniq), len(uniq))
+        idx = np.concatenate([by_pat[j] for j in pick])
+        draws[i] = v[idx].mean()
+    lo, hi = np.percentile(draws, [2.5, 97.5])
+    return [float(lo), float(hi)]
+
+
+def band_mean_cis(vectors: dict) -> dict:
+    """Patient-clustered 95% CI for every band mean the paper tabulates."""
+    out = {}
+    for name, v in (('global |S|', vectors['global_']),
+                    ('mondrian |S|', vectors['mondrian']),
+                    ('exact-match @0.5', vectors['exact'])):
+        out[name] = {b: dict(mean=float(v[m].mean()),
+                             ci95=_cluster_bootstrap_mean(v[m], pid['test'][m]),
+                             n_records=int(m.sum()),
+                             n_patients=int(np.unique(pid['test'][m]).size))
+                     for b, m in bands_test.items()}
+    out['_note'] = ('patient-clustered percentile CIs, same unit and n_boot as the '
+                    'slope intervals; the released table used record-level ones')
+    return out
+
+
+def exact_match_rules(members: dict) -> dict:
+    """Exact-match accuracy per band under each of the three rules, named.
+
+    The manuscript's Table II column is the fixed 0.5 rule, and its footnote
+    quotes 78.2/66.3/55.8/43.2 as the same quantity "pre-calibration". It cannot
+    be: thresholding at 0.5 is invariant to per-class temperature scaling, which
+    is strictly monotone and maps 0.5 to 0.5, so the calibrated and uncalibrated
+    figures are identical to the digit -- computed both ways here. The nearest
+    rule that gets near the footnote is per-class thresholds tuned on VALIDATION
+    for F1, which is a different rule and is reported as one. Both the erratum
+    and the response letter quote those tuned figures, so they need a source of
+    truth in this file rather than a remembered number.
+    """
+    w = np.array([macro_auc(y['val'], members[m]['val']) for m in ORDER])
+    w = w / w.sum()
+
+    def ens(split):
+        return sum(w[i] * members[m][split] for i, m in enumerate(ORDER))
+
+    p_cal, p_val, p_test = ens('cal'), ens('val'), ens('test')
+    z = logit(p_cal)
+    T = np.array([fit_temperature(z[:, k], y['cal'][:, k]) for k in range(NC)])
+    pt_cal = 1.0 / (1.0 + np.exp(-logit(p_test) / T))
+    pv_cal = 1.0 / (1.0 + np.exp(-logit(p_val) / T))
+
+    grid = np.arange(0.05, 0.96, 0.01)
+    tuned = np.empty(NC)
+    for k in range(NC):
+        f1 = []
+        for th in grid:
+            d = (pv_cal[:, k] >= th).astype(int)
+            tp = float((d * y['val'][:, k]).sum())
+            f1.append(0.0 if tp == 0 else 2 * tp / (d.sum() + y['val'][:, k].sum()))
+        tuned[k] = float(grid[int(np.argmax(f1))])
+
+    def by_band(e):
+        return {b: float(e[m].mean()) for b, m in bands_test.items()}
+
+    e_half_cal = D.exact_match(pt_cal, y['test'], D.FIXED_HALF).astype(float)
+    e_half_raw = D.exact_match(p_test, y['test'], D.FIXED_HALF).astype(float)
+    e_tuned = D.exact_match(pt_cal, y['test'], D.TUNED, thresholds=tuned).astype(float)
+    return dict(
+        fixed_half_calibrated=by_band(e_half_cal),
+        fixed_half_uncalibrated=by_band(e_half_raw),
+        max_absdiff_half_cal_vs_raw=float(np.abs(e_half_cal - e_half_raw).max()),
+        validation_tuned=by_band(e_tuned),
+        validation_tuned_thresholds={c: float(tuned[k]) for k, c in enumerate(SUPER)},
+        footnote_as_published={'<40': 0.782, '40-65': 0.663, '65-80': 0.558, '80+': 0.432},
+        _note=('fixed 0.5 is provably identical before and after temperature scaling; '
+               'the published footnote matches no rule computed here'))
+
+
+def second_basis(members: dict) -> dict:
+    """The per-band scheme on the RAW, UNCALIBRATED single InceptionTime1D.
+
+    The manuscript offers this as a second probability basis, reporting
+    1.65/2.20/2.22/2.31 -- monotone -- under "a global-quantile fallback for any
+    cell under 10 positives". Two things have to be said about it now.
+
+    First, those numbers came from the released arithmetic, so they carry the
+    off-by-one and are recomputed here.
+
+    Second, and the reason this function reports both policies side by side: the
+    `<40` MI, STTC and HYP cells hold 8 calibration positives whatever the
+    probability basis is, because the basis does not change the split or the
+    labels. So this replication never tested the youngest band's thresholds; it
+    tested the fallback policy. Substituting the global quantile there makes the
+    band small and the trend monotone; reporting the cells as infeasible, which
+    is what they are at alpha=0.10, makes it the largest band and reverses the
+    trend. The basis is a replication of everything except the one cell that
+    decides the sign.
+    """
+    p_cal = members['InceptionTime1D']['cal']
+    p_test = members['InceptionTime1D']['test']
+    g = C.per_class_thresholds(p_cal, y['cal'], ALPHA, class_names=SUPER, group='global')
+
+    out = {'_note': second_basis.__doc__.strip().splitlines()[0],
+           'basis': 'raw uncalibrated InceptionTime1D, seed 42',
+           'infeasible_cells': {}}
+    for policy in ('global_fallback', 'infeasible'):
+        ss = np.zeros(len(p_test))
+        rep = {}
+        for b, mask_t in bands_test.items():
+            mask_c = bands_cal[b]
+            ts = C.per_class_thresholds(p_cal[mask_c], y['cal'][mask_c], ALPHA,
+                                        class_names=SUPER, group=b)
+            thr = ts.thresholds.copy()
+            if policy == 'global_fallback':
+                bad = ~np.isfinite(thr)
+                thr[bad] = g.thresholds[bad]
+            out['infeasible_cells'][b] = ts.degenerate_classes
+            ss[mask_t] = (p_test[mask_t] >= thr).sum(1)
+            r = C.evaluate_sets((p_test[mask_t] >= thr).astype(int), y['test'][mask_t],
+                                class_names=SUPER, group=b).__dict__
+            rep[b] = dict(set_size=r['set_size'],
+                          label_coverage=float(1.0 - r['missed_set_size'] / r['n_labels']),
+                          full_cov_all=r['full_cov_all'])
+        out[policy] = dict(by_band=rep, slope=slopes(ss))
+    return out
+
+
 def run_variant(members: dict, weight_split: str, corrected: bool) -> dict:
     """One end-to-end downstream run.
 
@@ -776,6 +916,44 @@ def main() -> None:
     print('  -> the re-run\'s [0.0834, 0.1189] lies inside that; the two bootstraps agree.')
 
     print('\n' + '=' * 86)
+    print('BAND MEANS WITH PATIENT-CLUSTERED INTERVALS, FULLY CORRECTED')
+    print('=' * 86)
+    bci = band_mean_cis(vec)
+    for name in ('global |S|', 'mondrian |S|', 'exact-match @0.5'):
+        print(f'  {name:<18s}' + ''.join(
+            f'{bci[name][b]["mean"]:>7.3f} [{bci[name][b]["ci95"][0]:.2f},'
+            f'{bci[name][b]["ci95"][1]:.2f}]' for b in BAND_NAMES))
+
+    print('\n' + '=' * 86)
+    print('WHICH RULE IS "EXACT-MATCH"?  (Table II column vs. its footnote)')
+    print('=' * 86)
+    emr = exact_match_rules(store[42])
+    for key, lbl in (('fixed_half_calibrated', 'fixed 0.5, calibrated'),
+                     ('fixed_half_uncalibrated', 'fixed 0.5, uncalibrated'),
+                     ('validation_tuned', 'VALIDATION-tuned per class'),
+                     ('footnote_as_published', 'footnote as published')):
+        print(f'  {lbl:<28s}' + ''.join(f'{100 * emr[key][b]:>8.1f}%' for b in BAND_NAMES))
+    print(f'  the two fixed-0.5 rows differ by at most '
+          f'{emr["max_absdiff_half_cal_vs_raw"]:.0e} per record: temperature scaling')
+    print('  fixes p=0.5, so "pre-calibration at 0.5" is the same number, not a lower one.')
+
+    print('\n' + '=' * 86)
+    print('SECOND PROBABILITY BASIS  (raw uncalibrated InceptionTime1D)')
+    print('=' * 86)
+    sb = second_basis(store[42])
+    print(f'  infeasible cells: ' + '; '.join(
+        f'{b}: {", ".join(v) if v else "--"}' for b, v in sb['infeasible_cells'].items()))
+    for policy in ('global_fallback', 'infeasible'):
+        r = sb[policy]
+        print(f'  {policy:<16s}' + ''.join(f'{r["by_band"][b]["set_size"]:>9.2f}'
+                                           for b in BAND_NAMES) +
+              f'   slope {r["slope"]["per_record_drop_top"]:+.4f}/decade')
+        print(f'  {"":16s}' + ''.join(f'{100 * r["by_band"][b]["label_coverage"]:>8.1f}%'
+                                      for b in BAND_NAMES) + '   label-level coverage')
+    print('  -> the same three <40 cells are infeasible on this basis too, so the')
+    print('     replication tested the fallback policy, not the youngest band.')
+
+    print('\n' + '=' * 86)
     print('AGREEMENT WITH THE INDEPENDENT RE-RUN')
     print('=' * 86)
     agr = agreement(results)
@@ -837,8 +1015,9 @@ def main() -> None:
     print(f'  thresholds move: CAL {[round(v, 4) for v in ti["threshold_fitted_on_cal"].values()]}')
     print(f'                   VAL {[round(v, 4) for v in ti["threshold_fitted_on_val"].values()]}')
     print(f'  conformal decisions changed: {ti["n_decisions_changed"]} of {ti["n_decisions"]}')
-    print('  -> monotone, so NOT a defect for the conformal sets. It does still bear')
-    print('     on the ECE numbers, which are fitted and reported on the same split.')
+    print('  -> monotone, so NOT a defect for the conformal sets. What remains is that')
+    print('     CAL carries the weights, the temperatures and the quantiles at once; every')
+    print('     reported number is still evaluated on the disjoint TEST fold.')
 
     payload = dict(
         meta=dict(alpha=ALPHA, min_n_for_finite_quantile=C.min_n_for_finite_quantile(ALPHA),
@@ -847,6 +1026,7 @@ def main() -> None:
         seed42_variants=results, multiseed_corrected=multiseed,
         small_cell_rule_isolated=sct, resample_clip_rates=rcr,
         clustered_bootstrap={k: v for k, v in boot.items()},
+        band_mean_cis=bci, second_basis=sb, exact_match_rules=emr,
         gradient_decomposition=dec, topcode_census=tc, temperature_invariance=ti,
         agreement_with_independent_rerun=agr)
     for d in list(results.values()) + list(multiseed.values()):

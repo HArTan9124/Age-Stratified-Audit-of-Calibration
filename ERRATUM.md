@@ -126,8 +126,13 @@ The per-class **temperatures** are still fitted on the calibration split. This
 cannot move a conformal prediction set: temperature scaling is strictly
 monotone within a class, so it preserves the ranking of calibration scores.
 Verified directly — **0 of 10,990** test decisions change, and the conformal
-sets are identical. It does, however, mean the reported ECE is fitted and
-evaluated on the same split, which is a real limitation and is now stated.
+sets are identical. What remains is a different limitation, and it is not
+in-sample reporting: the calibration split now carries three fitting steps at
+once — the per-class temperatures, the conformal quantiles, and (in the
+released run) the ensemble weights — so nothing independent is left to check
+the temperature fit against. Every reported ECE, set size and accuracy is
+evaluated on the disjoint TEST fold, so no reported number is fitted and
+evaluated on the same data.
 
 ## 4. The released analysis script did not reproduce its own archived slopes
 

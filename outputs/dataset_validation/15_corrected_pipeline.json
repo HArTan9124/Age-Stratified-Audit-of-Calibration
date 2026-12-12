@@ -3332,6 +3332,244 @@
       }
     }
   },
+  "band_mean_cis": {
+    "global |S|": {
+      "<40": {
+        "mean": 1.295774647887324,
+        "ci95": [
+          1.231309669898147,
+          1.3617188079175624
+        ],
+        "n_records": 284,
+        "n_patients": 266
+      },
+      "40-65": {
+        "mean": 1.663972286374134,
+        "ci95": [
+          1.5981347725271864,
+          1.7293884621476086
+        ],
+        "n_records": 866,
+        "n_patients": 755
+      },
+      "65-80": {
+        "mean": 2.128531073446328,
+        "ci95": [
+          2.0461090069711654,
+          2.2105300118273212
+        ],
+        "n_records": 708,
+        "n_patients": 615
+      },
+      "80+": {
+        "mean": 2.676470588235294,
+        "ci95": [
+          2.54427240649259,
+          2.811382669443721
+        ],
+        "n_records": 340,
+        "n_patients": 274
+      }
+    },
+    "mondrian |S|": {
+      "<40": {
+        "mean": 4.066901408450704,
+        "ci95": [
+          4.017421602787456,
+          4.117241379310345
+        ],
+        "n_records": 284,
+        "n_patients": 266
+      },
+      "40-65": {
+        "mean": 2.1570438799076213,
+        "ci95": [
+          2.0772735908547038,
+          2.2350177617007914
+        ],
+        "n_records": 866,
+        "n_patients": 755
+      },
+      "65-80": {
+        "mean": 2.0861581920903953,
+        "ci95": [
+          2.0085576857019314,
+          2.165008810418805
+        ],
+        "n_records": 708,
+        "n_patients": 615
+      },
+      "80+": {
+        "mean": 2.6470588235294117,
+        "ci95": [
+          2.5202254335260115,
+          2.7683622171113944
+        ],
+        "n_records": 340,
+        "n_patients": 274
+      }
+    },
+    "exact-match @0.5": {
+      "<40": {
+        "mean": 0.7640845070422535,
+        "ci95": [
+          0.7103423906421348,
+          0.8143022369089984
+        ],
+        "n_records": 284,
+        "n_patients": 266
+      },
+      "40-65": {
+        "mean": 0.6154734411085451,
+        "ci95": [
+          0.5802924915652571,
+          0.6498358585858586
+        ],
+        "n_records": 866,
+        "n_patients": 755
+      },
+      "65-80": {
+        "mean": 0.501412429378531,
+        "ci95": [
+          0.46275071633237824,
+          0.5396650587372968
+        ],
+        "n_records": 708,
+        "n_patients": 615
+      },
+      "80+": {
+        "mean": 0.3411764705882353,
+        "ci95": [
+          0.2886297376093295,
+          0.3946696690626541
+        ],
+        "n_records": 340,
+        "n_patients": 274
+      }
+    },
+    "_note": "patient-clustered percentile CIs, same unit and n_boot as the slope intervals; the released table used record-level ones"
+  },
+  "second_basis": {
+    "_note": "The per-band scheme on the RAW, UNCALIBRATED single InceptionTime1D.",
+    "basis": "raw uncalibrated InceptionTime1D, seed 42",
+    "infeasible_cells": {
+      "<40": [
+        "MI",
+        "STTC",
+        "HYP"
+      ],
+      "40-65": [],
+      "65-80": [],
+      "80+": []
+    },
+    "global_fallback": {
+      "by_band": {
+        "<40": {
+          "set_size": 1.6373239436619718,
+          "label_coverage": 0.8903225806451613,
+          "full_cov_all": 0.8802816901408451
+        },
+        "40-65": {
+          "set_size": 2.197459584295612,
+          "label_coverage": 0.9159248269040554,
+          "full_cov_all": 0.9030023094688222
+        },
+        "65-80": {
+          "set_size": 2.2161016949152543,
+          "label_coverage": 0.9073881373569199,
+          "full_cov_all": 0.8799435028248588
+        },
+        "80+": {
+          "set_size": 2.9558823529411766,
+          "label_coverage": 0.9019607843137255,
+          "full_cov_all": 0.8676470588235294
+        }
+      },
+      "slope": {
+        "midpoint": 0.21644275527954476,
+        "midpoint_n_points": 4,
+        "per_record_all": 0.07641718609851916,
+        "per_record_all_n": 2198,
+        "per_record_drop_top": 0.18952007748786945,
+        "per_record_drop_top_n": 2164,
+        "n_topcoded_dropped": 34,
+        "units": "per decade of age",
+        "manuscript_convention": "per_record_drop_top",
+        "rerun_convention": "per_record_all"
+      }
+    },
+    "infeasible": {
+      "by_band": {
+        "<40": {
+          "set_size": 4.253521126760563,
+          "label_coverage": 0.9064516129032258,
+          "full_cov_all": 0.897887323943662
+        },
+        "40-65": {
+          "set_size": 2.197459584295612,
+          "label_coverage": 0.9159248269040554,
+          "full_cov_all": 0.9030023094688222
+        },
+        "65-80": {
+          "set_size": 2.2161016949152543,
+          "label_coverage": 0.9073881373569199,
+          "full_cov_all": 0.8799435028248588
+        },
+        "80+": {
+          "set_size": 2.9558823529411766,
+          "label_coverage": 0.9019607843137255,
+          "full_cov_all": 0.8676470588235294
+        }
+      },
+      "slope": {
+        "midpoint": -0.24569217402148177,
+        "midpoint_n_points": 4,
+        "per_record_all": -0.026621246449901693,
+        "per_record_all_n": 2198,
+        "per_record_drop_top": -0.1755855630617359,
+        "per_record_drop_top_n": 2164,
+        "n_topcoded_dropped": 34,
+        "units": "per decade of age",
+        "manuscript_convention": "per_record_drop_top",
+        "rerun_convention": "per_record_all"
+      }
+    }
+  },
+  "exact_match_rules": {
+    "fixed_half_calibrated": {
+      "<40": 0.7640845070422535,
+      "40-65": 0.6154734411085451,
+      "65-80": 0.501412429378531,
+      "80+": 0.3411764705882353
+    },
+    "fixed_half_uncalibrated": {
+      "<40": 0.7640845070422535,
+      "40-65": 0.6154734411085451,
+      "65-80": 0.501412429378531,
+      "80+": 0.3411764705882353
+    },
+    "max_absdiff_half_cal_vs_raw": 0.0,
+    "validation_tuned": {
+      "<40": 0.7746478873239436,
+      "40-65": 0.6581986143187067,
+      "65-80": 0.53954802259887,
+      "80+": 0.4176470588235294
+    },
+    "validation_tuned_thresholds": {
+      "NORM": 0.6900000000000002,
+      "MI": 0.6400000000000001,
+      "STTC": 0.5300000000000001,
+      "CD": 0.5800000000000002,
+      "HYP": 0.5100000000000001
+    },
+    "footnote_as_published": {
+      "<40": 0.782,
+      "40-65": 0.663,
+      "65-80": 0.558,
+      "80+": 0.432
+    },
+    "_note": "fixed 0.5 is provably identical before and after temperature scaling; the published footnote matches no rule computed here"
+  },
   "gradient_decomposition": {
     "set_size": {
       "by_band": {
