@@ -34,6 +34,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent / 'lib'))
 import calibration as CAL  # noqa: E402
 import conformal as C  # noqa: E402
 import decisions as D  # noqa: E402
+from regress import ols  # noqa: E402
 import pandas as pd
 import matplotlib
 matplotlib.use('Agg')
@@ -377,21 +378,6 @@ D = pd.DataFrame({'age': age_test, 'set_mondrian': set_size_mondrian, 'set_globa
 D['band'] = pd.cut(D.age, [-np.inf, 40, 65, 80, np.inf], right=False, labels=BAND_NAMES)
 
 # ----------------------------------------------------------------------------- (B) trend tests
-def ols(y, X, names):
-    """Plain OLS with HC0 (heteroskedasticity-robust) standard errors."""
-    X = np.column_stack([np.ones(len(y))] + list(X))
-    names = ['const'] + list(names)
-    XtXi = np.linalg.pinv(X.T @ X)
-    beta = XtXi @ X.T @ y
-    resid = y - X @ beta
-    S = (X * resid[:, None]).T @ (X * resid[:, None])
-    V = XtXi @ S @ XtXi
-    se = np.sqrt(np.diag(V))
-    tt = beta / se
-    dof = len(y) - X.shape[1]
-    p = 2 * stats.t.sf(np.abs(tt), dof)
-    return {n: dict(beta=float(b), se=float(s), t=float(t_), p=float(p_))
-            for n, b, s, t_, p_ in zip(names, beta, se, tt, p)}
 
 def trend_block(col, label):
     y = D[col].values
