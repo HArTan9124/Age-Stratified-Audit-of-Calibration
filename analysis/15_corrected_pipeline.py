@@ -27,22 +27,29 @@ reproduction receipts proving they reproduce the submitted numbers bit-exactly.
 from __future__ import annotations
 
 import json
+import os
 import sys
 from pathlib import Path
 
 import numpy as np
 from scipy.optimize import minimize_scalar
-from scipy.stats import spearmanr
+from scipy.stats import ks_2samp, kruskal, spearmanr
 from sklearn.metrics import roc_auc_score
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / 'lib'))
 import calibration as CAL  # noqa: E402
 import conformal as C  # noqa: E402
 import decisions as D  # noqa: E402
+from regress import ols  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 CACHE = ROOT / 'outputs' / 'cached_probabilities'
 OUT_VAL = ROOT / 'outputs' / 'dataset_validation'
+# analysis/11 caches the per-record signal-quality covariates it derives from the
+# raw/filtered pair. Table VIII's adjusted column needs them; without the cache
+# the trend tests still run and that column is reported as unavailable rather
+# than silently dropped.
+NB11_CACHE = Path(os.environ.get('NB11_CACHE', ROOT / 'outputs' / 'nb11_cache'))
 OUT_VAL.mkdir(parents=True, exist_ok=True)
 
 SUPER = ['NORM', 'MI', 'STTC', 'CD', 'HYP']
@@ -387,10 +394,12 @@ def run_variant(members: dict, weight_split: str, corrected: bool) -> dict:
         m_thr = {b: thresholds_as_submitted(pc[bands_cal[b]], y['cal'][bands_cal[b]])
                  for b in BAND_NAMES}
 
-    ss_g = (pt >= g_thr).sum(1).astype(float)
-    ss_m = np.zeros(len(pt))
+    sets_g = (pt >= g_thr).astype(np.int8)
+    sets_m = np.zeros_like(sets_g)
     for b, mask in bands_test.items():
-        ss_m[mask] = (pt[mask] >= m_thr[b]).sum(1)
+        sets_m[mask] = (pt[mask] >= m_thr[b]).astype(np.int8)
+    ss_g = sets_g.sum(1).astype(float)
+    ss_m = sets_m.sum(1).astype(float)
 
     # ONE decision rule for exact-match, everywhere, and it says which one.
     exact = D.exact_match(pt, y['test'], D.FIXED_HALF).astype(float)
@@ -422,13 +431,16 @@ def run_variant(members: dict, weight_split: str, corrected: bool) -> dict:
         exact_match=by_band(exact), exact_match_slope=slopes(exact),
         exact_match_overall=float(exact.mean()),
         exact_match_rho=float(spearmanr(age['test'], exact)[0]),
+        set_size_global_rho=float(spearmanr(age['test'], ss_g)[0]),
+        set_size_mondrian_rho=float(spearmanr(age['test'], ss_m)[0]),
         mondrian_degenerate={b: (m_sets[b].degenerate_classes if m_sets else [])
                              for b in BAND_NAMES},
         mondrian_min_set_size={b: (m_sets[b].min_set_size if m_sets else 0)
                                for b in BAND_NAMES},
         global_degenerate=(g_cells.degenerate_classes if g_cells else []),
         # per-record vectors, for the clustered bootstrap; popped before the JSON dump
-        vectors=dict(global_=ss_g, mondrian=ss_m, exact=exact))
+        vectors=dict(global_=ss_g, mondrian=ss_m, exact=exact,
+                     sets_global=sets_g, sets_mondrian=sets_m, p_cal=pc, p_test=pt))
 
 
 # ------------------------------------------------- isolating the small-cell rule
@@ -611,6 +623,217 @@ def decompose_gradient(members: dict) -> dict:
                     'is not model uncertainty. State the age claim on |S\\Y|. '
                     'Every slope here is per-record under the three conventions, '
                     'and comorbidity_share_of_gradient uses ' + HEADLINE + '.')
+    return out
+
+
+def _cluster_bootstrap_coverage(hit: np.ndarray, pos: np.ndarray, patients: np.ndarray,
+                                n_boot: int = N_BOOT, seed: int = BOOT_SEED) -> dict:
+    """Patient-clustered percentile CI for a conditional coverage rate.
+
+    `hit` and `pos` are per-record 0/1 over the same records: the rate is
+    hit[pos].mean(), i.e. P(class in S | class is a true label). Resampling has
+    to be over patients, as everywhere else in this file, because a patient's
+    repeat ECGs are not independent draws. A resample that happens to contain no
+    positive at all is skipped rather than counted as 0 or 1.
+    """
+    uniq, inv = np.unique(patients, return_inverse=True)
+    by_pat = [np.flatnonzero(inv == i) for i in range(len(uniq))]
+    rng = np.random.default_rng(seed)
+    draws = []
+    for _ in range(n_boot):
+        pick = rng.integers(0, len(uniq), len(uniq))
+        idx = np.concatenate([by_pat[j] for j in pick])
+        m = pos[idx].astype(bool)
+        if m.any():
+            draws.append(hit[idx][m].mean())
+    d = np.asarray(draws)
+    lo, hi = np.percentile(d, [2.5, 97.5])
+    return dict(ci95=[float(lo), float(hi)], se=float(d.std(ddof=1)),
+                n_usable_draws=int(d.size))
+
+
+def _age_of_positives(split: str, pos: np.ndarray) -> dict:
+    """Mean age of a class's positives in one split, sentinel excluded and counted."""
+    a = age[split][pos]
+    finite = a[a != TOPCODE_AGE]
+    return {f'mean_age_{split}_pos_excl_topcode': float(finite.mean()) if finite.size else None,
+            f'n_topcoded_{split}_pos': int((a == TOPCODE_AGE).sum())}
+
+
+def coverage_audit(variant: dict) -> dict:
+    """Per-class coverage under one global threshold, and the CD exchangeability check.
+
+    Split conformal at alpha guarantees MARGINAL coverage, pooled over classes
+    and records. It does not promise that every class, or every age band, is
+    covered at 1-alpha. Reporting only the mean set size hides which classes pay
+    for the guarantee. This is B. Mathunjwa's point (b): a single global
+    threshold buys a valid average and uneven per-class sensitivity.
+
+    Coverage here is per-class sensitivity, P(k in S | y_k = 1), which is the
+    event the guarantee is written on. Denominators are test positives, so a
+    class with few positives in a band carries a wide interval; both are
+    reported, and no rate is read without its n.
+    """
+    target = 1.0 - ALPHA
+    v = variant['vectors']
+    yt, pats = y['test'], pid['test']
+    out = {'target': target, 'pooled': {}, 'by_band': {}, 'below_target': []}
+
+    for rule, sets in (('global', v['sets_global']), ('mondrian', v['sets_mondrian'])):
+        out['pooled'][rule] = {}
+        for k, c in enumerate(SUPER):
+            pos, hit = yt[:, k], sets[:, k]
+            n = int(pos.sum())
+            rate = float(hit[pos.astype(bool)].mean())
+            boot = _cluster_bootstrap_coverage(hit.astype(float), pos, pats)
+            # z against the target, on the clustered SE and on the binomial one,
+            # because the two disagree and the binomial is the optimistic bound.
+            se_bin = float(np.sqrt(target * ALPHA / n))
+            out['pooled'][rule][c] = dict(
+                coverage=rate, n_test_pos=n, ci95=boot['ci95'],
+                se_clustered=boot['se'], se_binomial=se_bin,
+                z_clustered=float((rate - target) / boot['se']) if boot['se'] > 0 else None,
+                z_binomial=float((rate - target) / se_bin),
+                covers_target=bool(boot['ci95'][0] <= target <= boot['ci95'][1]))
+            if boot['ci95'][1] < target:
+                out['below_target'].append(
+                    dict(rule=rule, scope='pooled', band='all', cls=c,
+                         coverage=rate, n=n, ci95=boot['ci95']))
+
+        out['by_band'][rule] = {}
+        for b, mask in bands_test.items():
+            row = {}
+            for k, c in enumerate(SUPER):
+                pos, hit = yt[mask][:, k], sets[mask][:, k]
+                n = int(pos.sum())
+                if n == 0:
+                    row[c] = dict(coverage=None, n_test_pos=0)
+                    continue
+                rate = float(hit[pos.astype(bool)].mean())
+                row[c] = dict(coverage=rate, n_test_pos=n)
+                if rate < target:
+                    out['below_target'].append(
+                        dict(rule=rule, scope='band', band=b, cls=c,
+                             coverage=rate, n=n, ci95=None))
+            out['by_band'][rule][b] = row
+
+    # --- is CAL -> TEST exchangeable for the class that misses target?
+    #
+    # Conformal validity assumes the calibration and test non-conformity scores
+    # are exchangeable. If they are not, the quantile is fitted to a different
+    # distribution than it is applied to, and coverage can miss the target
+    # without any coding defect. The scores are 1 - p over the true positives.
+    ex = {}
+    for k, c in enumerate(SUPER):
+        s_cal = 1.0 - v['p_cal'][y['cal'][:, k].astype(bool), k]
+        s_tst = 1.0 - v['p_test'][yt[:, k].astype(bool), k]
+        ks = ks_2samp(s_cal, s_tst)
+        ex[c] = dict(
+            n_cal_pos=int(s_cal.size), n_test_pos=int(s_tst.size),
+            mean_score_cal=float(s_cal.mean()), mean_score_test=float(s_tst.mean()),
+            median_score_cal=float(np.median(s_cal)), median_score_test=float(np.median(s_tst)),
+            ks_statistic=float(ks.statistic), ks_pvalue=float(ks.pvalue),
+            # Mean age EXCLUDING the age=300 sentinel. Including it makes a class
+            # whose positives are older look younger-or-older at random, because a
+            # single sentinel moves the mean by (300 - age)/n. The sentinel count
+            # is reported beside it so the exclusion is visible, not silent.
+            **_age_of_positives('cal', y['cal'][:, k].astype(bool)),
+            **_age_of_positives('test', yt[:, k].astype(bool)),
+            band_share_cal={b: float(y['cal'][m][:, k].sum() / max(y['cal'][:, k].sum(), 1))
+                            for b, m in bands_cal.items()},
+            band_share_test={b: float(yt[m][:, k].sum() / max(yt[:, k].sum(), 1))
+                             for b, m in bands_test.items()})
+    out['exchangeability'] = ex
+    out['_note'] = (
+        'coverage is per-class sensitivity P(k in S | y_k = 1); CIs are '
+        'patient-clustered percentile intervals, same unit and n_boot as every '
+        'other interval here. Scores are 1 - p over true positives, the same '
+        'non-conformity used to set the thresholds. No multiplicity correction '
+        'is applied across the 5 classes x 4 bands; the flags are descriptive.')
+    return out
+
+
+def trend_tests(variant: dict) -> dict:
+    """Table VIII's trend statistics, recomputed on the corrected run.
+
+    The published Table VIII was computed on the defective set sizes, and
+    `analysis/11` still reproduces those on purpose (its `trend_tests` block
+    carries `rule='conformal_thresholds_as_released (defective)'`). This is the
+    same battery on the corrected per-record outcomes: Kruskal-Wallis across the
+    four bands, Spearman against continuous age, and a per-record OLS slope per
+    decade with HC0 robust SEs, unadjusted and adjusted for acquisition quality.
+
+    The Mondrian row is computed but should not be quoted as a trend: three of
+    its under-40 cells are infeasible, so its band means are not comparable
+    across bands. It is kept here only so the sign reversal can be cited.
+    """
+    v = variant['vectors']
+    a = age['test']
+    keep = a != TOPCODE_AGE
+
+    # Covariates, if analysis/11 has cached them. Rows are in TEST order; the age
+    # column is asserted against our own, so a stale or re-ordered cache cannot
+    # be silently joined to the wrong records.
+    covs, cov_status = None, 'unavailable'
+    cov_f = NB11_CACHE / 'per_record_outcomes.csv'
+    if cov_f.exists():
+        import pandas as pd
+        df = pd.read_csv(cov_f)
+        if len(df) == len(a) and np.allclose(df['age'].values, a):
+            covs = df
+            cov_status = f'loaded from {cov_f}'
+        else:
+            cov_status = f'REJECTED: {cov_f} does not align with the TEST split'
+
+    yt = y['test']
+    sets_g = v['sets_global']
+    outcomes = {
+        'global set size': v['global_'],
+        'global excess |S\\Y|': (sets_g * (1 - yt)).sum(1).astype(float),
+        'per-record |p-y|': np.abs(v['p_test'] - yt).mean(1),
+        'exact-match @0.5': v['exact'],
+        'mondrian set size': v['mondrian'],
+    }
+
+    out = {'covariates': cov_status, 'outcomes': {}}
+    for label, vec in outcomes.items():
+        groups = [vec[m] for m in bands_test.values()]
+        h, p_kw = kruskal(*groups)
+        rho, p_rho = spearmanr(a, vec)
+        row = dict(
+            band_means={b: float(vec[m].mean()) for b, m in bands_test.items()},
+            kruskal_h=float(h), kruskal_p=float(p_kw),
+            spearman_rho=float(rho), spearman_p=float(p_rho))
+        for tag, mask in (('drop_top', keep), ('all_records', np.ones(len(a), bool))):
+            fit = ols(vec[mask], [a[mask] / 10.0], ['age_per_decade'])['age_per_decade']
+            entry = dict(n=int(mask.sum()), beta=fit['beta'], se=fit['se'], p=fit['p'])
+            if covs is not None:
+                cnames = ['snr_db', 'wander_rms_mv', 'hf_rms_mv', 'flat_leads']
+                adj = ols(vec[mask], [a[mask] / 10.0] + [covs[c].values[mask] for c in cnames],
+                          ['age_per_decade'] + cnames)['age_per_decade']
+                entry['beta_adjusted_signal_quality'] = adj['beta']
+                entry['p_adjusted_signal_quality'] = adj['p']
+                entry['attenuation_pct'] = float(100 * (1 - adj['beta'] / fit['beta']))
+                # Table VIII's footnote also quotes the slope after additionally
+                # adjusting for the record's true label count. Comorbidity may lie
+                # on the path from age to set size, so this is attenuation after
+                # adjustment for label count, not removal of a confound.
+                adj2 = ols(vec[mask],
+                           [a[mask] / 10.0] + [covs[c].values[mask] for c in cnames]
+                           + [covs['n_labels'].values[mask]],
+                           ['age_per_decade'] + cnames + ['n_labels'])['age_per_decade']
+                entry['beta_adjusted_sq_and_label_count'] = adj2['beta']
+                entry['p_adjusted_sq_and_label_count'] = adj2['p']
+                entry['attenuation_pct_sq_and_label_count'] = float(
+                    100 * (1 - adj2['beta'] / fit['beta']))
+            row[tag] = entry
+        out['outcomes'][label] = row
+    out['_note'] = (
+        'OLS is per record with HC0 robust SEs; drop_top excludes the 34 '
+        'age=300 sentinels, which is the convention the manuscript states. '
+        'The mondrian row is reported for the sign reversal only: its under-40 '
+        'band contains three infeasible cells, so its band means are not '
+        'comparable across bands.')
     return out
 
 
@@ -996,6 +1219,84 @@ def main() -> None:
                       for k, v in dec['comorbidity_share_sensitivity'].items()))
 
     print('\n' + '=' * 86)
+    print('PER-CLASS COVERAGE -- WHAT ONE GLOBAL THRESHOLD ACTUALLY BUYS')
+    print('=' * 86)
+    cov = coverage_audit(results['C_fully_corrected'])
+    tgt = cov['target']
+    print(f'  Split conformal guarantees MARGINAL coverage at {tgt:.0%}, pooled over')
+    print('  classes and records. It does not promise it class by class or band by band.')
+    for rule in ('global', 'mondrian'):
+        print(f'\n  pooled, {rule} threshold   (per-class sensitivity, patient-clustered CI)')
+        print(f'    {"class":<7s}{"cover":>8s}{"n+":>6s}{"95% CI":>18s}'
+              f'{"z(clust)":>10s}{"z(binom)":>10s}')
+        for c in SUPER:
+            r = cov['pooled'][rule][c]
+            lo, hi = r['ci95']
+            flag = '' if r['covers_target'] else ('  <- BELOW' if hi < tgt else '')
+            print(f'    {c:<7s}{r["coverage"]:>8.3f}{r["n_test_pos"]:>6d}'
+                  f'   [{lo:.3f}, {hi:.3f}]{r["z_clustered"]:>10.2f}'
+                  f'{r["z_binomial"]:>10.2f}{flag}')
+    for rule in ('global', 'mondrian'):
+        print(f'\n  by band, {rule} threshold   (cell = coverage / n test positives)')
+        print(f'    {"band":<8s}' + ''.join(f'{c:>16s}' for c in SUPER))
+        for b in BAND_NAMES:
+            cells = []
+            for c in SUPER:
+                r = cov['by_band'][rule][b][c]
+                if r['coverage'] is None:
+                    cells.append(f'{"-":>16s}')
+                else:
+                    mark = '*' if r['coverage'] < tgt else ' '
+                    cells.append(f'{r["coverage"]:>10.3f}/{r["n_test_pos"]:<4d}{mark}'[:16].rjust(16))
+            print(f'    {b:<8s}' + ''.join(cells))
+    print(f'\n  * = below {tgt:.0%}. No multiplicity correction across 5 classes x 4 bands.')
+    worst = sorted([r for r in cov['below_target'] if r['scope'] == 'band'],
+                   key=lambda r: r['coverage'])[:5]
+    print('  worst cells: ' + '; '.join(
+        f'{r["rule"]} {r["band"]} {r["cls"]} {r["coverage"]:.3f} (n={r["n"]})' for r in worst))
+
+    print('\n' + '=' * 86)
+    print('ARE CALIBRATION AND TEST EXCHANGEABLE, CLASS BY CLASS?')
+    print('=' * 86)
+    print('  Validity assumes it. If the score distributions differ, the quantile is')
+    print('  fitted to one distribution and applied to another, and coverage can miss')
+    print('  the target with no coding defect left to blame.')
+    print(f'  {"class":<7s}{"n+ cal":>8s}{"n+ test":>9s}{"mean s cal":>12s}'
+          f'{"mean s test":>13s}{"KS":>8s}{"p":>10s}{"age cal":>9s}{"age test":>10s}'
+          f'{"sc+":>5s}{"st+":>5s}')
+    print('  (age means exclude the age=300 sentinel; sc+/st+ count the sentinels dropped)')
+    for c in SUPER:
+        e = cov['exchangeability'][c]
+        print(f'  {c:<7s}{e["n_cal_pos"]:>8d}{e["n_test_pos"]:>9d}'
+              f'{e["mean_score_cal"]:>12.4f}{e["mean_score_test"]:>13.4f}'
+              f'{e["ks_statistic"]:>8.3f}{e["ks_pvalue"]:>10.4f}'
+              f'{e["mean_age_cal_pos_excl_topcode"]:>9.1f}'
+              f'{e["mean_age_test_pos_excl_topcode"]:>10.1f}'
+              f'{e["n_topcoded_cal_pos"]:>5d}{e["n_topcoded_test_pos"]:>5d}')
+
+    print('\n' + '=' * 86)
+    print('TABLE VIII, RECOMPUTED ON THE CORRECTED RUN')
+    print('=' * 86)
+    tt = trend_tests(results['C_fully_corrected'])
+    print(f'  covariates: {tt["covariates"]}')
+    print(f'  {"outcome":<22s}' + ''.join(f'{b:>9s}' for b in BAND_NAMES)
+          + f'{"KW H":>9s}{"rho":>8s}{"slope":>10s}{"p":>11s}{"adj":>10s}')
+    for label, r in tt['outcomes'].items():
+        d = r['drop_top']
+        adj = (f'{d["beta_adjusted_signal_quality"]:>10.4f}'
+               if 'beta_adjusted_signal_quality' in d else f'{"n/a":>10s}')
+        print(f'  {label:<22s}' + ''.join(f'{r["band_means"][b]:>9.3f}' for b in BAND_NAMES)
+              + f'{r["kruskal_h"]:>9.1f}{r["spearman_rho"]:>+8.3f}'
+              f'{d["beta"]:>+10.4f}{d["p"]:>11.1e}' + adj)
+    print('  slopes per decade, top-coded dropped (n='
+          f'{tt["outcomes"]["global set size"]["drop_top"]["n"]}); adj = adjusted for'
+          ' the four signal-quality covariates')
+    mr = tt['outcomes']['mondrian set size']
+    print(f'  -> mondrian slope is {mr["drop_top"]["beta"]:+.4f}/decade: the sign reverses.'
+          ' Not quotable as a')
+    print('     trend (three infeasible under-40 cells); cited only for the reversal.')
+
+    print('\n' + '=' * 86)
     print('WHERE THE TOP-CODED RECORDS SIT')
     print('=' * 86)
     tc = topcode_census()
@@ -1027,7 +1328,8 @@ def main() -> None:
         small_cell_rule_isolated=sct, resample_clip_rates=rcr,
         clustered_bootstrap={k: v for k, v in boot.items()},
         band_mean_cis=bci, second_basis=sb, exact_match_rules=emr,
-        gradient_decomposition=dec, topcode_census=tc, temperature_invariance=ti,
+        gradient_decomposition=dec, coverage_audit=cov, trend_tests=tt,
+        topcode_census=tc, temperature_invariance=ti,
         agreement_with_independent_rerun=agr)
     for d in list(results.values()) + list(multiseed.values()):
         d.pop('vectors', None)
