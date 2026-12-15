@@ -166,7 +166,13 @@ recomputed under the corrected rule:
   with all records.
 * **Calibration degrades with age.** ECE after temperature scaling
   0.044 → 0.060 → 0.088 → **0.133**, slope **+0.016 / decade**
-  [+0.013, +0.018].
+  [+0.013, +0.018]. These are the **per-class** temperatures this pipeline
+  fits. The manuscript's Table IV and Table VIII quote a **single global**
+  temperature, 0.045 → 0.060 → 0.088 → 0.133 on the same records; the two
+  schemes differ only in the youngest band and only in the fourth decimal
+  (0.04447 vs 0.04495). Both are correct for what they name, and the
+  manuscript labels its columns `global T` and `band T` explicitly, but the
+  figures should not be quoted against each other.
 * **Exact-match accuracy at a fixed 0.5 rule falls with age**,
   76.4% → **34.1%**, slope −0.072 / decade [−0.083, −0.060].
 * **Per-band macro-AUC** 0.929 / 0.919 / 0.920 / **0.877**.
@@ -309,3 +315,34 @@ recorded values with zero differences.
 
 Agreement between two implementations is the only evidence that the corrected
 numbers are not an artefact of either one.
+
+## The figures carried the defect too
+
+Two of the manuscript's five figures were drawn from the as-released run and
+had to be redrawn, not merely re-captioned.
+
+`fig_conformal.pdf` (Fig. 5) plotted the Mondrian mean set size with a
+y-axis topping out at 3. Under the corrected rule the under-40 Mondrian mean
+is 4.07, off that axis entirely, so the panel could not have been reconciled
+with Table V by any relabelling. Its coverage panel showed
+91.6 / 90.7 / 88.2 / 89.4%, against the corrected 91.5 / 89.3 / 87.1 / 82.9%
+— the corrected series falls with age, the released one did not.
+
+`fig_confound.pdf` (Fig. 6) plotted the withdrawn `+0.2106` Mondrian slope as
+a positive bar, and devoted two of its four panels to the 300-resample
+calibration-stability result that this erratum retracts.
+
+`papers/Conference_Paper_Template/scripts/make_fig456.py` asserts the
+withdrawn values before drawing, so it is not merely stale — it would refuse
+to run against corrected inputs. It now writes those two figures to
+`figures/withdrawn/` instead of over the live ones, and
+`make_fig_corrected.py` draws the replacements from
+`15_corrected_pipeline.json`, variant `C_fully_corrected`, asserting the
+published values first.
+
+The two freed panels of Fig. 6 now carry evidence the corrected text argues
+from and the submitted version never showed: the share of under-40
+resamples in which a cell falls below the feasibility bound (59% per class,
+91% for at least one), and the pooled per-class coverage under the global
+threshold, where CD at 0.839 [0.801, 0.872] is the one class whose interval
+excludes the 0.90 target.

@@ -1,5 +1,12 @@
 """Figs. 4-6 of the paper (conformal sets, confound control, explainability), print size.
 
+WITHDRAWN for Figs. 4 and 5 (fig_conformal, fig_confound). Both plot the Mondrian series
+that the defective conformal quantile produced, and this script still asserts those
+numbers (1.42/2.44/2.27/2.98 and the +0.2106 slope), so it reproduces the figures as
+released -- useful for the erratum, wrong for the manuscript. Those two now go to
+figures/withdrawn/ so a re-run cannot clobber the corrected pair; make_fig_corrected.py
+draws the versions the manuscript uses. Only the explainability figure here is current.
+
 Each figure is one full-width row (7.16 in) at 7 pt, the size used for Figs. 1 and 3,
 with panel letters that match the captions. Inputs:
   <fig456_data.npz>  written by dump_fig456_data.py (re-executed NB06/NB10/NB11 code);
@@ -46,15 +53,17 @@ def panel_letter(ax, letter, dx=-0.24, dy=1.04):
             fontsize=FONT_PT + 1, va='bottom', ha='left')
 
 
-def save(fig, name):
+def save(fig, name, withdrawn=False):
     # Shrink/grow the canvas until the tight bounding box is exactly the text width, so the
     # PDF is placed at 100% and the type prints at FONT_PT.
     for _ in range(4):
         w = fig.get_tightbbox(fig.canvas.get_renderer()).width
         fig.set_size_inches(fig.get_figwidth() + TEXT_WIDTH_IN - w - 0.02, fig.get_figheight())
-    fig.savefig(FIG_DIR / name, bbox_inches='tight', pad_inches=0.01)
+    out = FIG_DIR / 'withdrawn' / name if withdrawn else FIG_DIR / name
+    out.parent.mkdir(exist_ok=True)
+    fig.savefig(out, bbox_inches='tight', pad_inches=0.01)
     plt.close(fig)
-    print('wrote', FIG_DIR / name)
+    print('WITHDRAWN, not used by the manuscript:' if withdrawn else 'wrote', out)
 
 
 x = np.arange(4)
@@ -103,7 +112,7 @@ for i in range(4):
 ax.set_xticks(x); ax.set_xticklabels(BAND_LABELS); ax.set_ylim(0, 3.4)
 ax.set_xlabel('Age band', labelpad=1); ax.set_ylabel('Mean set size (labels)', labelpad=1)
 panel_letter(ax, 'c', dx=-0.22)
-save(fig, 'fig_conformal.pdf')
+save(fig, 'fig_conformal.pdf', withdrawn=True)
 
 # =============================================================== Fig. 5: confound control and stability
 fig, axes = plt.subplots(1, 4, figsize=(TEXT_WIDTH_IN, 1.42),
@@ -175,7 +184,7 @@ ax.text(0.03, 0.97, f'mean {sl.mean():+.3f}\n{int((sl > 0).sum())}/{len(sl)} pos
 ax.set_xlim(-0.02, 0.38); ax.set_ylim(0, 1.45 * ax.get_ylim()[1])
 ax.set_xlabel('Set-size slope per decade', labelpad=1); ax.set_ylabel('Resamples', labelpad=1)
 panel_letter(ax, 'd', dx=-0.34)
-save(fig, 'fig_confound.pdf')
+save(fig, 'fig_confound.pdf', withdrawn=True)
 
 # =============================================================== Fig. 6: explainability
 classes, leads = [str(c) for c in z['classes']], [str(l) for l in z['leads']]
