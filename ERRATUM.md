@@ -231,6 +231,72 @@ age-stratified tests, and the `<40` band cannot support `alpha = 0.10` per-band
 at all with the available calibration data — a design limitation, not a tuning
 choice.
 
+## A second caveat: one global threshold buys an uneven guarantee
+
+Split conformal at `alpha = 0.10` guarantees **marginal** coverage — pooled over
+classes and records. It does not promise 90% for every class, or for every age
+band, and the paper reported mean set size without ever showing what the
+guarantee costs class by class. It is not evenly paid for.
+
+Per-class sensitivity, `P(k in S | y_k = 1)`, on the corrected run
+(`coverage_audit` in `analysis/15_corrected_pipeline.py`; patient-clustered 95%
+percentile intervals, the same unit and `n_boot` as every other interval here):
+
+| Class | test positives | Global threshold | Mondrian threshold |
+|---|---|---|---|
+| NORM | 963 | 0.912 [0.893, 0.929] | 0.920 [0.902, 0.937] |
+| MI | 550 | 0.907 [0.881, 0.931] | 0.898 [0.870, 0.922] |
+| STTC | 521 | 0.889 [0.860, 0.914] | 0.889 [0.862, 0.915] |
+| CD | 496 | **0.839 [0.801, 0.872]** | 0.887 [0.855, 0.917] |
+| HYP | 262 | 0.885 [0.847, 0.920] | 0.882 [0.839, 0.919] |
+
+**CD is the only class that misses the target**, and it is the only interval
+that excludes 0.90. Under the global threshold its shortfall is **3.45
+clustered SE** below target (4.55 on the optimistic binomial SE). An earlier
+note put this at about 2.5 SE; recomputed with patient clustering it is worse
+than that, not better. Under per-band (Mondrian) thresholds CD recovers to
+0.887 — the one respect in which the Mondrian variant does better, and it comes
+at the cost of the `<40` band being infeasible at all.
+
+Band by band the spread is wider still. Under the global threshold the worst
+cells are `80+` NORM **0.619** (n = 21), `<40` CD **0.622** (n = 37), `<40`
+STTC **0.700** (n = 20) and `40–65` CD **0.771** (n = 140); under Mondrian,
+`<40` CD **0.703** (n = 37) and `80+` STTC **0.783** (n = 143). Several of these
+denominators are small, and **no correction is applied for multiplicity** across
+the 5 classes x 4 bands, so the individual cells are descriptive rather than
+tested. The pooled CD result does not depend on any of that.
+
+### Is calibration exchangeable with test, class by class?
+
+Conformal validity assumes the calibration and test non-conformity scores are
+exchangeable. If they are not, the quantile is fitted to one distribution and
+applied to another, and coverage can miss the target with no coding defect left
+to blame. Comparing `1 - p` over the true positives of each class:
+
+| Class | mean score, CAL | mean score, TEST | gap | KS | p |
+|---|---|---|---|---|---|
+| CD | 0.1906 | 0.2435 | **+0.0529** | 0.097 | 0.079 |
+| NORM | 0.1478 | 0.1380 | −0.0098 | 0.046 | 0.487 |
+| HYP | 0.3368 | 0.3435 | +0.0067 | 0.095 | 0.398 |
+| MI | 0.2564 | 0.2587 | +0.0023 | 0.039 | 0.932 |
+| STTC | 0.2503 | 0.2508 | +0.0006 | 0.072 | 0.310 |
+
+CD's gap is an order of magnitude larger than any other class's, and CD has the
+smallest KS p-value of the five. Its test positives are simply harder than its
+calibration positives, so a threshold fitted on the latter under-covers the
+former. **This is not an age-composition artefact.** CD's band shares are close
+between the two splits (`80+`: 29.6% CAL vs 27.2% TEST), and with the `age = 300`
+sentinel excluded the mean age of CD positives is 68.2 (CAL) against 66.6 (TEST)
+— a 1.6-year difference, in line with the other four classes. Including the
+sentinel makes that gap look like 6.2 years; it is an artefact of the sentinel
+and should not be quoted.
+
+At `p = 0.079` on one of five classes this is suggestive, not established —
+it is exactly the kind of single-class signal that multiplicity would absorb.
+It is reported because it names a mechanism for the one coverage failure that
+survives pooling, and because the alternative explanation (age composition) is
+ruled out above rather than assumed away.
+
 ## Independent verification
 
 The corrected numbers were reproduced by a second, independently written
