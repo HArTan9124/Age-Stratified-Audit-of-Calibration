@@ -147,3 +147,8 @@ desktop.ini
 !outputs/cached_probabilities/
 !outputs/cached_probabilities/*.npz
 !outputs/cached_probabilities/*.json
+
+# analysis/11's working cache (NB11_CACHE). Pure derived data: member_probs.npz
+# duplicates outputs/cached_probabilities/, and the two CSVs are recomputed from
+# data/processed/ by the script itself. Slow to rebuild, worthless to review.
+outputs/nb11_cache/
