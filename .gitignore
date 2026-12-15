@@ -152,3 +152,6 @@ desktop.ini
 # duplicates outputs/cached_probabilities/, and the two CSVs are recomputed from
 # data/processed/ by the script itself. Slow to rebuild, worthless to review.
 outputs/nb11_cache/
+
+# Local-only archive: superseded manuscript PDFs and pre-edit .bak snapshots.
+archive/
