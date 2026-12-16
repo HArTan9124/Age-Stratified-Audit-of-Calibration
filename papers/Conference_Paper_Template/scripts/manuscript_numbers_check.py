@@ -149,6 +149,9 @@ def main() -> int:
     dec = d['gradient_decomposition']
     want('comorbidity accounting share', 100 * dec['comorbidity_share_of_gradient'], '%.0f\\%%')
     want('|Y| slope', dec['n_labels']['slope']['per_record_drop_top'], '%+.3f')
+    # V-C closes the identity |S| = |Y| + |S\Y| - missed, so the three printed terms add up
+    want('missed-label slope', dec['missed']['slope']['per_record_drop_top'], '%.3f')
+    want('false-positive slope', dec['false_positives']['slope']['per_record_drop_top'], '%+.3f')
     gss = tt['global set size']['drop_top']
     want('label-count attenuation', gss['attenuation_pct_sq_and_label_count'], '%.0f\\%%')
     exc = tt['global excess |S\\Y|']['drop_top']
