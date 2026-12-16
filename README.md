@@ -19,8 +19,9 @@ Research code for an age-stratified reliability audit of a literature-competitiv
 >
 > **Read [ERRATUM.md](ERRATUM.md) before using any number from this
 > repository or from the accompanying manuscript.** It lists each defect, the
-> corrected values, and which conclusions survive. The manuscript has not yet
-> been updated.
+> corrected values, and which conclusions survive. Release **v1.1.0**
+> (2026-12-16) contains the corrected pipeline (`analysis/15`, `analysis/16`)
+> and its results, and the manuscript has been revised to match.
 
 ## Summary of findings
 
@@ -182,7 +183,8 @@ Please also cite the PTB-XL dataset: Wagner, P. et al. (2020), *PTB-XL, a Large 
 
 The code is released under the MIT License (see [LICENSE](LICENSE)). The trained
 checkpoints of all ensemble members (seed 42 and seeds 1, 7, 13), plus the HYP
-ablation model, are attached to the GitHub release
-[v1.0.0](https://github.com/HArTan9124/Age-Stratified-Audit-of-Calibration/releases/tag/v1.0.0)
-and archived on Zenodo. Place them in `outputs/` to rerun the notebooks. PTB-XL itself
+ablation model, are attached to the GitHub releases
+[v1.1.0](https://github.com/HArTan9124/Age-Stratified-Audit-of-Calibration/releases/tag/v1.1.0)
+and [v1.0.0](https://github.com/HArTan9124/Age-Stratified-Audit-of-Calibration/releases/tag/v1.0.0)
+(the same files; see `SHA256SUMS.txt`). Place them in `outputs/` to rerun the notebooks. PTB-XL itself
 (CC BY 4.0) is not redistributed here.

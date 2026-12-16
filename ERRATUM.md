@@ -3,6 +3,9 @@
 **Date:** 2026-12-11
 **Applies to:** release [v1.0.0](https://github.com/HArTan9124/Age-Stratified-Audit-of-Calibration/releases/tag/v1.0.0)
 and every version of the accompanying manuscript written before this date.
+**Corrected in:** release [v1.1.0](https://github.com/HArTan9124/Age-Stratified-Audit-of-Calibration/releases/tag/v1.1.0)
+(2026-12-16), which adds `analysis/15_corrected_pipeline.py` and
+`analysis/16_upstream_validation_weights.py`.
 
 An external review of the released code found three defects. One of them
 invalidates a headline result. This file records what was wrong, what the
