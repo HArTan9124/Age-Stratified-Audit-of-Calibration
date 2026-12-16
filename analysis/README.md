@@ -15,6 +15,10 @@ analysis/
 The numbering continues the notebooks: `analysis/11_*.py` is the script form of
 `notebooks/11_*.ipynb`. `15_corrected_pipeline.py` has no notebook — it was
 written after the code review and runs from cached probabilities in seconds.
+`16_upstream_validation_weights.py` recomputes what sits upstream of it
+(Tables I–III, Section V-B, Fig. 2's inputs) on VALIDATION weights, after
+first reproducing the published CAL-weighted values as a receipt; it refuses
+to write output if any receipt fails (about 5 minutes on a CPU).
 
 ## lib/ — one implementation per quantity
 

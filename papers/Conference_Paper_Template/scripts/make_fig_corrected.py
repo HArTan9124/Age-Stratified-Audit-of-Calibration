@@ -101,12 +101,17 @@ ax.legend(loc='upper right', ncol=1, borderaxespad=0.1,
 panel_letter(ax, 'a', dx=-0.22)
 
 ax = axes[1]
+# Full-set coverage over the records that carry at least one superclass label --
+# the definition Table IV and Section V-C quote. This panel used to plot the
+# all-records variant, which counts the 40 unlabelled TEST records as covered and
+# reads up to 1.0 point higher in the older bands, so figure and table disagreed.
 rep = {'global': V['set_report_global'], 'mondrian': V['set_report_mondrian']}
-cov = {s: 100 * np.array([rep[s][b]['full_cov_all'] for b in BANDS]) for s in rep}
-cov_ci = {s: 100 * np.array([wilson(round(rep[s][b]['full_cov_all'] * rep[s][b]['n_records']),
-                                   rep[s][b]['n_records']) for b in BANDS]) for s in rep}
-assert np.allclose(np.round(cov['global'], 1), [88.7, 85.7, 86.4, 87.9])
-assert np.allclose(np.round(cov['mondrian'], 1), [91.5, 89.3, 87.1, 82.9])
+cov = {s: 100 * np.array([rep[s][b]['full_cov_labelled'] for b in BANDS]) for s in rep}
+cov_ci = {s: 100 * np.array([wilson(round(rep[s][b]['full_cov_labelled'] * rep[s][b]['n_labelled']),
+                                   rep[s][b]['n_labelled']) for b in BANDS]) for s in rep}
+assert np.allclose(np.round(cov['global'], 1), [88.7, 85.6, 86.1, 87.2])       # Table IV
+assert np.allclose(np.round(cov['mondrian'], 1), [91.5, 89.2, 86.9, 81.9])     # Table IV
+assert sum(rep['global'][b]['n_labelled'] for b in BANDS) == 2158
 ax.axhline(90, color='0.45', ls='--', lw=0.6)
 ax.text(-0.55, 90.3, '90%', ha='left', va='bottom', color='0.35')
 for off, s, c, m in ((-0.1, 'global', GLOBAL_C, 'o'), (0.1, 'mondrian', MONDRIAN_C, 's')):
@@ -119,17 +124,22 @@ ax.set_ylim(78, 96)
 panel_letter(ax, 'b', dx=-0.22)
 
 ax = axes[2]
-sb = C['second_basis']['infeasible']['by_band']
+# Replication on the raw, uncalibrated single InceptionTime1D under ONE global
+# threshold per class -- the method the headline rests on. This panel used to
+# show the per-band (Mondrian) scheme, whose <40 cells are infeasible on any
+# basis, so it replicated the withdrawn method rather than the surviving one.
+sb2 = C['second_basis']['global']
+sb = sb2['by_band']
 s1 = np.array([sb[b]['set_size'] for b in BANDS])
 c1 = 100 * np.array([sb[b]['label_coverage'] for b in BANDS])
-assert np.allclose(np.round(s1, 2), [4.25, 2.20, 2.22, 2.96])               # Section V-C text
-assert np.allclose(np.round(c1, 1), [90.6, 91.6, 90.7, 90.2])
-assert C['second_basis']['infeasible_cells']['<40'] == ['MI', 'STTC', 'HYP']
-ax.bar(x, s1, 0.55, color='0.70', edgecolor='0.25', lw=0.25)
-ax.bar([0], s1[:1], 0.55, color='none', edgecolor='0.15', lw=0.4, hatch='////')
+assert np.allclose(np.round(s1, 2), [1.44, 1.72, 2.15, 2.56])               # Section V-C text
+assert np.allclose(np.round(c1, 1), [91.9, 88.8, 89.7, 90.6])
+assert not sb2['degenerate_classes'] and np.all(np.diff(s1) > 0)
+assert round(sb2['slope']['per_record_drop_top'], 3) == 0.201               # Section V-C text
+ax.bar(x, s1, 0.55, color=GLOBAL_C, edgecolor='0.25', lw=0.25)
 for i in range(4):
-    ax.text(i, s1[i] + 0.08, f'{c1[i]:.1f}%', ha='center', va='bottom', fontsize=FONT_PT - 1)
-ax.set_xticks(x); ax.set_xticklabels(BAND_LABELS); ax.set_ylim(0, 4.55)
+    ax.text(i, s1[i] + 0.06, f'{c1[i]:.1f}%', ha='center', va='bottom', fontsize=FONT_PT - 1)
+ax.set_xticks(x); ax.set_xticklabels(BAND_LABELS); ax.set_ylim(0, 3.1)
 ax.set_xlabel('Age band', labelpad=1); ax.set_ylabel('Mean set size (labels)', labelpad=1)
 panel_letter(ax, 'c', dx=-0.22)
 save(fig, 'fig_conformal.pdf')

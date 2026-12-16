@@ -118,9 +118,22 @@ Two related labelling errors, found while checking the above:
 ## 3. Ensemble weights were fitted on the conformal calibration split
 
 The AUC-weighted soft-voting weights were fitted on the split later used for
-conformal calibration. Refitting them on the validation split changes almost
-nothing — macro-AUC 0.924491 → 0.924478 — and does not affect any conclusion.
-It is corrected for cleanliness, not because it changed a result.
+conformal calibration. They are now fitted on VALIDATION — 0.3287 / 0.3369 /
+0.3343 in place of 0.3273 / 0.3372 / 0.3355, which is the recipe NB03 used
+before NB05 moved them. Refitting changes almost nothing (macro-AUC 0.924491 →
+0.924478) and no conclusion, but it is applied to **every** ensemble-dependent
+number, not only the conformal stage:
+
+* `analysis/15_corrected_pipeline.py` (variant C) — conformal sets, coverage,
+  the gradient decomposition, the trend tests and the four reseeded runs;
+* `analysis/16_upstream_validation_weights.py` (added 2026-12-15) — Table I,
+  Table II's per-band macro-AUC, Table III, the Section V-B calibration and
+  error-detection figures and Fig. 2, which had stayed on the CAL weights
+  until then. It first re-derives all 123 published values under the CAL
+  weights with the original procedures, bootstrap streams included, and
+  refuses to write anything unless every one reproduces; so each difference
+  it reports is attributable to the weights alone. The largest is 0.00054
+  (under-40 ECE after per-band temperature, 0.0478 → 0.0472).
 
 The per-class **temperatures** are still fitted on the calibration split. This
 cannot move a conformal prediction set: temperature scaling is strictly
@@ -151,6 +164,29 @@ changed as a result of this fix; what changed is that the number can now be
 regenerated.
 
 ---
+
+## 5. Corrections applied with the 15 December 2026 review
+
+* **The "optimized blend + TTA" result (macro-AUC 0.9269) is withdrawn.**
+  `notebooks/08_Improved_Ensemble.ipynb` optimised its blend weights on the
+  CONFORMAL_CALIBRATION split — the defect of §3 again — and then chose the
+  best of eight configurations by TEST macro-AUC, reporting that TEST AUC with
+  an interval. It was never part of the audit and is removed from the
+  manuscript rather than refitted.
+* **Section V-G's exact-match ρ = −0.343 ± 0.017 was the conformal-set rule**
+  (`14_full_ensemble_multiseed.json`), not Table II's 0.5 rule. On the 0.5
+  rule it is **−0.277 ± 0.014**, monotone in all four seeds.
+* **Table IV's full-set coverage is over the 2,158 labelled TEST records**,
+  while its footnote said the 40 unlabelled records counted as covered, and
+  Fig. 3b plotted that all-records variant (up to 1.0 point higher in the
+  older bands). Footnote and figure now use the labelled definition.
+* **The second-probability-basis replication (Fig. 3c) used per-band
+  thresholds**, whose `<40` cells are infeasible on any basis. It now uses one
+  global threshold on the raw single InceptionTime1D: 1.44 / 1.72 / 2.15 /
+  2.56, +0.201 per decade, which replicates the surviving claim.
+* **The band-level ECE slope interval** in Table V was the earlier
+  record-level bootstrap's ([0.0131, 0.0184]); the patient-clustered one the
+  analysis now uses is [0.0130, 0.0185] on VALIDATION weights.
 
 ## What survives
 

@@ -7,11 +7,18 @@ Same data and the same methods as the original panels:
           (NB11 F1: right=True bins), titled with the band macro-ECE;
   (d)     macro-ECE by age band before/after scaling (NB11 values = Table IV);
   (e)     risk-coverage, deferring the highest ensemble-disagreement cases (NB05).
-Every number drawn is asserted against the values already reported in the paper.
 
-Usage: python make_fig4_calibration.py <probs.npz> <member_probs.npz>
+The ensemble is the VALIDATION-weighted one (weights 0.3287/0.3369/0.3343). The
+first version of this script read NB05's arrays, whose weights were fitted on
+the conformal calibration split -- the double use the desk reject objected to --
+and asserted the CAL-weighted values. Its inputs now come from
+analysis/16_upstream_validation_weights.py, and every drawn number is asserted
+against that script's JSON, which itself reproduces the published CAL-weighted
+values as a receipt before writing anything.
+
+Usage: python make_fig4_calibration.py
 """
-import sys
+import json
 from pathlib import Path
 
 import matplotlib
@@ -20,7 +27,11 @@ import matplotlib.pyplot as plt
 import numpy as np
 from sklearn.metrics import roc_auc_score
 
+ROOT = Path(__file__).resolve().parents[3]
 OUT = Path(__file__).resolve().parents[1] / 'figures' / 'fig4_calibration.pdf'
+ARRAYS = ROOT / 'outputs' / 'dataset_validation' / '16_fig2_inputs.npz'
+REF = json.loads((ROOT / 'outputs' / 'dataset_validation' /
+                  '16_upstream_validation_weights.json').read_text())['validation_weights']
 CLASSES = ['NORM', 'MI', 'STTC', 'CD', 'HYP']
 MEMBERS = ['DualBranchECGNet', 'InceptionTime1D', 'ResNet1D101']
 BANDS = ['<40', '40-65', '65-80', '80+']
@@ -29,8 +40,8 @@ TEXT_WIDTH_IN = 7.16
 FONT_PT = 7
 BAR_C, LINE_C = '#6fa8d6', '#c0392b'
 
-z = np.load(sys.argv[1])
-mem = np.load(sys.argv[2])
+z = np.load(ARRAYS)
+mem = z
 y, age = z['y_test'], z['age_test']
 p_unc, p_cal = z['p_ens_test'], z['p_test_c']
 band_masks = [age < 40, (age >= 40) & (age < 65), (age >= 65) & (age < 80), age >= 80]
@@ -65,17 +76,21 @@ def macro_auc(Y, P):
 # ---------------------------------------------------------------- numbers, checked against the paper
 ece_unc = [reliability(y[:, k], p_unc[:, k], right=False)[3] for k in range(5)]
 ece_cal = [reliability(y[:, k], p_cal[:, k], right=False)[3] for k in range(5)]
-assert np.allclose(np.round(ece_unc, 3), [0.082, 0.076, 0.063, 0.090, 0.097]), ece_unc   # old panel titles
-assert abs(np.mean(ece_unc) - 0.0817) < 5e-5 and abs(np.mean(ece_cal) - 0.0747) < 5e-5  # Sec. V-B
+vb = REF['section_VB']
+assert np.allclose(ece_unc, [vb['per_class_ece_uncal'][c] for c in CLASSES], atol=1e-7), ece_unc
+assert np.allclose(ece_cal, [vb['per_class_ece_cal'][c] for c in CLASSES], atol=1e-7), ece_cal
+assert abs(np.mean(ece_unc) - vb['macro_ece_uncal']['point']) < 1e-7                       # Sec. V-B
+assert abs(np.mean(ece_cal) - vb['macro_ece_cal']['point']) < 1e-7
 band_unc = [macro_ece(m, p_unc) for m in band_masks]
 band_cal = [macro_ece(m, p_cal) for m in band_masks]
-assert np.allclose(np.round(band_unc, 4), [0.0551, 0.0699, 0.0941, 0.1351]), band_unc     # Table IV
-assert np.allclose(np.round(band_cal, 4), [0.0450, 0.0599, 0.0879, 0.1333]), band_cal
+t3 = REF['table_III']
+assert np.allclose(band_unc, [t3[b]['ece_uncal'] for b in BANDS], atol=1e-7), band_unc      # Table III
+assert np.allclose(band_cal, [t3[b]['ece_global_temp'] for b in BANDS], atol=1e-7), band_cal
 
 u_disag = np.stack([mem[f'{n}_p_test'] for n in MEMBERS]).std(0).mean(1)
 pred_bin = (p_cal >= 0.5).astype(int)
 correct = (pred_bin == y).all(1)
-assert abs(roc_auc_score(~correct, u_disag) - 0.7373) < 5e-4                              # Sec. V-B
+assert abs(roc_auc_score(~correct, u_disag) - vb['errdet_auc_disagreement']['point']) < 1e-9  # Sec. V-B
 order = np.argsort(u_disag)
 cov_grid = np.linspace(0.5, 1.0, 26)
 auc_cov, acc_cov = [], []

@@ -3482,6 +3482,48 @@
       "65-80": [],
       "80+": []
     },
+    "global": {
+      "by_band": {
+        "<40": {
+          "set_size": 1.443661971830986,
+          "label_coverage": 0.9193548387096775,
+          "full_cov_all": 0.9119718309859155,
+          "full_cov_labelled": 0.9119718309859155
+        },
+        "40-65": {
+          "set_size": 1.7193995381062355,
+          "label_coverage": 0.8882294757665677,
+          "full_cov_all": 0.8729792147806005,
+          "full_cov_labelled": 0.872093023255814
+        },
+        "65-80": {
+          "set_size": 2.1497175141242937,
+          "label_coverage": 0.8969823100936525,
+          "full_cov_all": 0.865819209039548,
+          "full_cov_labelled": 0.862914862914863
+        },
+        "80+": {
+          "set_size": 2.5647058823529414,
+          "label_coverage": 0.9058823529411765,
+          "full_cov_all": 0.8676470588235294,
+          "full_cov_labelled": 0.8598130841121495
+        }
+      },
+      "slope": {
+        "midpoint": 0.21021071423886506,
+        "midpoint_n_points": 4,
+        "per_record_all": 0.07742013209999214,
+        "per_record_all_n": 2198,
+        "per_record_drop_top": 0.20071894755269978,
+        "per_record_drop_top_n": 2164,
+        "n_topcoded_dropped": 34,
+        "units": "per decade of age",
+        "manuscript_convention": "per_record_drop_top",
+        "rerun_convention": "per_record_all"
+      },
+      "spearman_rho": 0.3938923226360065,
+      "degenerate_classes": []
+    },
     "global_fallback": {
       "by_band": {
         "<40": {

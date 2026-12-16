@@ -332,6 +332,11 @@ def second_basis(members: dict) -> dict:
     is what they are at alpha=0.10, makes it the largest band and reverses the
     trend. The basis is a replication of everything except the one cell that
     decides the sign.
+
+    So the replication the manuscript can stand on is the third policy here,
+    `global`: one threshold per class fitted on the whole calibration split, as
+    the headline uses. No cell is small at that level (the smallest class has
+    126 positives), so it replicates the surviving claim rather than a fallback.
     """
     p_cal = members['InceptionTime1D']['cal']
     p_test = members['InceptionTime1D']['test']
@@ -340,6 +345,19 @@ def second_basis(members: dict) -> dict:
     out = {'_note': second_basis.__doc__.strip().splitlines()[0],
            'basis': 'raw uncalibrated InceptionTime1D, seed 42',
            'infeasible_cells': {}}
+
+    sets = (p_test >= g.thresholds).astype(int)
+    rep = {}
+    for b, mask_t in bands_test.items():
+        r = C.evaluate_sets(sets[mask_t], y['test'][mask_t], class_names=SUPER, group=b).__dict__
+        rep[b] = dict(set_size=r['set_size'],
+                      label_coverage=float(1.0 - r['missed_set_size'] / r['n_labels']),
+                      full_cov_all=r['full_cov_all'], full_cov_labelled=r['full_cov_labelled'])
+    ss = sets.sum(1).astype(float)
+    out['global'] = dict(by_band=rep, slope=slopes(ss),
+                         spearman_rho=float(spearmanr(age['test'], ss)[0]),
+                         degenerate_classes=g.degenerate_classes)
+
     for policy in ('global_fallback', 'infeasible'):
         ss = np.zeros(len(p_test))
         rep = {}
@@ -1166,7 +1184,7 @@ def main() -> None:
     sb = second_basis(store[42])
     print(f'  infeasible cells: ' + '; '.join(
         f'{b}: {", ".join(v) if v else "--"}' for b, v in sb['infeasible_cells'].items()))
-    for policy in ('global_fallback', 'infeasible'):
+    for policy in ('global', 'global_fallback', 'infeasible'):
         r = sb[policy]
         print(f'  {policy:<16s}' + ''.join(f'{r["by_band"][b]["set_size"]:>9.2f}'
                                            for b in BAND_NAMES) +
@@ -1174,7 +1192,9 @@ def main() -> None:
         print(f'  {"":16s}' + ''.join(f'{100 * r["by_band"][b]["label_coverage"]:>8.1f}%'
                                       for b in BAND_NAMES) + '   label-level coverage')
     print('  -> the same three <40 cells are infeasible on this basis too, so the')
-    print('     replication tested the fallback policy, not the youngest band.')
+    print('     per-band replication tested the fallback policy, not the youngest band.')
+    print('     `global` (one threshold per class on the whole split) is the replication')
+    print('     of the surviving claim: rho %+.3f.' % sb['global']['spearman_rho'])
 
     print('\n' + '=' * 86)
     print('AGREEMENT WITH THE INDEPENDENT RE-RUN')
