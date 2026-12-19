@@ -8,10 +8,16 @@ figure may appear in the manuscript at all.
 
     .venv/bin/python -I papers/Conference_Paper_Template/scripts/manuscript_numbers_check.py
 
+By default it checks the IEEE manuscript. `--tex A.tex B.tex ...` checks a
+manuscript split over several files instead (the CMPB main text and its
+supplement): a quoted figure may sit in any of them, and a withdrawn figure
+may sit in none.
+
 Exit status is 0 only when every check passes, so it can gate a submission.
 """
 from __future__ import annotations
 
+import argparse
 import json
 import re
 
@@ -53,8 +59,13 @@ WITHDRAWN = ['1.42', '2.98', '0.2106', '0.2413', '0.2491', '0.2605', '0.2688',
 
 
 def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument('--tex', nargs='+', type=Path, default=[TEX],
+                    help='manuscript file(s); default: the IEEE manuscript')
+    files = [p.resolve() for p in ap.parse_args().tex]
     # Whitespace-normalised, so a figure split across a source line still counts.
-    tex = re.sub(r'\s+', ' ', TEX.read_text())
+    texts = {p: re.sub(r'\s+', ' ', p.read_text()) for p in files}
+    tex = ' '.join(texts.values())
     d = json.loads(JSON.read_text())
     up = json.loads(UPSTREAM.read_text())['validation_weights']
     c = d['seed42_variants']['C_fully_corrected']
@@ -193,9 +204,11 @@ def main() -> int:
                    'nine positives'))
 
     bad = [(w, w in tex) for w in WITHDRAWN]
+    where = {w: [p.name for p, t in texts.items() if w in t] for w in WITHDRAWN}
 
     width = max(len(l) for l, _, _ in checks) + 2
-    print(f'manuscript : {TEX.relative_to(ROOT)}')
+    for p in files:
+        print(f'manuscript : {p.relative_to(ROOT) if p.is_relative_to(ROOT) else p}')
     print(f'source     : {JSON.relative_to(ROOT)}\n')
     missing = [(l, t) for l, ok, t in checks if not ok]
     for label, ok, text in checks:
@@ -205,7 +218,7 @@ def main() -> int:
 
     present = [w for w, hit in bad if hit]
     for w in present:
-        print(f'  WITHDRAWN FIGURE STILL PRESENT: "{w}"')
+        print(f'  WITHDRAWN FIGURE STILL PRESENT: "{w}" in {", ".join(where[w])}')
     print(f'{len(WITHDRAWN) - len(present)}/{len(WITHDRAWN)} withdrawn figures absent')
 
     ok = not missing and not present

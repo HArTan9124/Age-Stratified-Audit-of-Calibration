@@ -113,6 +113,16 @@ Two related labelling errors, found while checking the above:
   (76.4 / 61.5 / 50.1 / 34.1 both ways). The nearest rule that reproduces the
   quoted `78.2 / 66.3 / 55.8 / 43.2` is a validation-tuned one, and even that
   gives 77.5 / 65.8 / 54.0 / 41.8.
+  *Where they came from* (traced 18 Dec 2026): no code computes them. They
+  occur once in the repository, as text typed into a `print` statement in
+  `notebooks/09_RandomForest_Baseline.ipynb` ("Deep-learning ensemble (NB03)
+  for reference"), present since the first commit. NB03 never printed them and
+  no notebook output contains them. They were copied from a run that was never
+  recorded, and the manuscript footnote then labelled them "pre-calibration".
+  That was our error. On 19 Dec 2026 the typed line was removed from NB09.
+  A new cell now reads the ensemble's fixed-0.5 values from
+  `outputs/dataset_validation/15_corrected_pipeline.json` and prints
+  76.4 / 61.5 / 50.1 / 34.1.
 * **F-max has two definitions in this repository.** `0.7467` is the
   uncalibrated ensemble on a 0.05 threshold grid; `0.7463`, stored in
   `review_closeout_metrics.json`, is the temperature-scaled ensemble on a 0.01
