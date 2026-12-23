@@ -19,6 +19,9 @@ written after the code review and runs from cached probabilities in seconds.
 (Tables I–III, Section V-B, Fig. 2's inputs) on VALIDATION weights, after
 first reproducing the published CAL-weighted values as a receipt; it refuses
 to write output if any receipt fails (about 5 minutes on a CPU).
+`17_sex_stratified_check.py` splits the headline run (15's variant C, seed 42)
+by PTB-XL's binary sex field for the CMPB supplement; it imports 15's functions and
+refuses to write unless it reproduces 15's band means and slope (a few seconds).
 
 ## lib/ — one implementation per quantity
 

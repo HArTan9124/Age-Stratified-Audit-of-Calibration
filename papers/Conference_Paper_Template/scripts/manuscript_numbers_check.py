@@ -11,7 +11,8 @@ figure may appear in the manuscript at all.
 By default it checks the IEEE manuscript. `--tex A.tex B.tex ...` checks a
 manuscript split over several files instead (the CMPB main text and its
 supplement): a quoted figure may sit in any of them, and a withdrawn figure
-may sit in none.
+may sit in none. `--sex` also checks the sex-stratified figures (CMPB Limitations
+and Supplement S5) against `17_sex_stratified_check.json`.
 
 Exit status is 0 only when every check passes, so it can gate a submission.
 """
@@ -30,6 +31,8 @@ TEX = ROOT / 'papers' / 'Conference_Paper_Template' / 'Manuscript_IEEE_Conferenc
 JSON = ROOT / 'outputs' / 'dataset_validation' / '15_corrected_pipeline.json'
 # Tables I-III, Section V-B and Fig. 2 on VALIDATION weights; see analysis/16.
 UPSTREAM = ROOT / 'outputs' / 'dataset_validation' / '16_upstream_validation_weights.json'
+# Sex-stratified check of the headline run, CMPB only; see analysis/17.
+SEX = ROOT / 'outputs' / 'dataset_validation' / '17_sex_stratified_check.json'
 BANDS = ['<40', '40-65', '65-80', '80+']
 
 # Figures withdrawn by ERRATUM.md. Any of these in the manuscript is a blocker:
@@ -62,7 +65,10 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument('--tex', nargs='+', type=Path, default=[TEX],
                     help='manuscript file(s); default: the IEEE manuscript')
-    files = [p.resolve() for p in ap.parse_args().tex]
+    ap.add_argument('--sex', action='store_true',
+                    help='also check the sex-stratified figures (CMPB)')
+    args = ap.parse_args()
+    files = [p.resolve() for p in args.tex]
     # Whitespace-normalised, so a figure split across a source line still counts.
     texts = {p: re.sub(r'\s+', ' ', p.read_text()) for p in files}
     tex = ' '.join(texts.values())
@@ -197,6 +203,33 @@ def main() -> int:
     has('ECE band slope', '$%s$ [%.4f, %.4f]' % (sgn(eb['slope_per_decade']), *eb['ci95']))
     has('ECE band means', ' / '.join('%.3f' % eb['by_band'][b] for b in BANDS))
     want('youngest-band ECE, abstract', eb['by_band']['<40'], '$%.3f$')
+
+    # --- sex-stratified check (analysis/17), CMPB Limitations and S5
+    if args.sex:
+        sx = json.loads(SEX.read_text())
+        assert sx['meta']['test_patients_with_mixed_sex_codes'] == 0
+        sd = sx['slope_difference']
+        assert not sd['ci_excludes_zero'], 'sex slope difference is now significant'
+        want('sex slope difference', sd['female_minus_male'], '%.3f')
+        has('sex slope difference CI', '[%.3f, %.3f]' % tuple(sd['ci95']))
+        for s in ('male', 'female'):
+            r = sx[s]
+            has(f'{s} records', f"{r['n_records'] // 1000}{{,}}{r['n_records'] % 1000:03d}")
+            want(f'{s} set-size slope', r['set_size_slope_per_decade'], '%+.3f')
+            has(f'{s} slope CI', '[%.3f, %.3f]' % tuple(r['set_size_slope_boot']['ci95']))
+            for b in ('<40', '80+'):
+                want(f'{s} |S| {b}', r['by_band'][b]['mean_set_size'], '%.2f')
+            # stated as a rise: the male 80+ count itself rounds to a withdrawn figure
+            want(f'{s} |Y| rise <40 to 80+', r['by_band']['80+']['mean_label_count']
+                 - r['by_band']['<40']['mean_label_count'], 'by %.2f labels' if s == 'female'
+                 else '%.2f in male')
+            cd = r['coverage_global']['CD']
+            has(f'{s} CD coverage', '%.3f $[%.3f, %.3f]$' % (cd['coverage'], *cd['ci95']))
+        m, f = sx['male']['coverage_global'], sx['female']['coverage_global']
+        assert all(f[k]['coverage'] < m[k]['coverage'] for k in m), 'female < male no longer holds'
+        assert all(f[k]['ci95'][1] >= m[k]['ci95'][0] for k in m), 'a coverage pair no longer overlaps'
+        has('80+ female records', f"{sx['female']['by_band']['80+']['n_records']} of the "
+            f"{sx['female']['by_band']['80+']['n_records'] + sx['male']['by_band']['80+']['n_records']}")
 
     # --- the feasibility bound, stated as arithmetic
     checks.append(('feasibility bound n>=9 stated',

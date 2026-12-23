@@ -1,0 +1,187 @@
+{
+  "male": {
+    "n_records": 1132,
+    "n_patients": 969,
+    "mean_age_excl_topcode": 59.51243339253996,
+    "n_topcoded": 6,
+    "mean_set_size": 1.9505300353356891,
+    "mean_label_count": 1.2747349823321554,
+    "by_band": {
+      "<40": {
+        "n_records": 134,
+        "mean_set_size": 1.4402985074626866,
+        "mean_label_count": 1.1417910447761195
+      },
+      "40-65": {
+        "n_records": 542,
+        "mean_set_size": 1.7103321033210332,
+        "mean_label_count": 1.1845018450184501
+      },
+      "65-80": {
+        "n_records": 330,
+        "mean_set_size": 2.2333333333333334,
+        "mean_label_count": 1.4212121212121211
+      },
+      "80+": {
+        "n_records": 126,
+        "mean_set_size": 2.7857142857142856,
+        "mean_label_count": 1.4206349206349207
+      }
+    },
+    "set_size_slope_per_decade": 0.2584745518369286,
+    "set_size_slope_boot": {
+      "ci95": [
+        0.2245474464047515,
+        0.29437201438752264
+      ],
+      "n_boot": 2000,
+      "n_patients": 963,
+      "n_records": 1126,
+      "n_patients_multi": 127
+    },
+    "coverage_global": {
+      "NORM": {
+        "coverage": 0.9205426356589147,
+        "n_test_pos": 516,
+        "ci95": [
+          0.8968105065666041,
+          0.9426892556497601
+        ]
+      },
+      "MI": {
+        "coverage": 0.9225589225589226,
+        "n_test_pos": 297,
+        "ci95": [
+          0.8896530569071293,
+          0.9527298456260721
+        ]
+      },
+      "STTC": {
+        "coverage": 0.9082969432314411,
+        "n_test_pos": 229,
+        "ci95": [
+          0.8669868637110016,
+          0.9451553509781357
+        ]
+      },
+      "CD": {
+        "coverage": 0.868421052631579,
+        "n_test_pos": 266,
+        "ci95": [
+          0.8254513695911075,
+          0.9083362676056338
+        ]
+      },
+      "HYP": {
+        "coverage": 0.9037037037037037,
+        "n_test_pos": 135,
+        "ci95": [
+          0.8509303149177292,
+          0.951048951048951
+        ]
+      }
+    }
+  },
+  "female": {
+    "n_records": 1066,
+    "n_patients": 935,
+    "mean_age_excl_topcode": 61.9383429672447,
+    "n_topcoded": 28,
+    "mean_set_size": 1.8930581613508444,
+    "mean_label_count": 1.2654784240150094,
+    "by_band": {
+      "<40": {
+        "n_records": 150,
+        "mean_set_size": 1.1666666666666667,
+        "mean_label_count": 1.0466666666666666
+      },
+      "40-65": {
+        "n_records": 324,
+        "mean_set_size": 1.5864197530864197,
+        "mean_label_count": 1.1388888888888888
+      },
+      "65-80": {
+        "n_records": 378,
+        "mean_set_size": 2.037037037037037,
+        "mean_label_count": 1.3015873015873016
+      },
+      "80+": {
+        "n_records": 214,
+        "mean_set_size": 2.6121495327102804,
+        "mean_label_count": 1.5467289719626167
+      }
+    },
+    "set_size_slope_per_decade": 0.2229591783115936,
+    "set_size_slope_boot": {
+      "ci95": [
+        0.19347203556561554,
+        0.25195416417962063
+      ],
+      "n_boot": 2000,
+      "n_patients": 909,
+      "n_records": 1038,
+      "n_patients_multi": 99
+    },
+    "coverage_global": {
+      "NORM": {
+        "coverage": 0.901565995525727,
+        "n_test_pos": 447,
+        "ci95": [
+          0.8716216216216216,
+          0.9291753854625551
+        ]
+      },
+      "MI": {
+        "coverage": 0.8893280632411067,
+        "n_test_pos": 253,
+        "ci95": [
+          0.8473838585784185,
+          0.9270427375725584
+        ]
+      },
+      "STTC": {
+        "coverage": 0.8732876712328768,
+        "n_test_pos": 292,
+        "ci95": [
+          0.8321565166225361,
+          0.9114769861286255
+        ]
+      },
+      "CD": {
+        "coverage": 0.8043478260869565,
+        "n_test_pos": 230,
+        "ci95": [
+          0.748898678414097,
+          0.8585625324338348
+        ]
+      },
+      "HYP": {
+        "coverage": 0.8661417322834646,
+        "n_test_pos": 127,
+        "ci95": [
+          0.8014338235294118,
+          0.9230769230769231
+        ]
+      }
+    }
+  },
+  "slope_difference": {
+    "female_minus_male": -0.03551537352533499,
+    "ci95": [
+      -0.07937177631349966,
+      0.01133258971948067
+    ],
+    "ci_excludes_zero": false,
+    "n_boot": 2000
+  },
+  "meta": {
+    "script": "analysis/17_sex_stratified_check.py",
+    "source_run": "15_corrected_pipeline.py, seed 42, C_fully_corrected",
+    "receipt": "PASS: band means and slope equal 15_corrected_pipeline.json",
+    "sex_coding": "PTB-XL sex field: 0 = male, 1 = female (binary, as recorded)",
+    "slope_convention": "per-record OLS, top-coded ages (300) dropped, per decade",
+    "ci": "patient-clustered percentile bootstrap, n_boot and seed as in analysis/15",
+    "thresholds": "one global conformal threshold per class, not sex-conditional",
+    "test_patients_with_mixed_sex_codes": 0
+  }
+}
