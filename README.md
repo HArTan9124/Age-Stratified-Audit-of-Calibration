@@ -2,7 +2,9 @@
 
 Research code for an age-stratified reliability audit of a literature-competitive 12-lead ECG classifier on the PhysioNet **PTB-XL v1.0.3** database.
 
-**Authors:** Harshit Tandon (Chandigarh University), Bhekumuzi Mkhululi Mathunjwa (Yuan Ze University), Rachit Ranka (Chandigarh University)
+**Authors:** Harshit Tandon (Chandigarh University), Bhekumuzi M. Mathunjwa (Yuan Ze University), Rachit Ranka (Chandigarh University), Muammar Sadrawi (Universitas Bio Scientia Internasional Indonesia)
+
+**Archived release:** v1.2.0, code and trained checkpoints, Zenodo DOI [10.5281/zenodo.25553024](https://doi.org/10.5281/zenodo.25553024)
 
 > Most ECG deep-learning papers report a single pooled accuracy figure. That number says nothing about whether a model's confidence can be trusted, or whether it serves older patients as well as younger ones. This repository accompanies a manuscript that audits one such classifier along three axes a pooled number leaves untested — **calibration, distribution-free (conformal) uncertainty, and explanation stability** — each measured inside four age bands (`<40`, `40–65`, `65–80`, `80+`) rather than on the population average.
 
@@ -168,12 +170,28 @@ If you use this code or its findings, please cite the accompanying manuscript:
 
 ```bibtex
 @misc{tandon2026agestratified,
-  title  = {Age-Stratified Audit of Calibration, Conformal Uncertainty,
-            and Explanation Stability in Multi-Label ECG Classification on PTB-XL},
-  author = {Tandon, Harshit and Mathunjwa, Bhekumuzi Mkhululi and Ranka, Rachit
+  title  = {Age-stratified audit of calibration and conformal uncertainty
+            in multi-label {ECG} classification on {PTB-XL}},
+  author = {Tandon, Harshit and Mathunjwa, Bhekumuzi M. and Ranka, Rachit
             and Sadrawi, Muammar},
   year   = {2026},
   note   = {Manuscript in preparation}
+}
+```
+
+To cite the code and trained models themselves:
+
+```bibtex
+@software{tandon2026agestratified_code,
+  title     = {Age-stratified audit of calibration and conformal uncertainty
+               in multi-label {ECG} classification on {PTB-XL}: code and
+               trained models},
+  author    = {Tandon, Harshit and Mathunjwa, Bhekumuzi M. and Ranka, Rachit
+               and Sadrawi, Muammar},
+  year      = {2026},
+  version   = {v1.2.0},
+  publisher = {Zenodo},
+  doi       = {10.5281/zenodo.25553024}
 }
 ```
 
@@ -183,8 +201,10 @@ Please also cite the PTB-XL dataset: Wagner, P. et al. (2020), *PTB-XL, a Large 
 
 The code is released under the MIT License (see [LICENSE](LICENSE)). The trained
 checkpoints of all ensemble members (seed 42 and seeds 1, 7, 13), plus the HYP
-ablation model, are attached to the GitHub releases
+ablation model, are archived together with the v1.2.0 code on Zenodo
+([10.5281/zenodo.25553024](https://doi.org/10.5281/zenodo.25553024)) and are also attached to the GitHub releases
 [v1.1.0](https://github.com/HArTan9124/Age-Stratified-Audit-of-Calibration/releases/tag/v1.1.0)
 and [v1.0.0](https://github.com/HArTan9124/Age-Stratified-Audit-of-Calibration/releases/tag/v1.0.0)
-(the same files; see `SHA256SUMS.txt`). Place them in `outputs/` to rerun the notebooks. PTB-XL itself
-(CC BY 4.0) is not redistributed here.
+(the same files in all three; the checkpoints did not change between releases, and the
+`SHA256SUMS.txt` on Zenodo lists their checksums). Place them in
+`outputs/` to rerun the notebooks. PTB-XL itself (CC BY 4.0) is not redistributed here.
